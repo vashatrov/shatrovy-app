@@ -1,4 +1,4 @@
-import json, threading, http.server, functools, sys
+import json, os, threading, http.server, functools, sys
 from playwright.sync_api import sync_playwright
 PORT=8765
 H=functools.partial(http.server.SimpleHTTPRequestHandler, directory='site')
@@ -32,7 +32,7 @@ def mock(page, signed_in=True, member=True):
     page.route('**/*.supabase.co/**', handle)
 
 with sync_playwright() as p:
-    b=p.chromium.launch()
+    b=p.chromium.launch(executable_path=os.environ.get('CHROME') or None)
     errors=[]
     # 1. Вход на телефоне, неверный пароль
     ctx=b.new_context(viewport={'width':375,'height':812}, device_scale_factor=2, is_mobile=True, has_touch=True)

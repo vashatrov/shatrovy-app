@@ -9,6 +9,8 @@ import { HomePage, SectionsPage } from '../features/home/HomePage'
 import { SectionPage } from '../features/section/SectionPage'
 import { NotFoundPage } from '../features/section/NotFoundPage'
 import { SearchPage } from '../features/search/SearchPage'
+import { ProductsPage } from '../features/products/ProductsPage'
+import { ToastProvider } from '../components/Toast'
 import { ProfilePage } from '../features/profile/ProfilePage'
 
 export function App({ root }: { root: HTMLElement }) {
@@ -37,8 +39,16 @@ export function App({ root }: { root: HTMLElement }) {
     case 'sections': page = <SectionsPage />; break
     case 'search': page = <SearchPage />; break
     case 'profile': page = <ProfilePage family={family} theme={theme.choice} onTheme={theme.setChoice} />; break
-    case 'section': page = <SectionPage sectionKey={route.key} />; break
+    case 'section':
+      page = route.key === 'products'
+        ? <ProductsPage family={family} sub={route.sub} />
+        : route.sub ? <NotFoundPage /> : <SectionPage sectionKey={route.key} />
+      break
     default: page = <NotFoundPage />
   }
-  return <Shell route={route} householdName={family.householdName}>{page}</Shell>
+  return (
+    <ToastProvider>
+      <Shell route={route} householdName={family.householdName}>{page}</Shell>
+    </ToastProvider>
+  )
 }
