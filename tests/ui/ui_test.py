@@ -1,0 +1,109 @@
+import json, threading, http.server, functools, sys
+from playwright.sync_api import sync_playwright
+PORT=8765
+H=functools.partial(http.server.SimpleHTTPRequestHandler, directory='site')
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',PORT),H); threading.Thread(target=srv.serve_forever,daemon=True).start()
+BASE=f'http://127.0.0.1:{PORT}/tilda-sim.html'
+ME='11111111-1111-1111-1111-111111111111'; AL='22222222-2222-2222-2222-222222222222'; HH='33333333-3333-3333-3333-333333333333'
+results=[]
+def check(name, cond, extra=''):
+    results.append(('PASS' if cond else 'FAIL')+' '+name+(' '+str(extra) if extra else ''))
+
+def mock(page, signed_in=True, member=True):
+    def handle(route):
+        url=route.request.url
+        if '/auth/v1/token' in url:
+            body=json.loads(route.request.post_data or '{}')
+            if body.get('password')=='right':
+                return route.fulfill(status=200, content_type='application/json', body=json.dumps({
+                  'access_token':'x.eyJzdWIiOiIxMTExMTExMS0xMTExLTExMTEtMTExMS0xMTExMTExMTExMTEiLCJleHAiOjk5OTk5OTk5OTl9.x',
+                  'token_type':'bearer','expires_in':3600,'expires_at':9999999999,'refresh_token':'r',
+                  'user':{'id':ME,'email':'v@test.invalid','aud':'authenticated','role':'authenticated','app_metadata':{},'user_metadata':{},'created_at':'2026-12-04T00:00:00Z'}}))
+            return route.fulfill(status=400, content_type='application/json', body=json.dumps({'code':400,'error_code':'invalid_credentials','msg':'Invalid login credentials'}))
+        if '/rest/v1/households' in url:
+            return route.fulfill(status=200, content_type='application/json', body=json.dumps([{'id':HH,'name':'Шатровы'}] if member else []))
+        if '/rest/v1/household_members' in url:
+            return route.fulfill(status=200, content_type='application/json', body=json.dumps([{'user_id':ME,'revoked_at':None},{'user_id':AL,'revoked_at':None}]))
+        if '/rest/v1/profiles' in url:
+            return route.fulfill(status=200, content_type='application/json', body=json.dumps([{'user_id':ME,'display_name':'Владимир'},{'user_id':AL,'display_name':'Алёна'}]))
+        if '/auth/v1/logout' in url:
+            return route.fulfill(status=204, body='')
+        return route.continue_()
+    page.route('**/*.supabase.co/**', handle)
+
+with sync_playwright() as p:
+    b=p.chromium.launch()
+    errors=[]
+    # 1. Вход на телефоне, неверный пароль
+    ctx=b.new_context(viewport={'width':375,'height':812}, device_scale_factor=2, is_mobile=True, has_touch=True)
+    pg=ctx.new_page(); pg.on('pageerror', lambda e: errors.append(str(e)))
+    mock(pg)
+    pg.goto(BASE); pg.get_by_role('button', name='Войти').wait_for()
+    pg.screenshot(path='01-login-375.png')
+    vp=pg.evaluate("document.querySelector('meta[name=viewport]').content")
+    check('viewport-fit добавлен', 'viewport-fit=cover' in vp, vp)
+    check('apple мета-тег', pg.evaluate("!!document.querySelector('meta[name=apple-mobile-web-app-title]')"))
+    pg.get_by_role('button', name='Войти').click()
+    check('пустая форма: подсказка', pg.get_by_role('alert').inner_text()=='Введите email и пароль.')
+    pg.get_by_label('Email').fill('v@test.invalid'); pg.get_by_label('Пароль').fill('wrong')
+    pg.get_by_role('button', name='Войти').click()
+    pg.get_by_text('Неверный email или пароль.').wait_for(timeout=5000)
+    check('неверный пароль: понятная ошибка', True)
+    pg.screenshot(path='02-login-error.png')
+    # стили Tilda не протекли
+    h1=pg.evaluate("getComputedStyle(document.querySelector('#sh-root .sh-page-title')).color")
+    check('стили Tilda не меняют заголовок', h1!='rgb(0, 0, 255)', h1)
+    # 2. Верный пароль -> главная
+    pg.get_by_label('Пароль').fill('right'); pg.get_by_role('button', name='Войти').click()
+    pg.locator('#sh-root .sh-tile').first.wait_for(timeout=5000)
+    tiles=pg.locator('#sh-root .sh-tile').count()
+    check('на главной 13 разделов', tiles==13, tiles)
+    check('приветствие по имени', pg.get_by_text('Привет, Владимир').is_visible())
+    sw=pg.evaluate("document.querySelector('#sh-root .sh-main').scrollWidth <= document.querySelector('#sh-root .sh-main').clientWidth")
+    check('нет горизонтальной прокрутки на 375', sw)
+    pg.screenshot(path='03-home-375.png', full_page=False)
+    tb=pg.locator('#sh-root .sh-tab').count(); check('нижняя панель 4 вкладки', tb==4, tb)
+    # переход в раздел и прямая ссылка после перезагрузки
+    pg.locator('#sh-root .sh-tile', has_text='Наша квартира').click()
+    pg.get_by_role('heading', name='Наша квартира').wait_for()
+    check('раздел открывается', '#/s/apartment' in pg.url, pg.url)
+    pg.reload(); pg.get_by_role('heading', name='Наша квартира').wait_for(timeout=5000)
+    check('после перезагрузки остаётся раздел', True)
+    pg.screenshot(path='04-section-375.png')
+    pg.goto(BASE+'#/nope'); pg.get_by_text('Такой страницы нет').wait_for(); check('404 понятная', True)
+    pg.goto(BASE+'#/s/unknown'); pg.get_by_text('Такой страницы нет').wait_for(); check('неизвестный раздел -> 404', True)
+    pg.goto(BASE+'#/profile'); pg.get_by_role('heading', name='Профиль').wait_for()
+    check('профиль: участники', pg.get_by_text('Участники: Владимир и Алёна').is_visible())
+    pg.get_by_text('Тёмная').click(); pg.wait_for_function("document.getElementById('sh-root').dataset.theme==='dark'", timeout=3000)
+    check('тёмная тема', pg.evaluate("document.getElementById('sh-root').dataset.theme")=='dark')
+    pg.screenshot(path='05-profile-dark-375.png')
+    pg.get_by_text('Системная').click()
+    # узкий 320
+    pg.set_viewport_size({'width':320,'height':640}); pg.goto(BASE+'#/')
+    pg.locator('#sh-root .sh-tile').first.wait_for()
+    sw=pg.evaluate("document.querySelector('#sh-root .sh-main').scrollWidth <= document.querySelector('#sh-root .sh-main').clientWidth")
+    check('нет горизонтальной прокрутки на 320', sw); pg.screenshot(path='06-home-320.png')
+    # выход
+    pg.goto(BASE+'#/profile'); pg.get_by_role('button', name='Выйти').click()
+    pg.get_by_role('button', name='Войти').wait_for(timeout=5000); check('выход возвращает на вход', True)
+    ctx.close()
+    # 3. Mac 1280
+    ctx=b.new_context(viewport={'width':1280,'height':800})
+    pg=ctx.new_page(); pg.on('pageerror', lambda e: errors.append(str(e))); mock(pg)
+    pg.goto(BASE); pg.get_by_label('Email').fill('v@test.invalid'); pg.get_by_label('Пароль').fill('right'); pg.keyboard.press('Enter')
+    pg.locator('#sh-root .sh-tile').first.wait_for(timeout=5000)
+    links=pg.locator('#sh-root .sh-side-link').count(); check('боковая панель: 13 разделов + 3', links==16, links)
+    check('нижняя панель скрыта на Mac', not pg.locator('#sh-root .sh-tabbar').is_visible())
+    pg.keyboard.press('Tab'); f=pg.evaluate("document.activeElement.className"); check('фокус клавиатурой работает', 'sh-' in f, f)
+    pg.screenshot(path='07-home-1280.png')
+    pg.locator('#sh-root .sh-side-link', has_text='Фильмы').click(); pg.get_by_role('heading', name='Фильмы').wait_for()
+    pg.screenshot(path='08-section-1280.png')
+    ctx.close()
+    # 4. Нет членства
+    ctx=b.new_context(viewport={'width':375,'height':812}); pg=ctx.new_page(); mock(pg, member=False)
+    pg.goto(BASE); pg.get_by_label('Email').fill('x@test.invalid'); pg.get_by_label('Пароль').fill('right'); pg.get_by_role('button', name='Войти').click()
+    pg.get_by_text('Пространство не подключено').wait_for(timeout=5000); check('без членства: своё состояние', True)
+    ctx.close()
+    check('нет JS-ошибок на странице', not errors, errors[:3])
+    b.close()
+print('\n'.join(results)); srv.shutdown()

@@ -1,0 +1,44 @@
+import { useEffect } from 'react'
+import { useFamily } from './useFamily'
+import { useRoute } from '../lib/router'
+import { useTheme } from '../lib/theme'
+import { LoginPage } from '../features/auth/LoginPage'
+import { FullError, FullLoading, NoAccess } from '../components/Feedback'
+import { Shell } from '../components/Shell'
+import { HomePage, SectionsPage } from '../features/home/HomePage'
+import { SectionPage } from '../features/section/SectionPage'
+import { NotFoundPage } from '../features/section/NotFoundPage'
+import { SearchPage } from '../features/search/SearchPage'
+import { ProfilePage } from '../features/profile/ProfilePage'
+
+export function App({ root }: { root: HTMLElement }) {
+  const { state, retry } = useFamily()
+  const route = useRoute()
+  const theme = useTheme()
+
+  useEffect(() => {
+    root.dataset.theme = theme.dark ? 'dark' : 'light'
+  }, [root, theme.dark])
+
+  // При смене экрана прокрутка к началу.
+  useEffect(() => {
+    root.querySelector('.sh-main')?.scrollTo?.(0, 0)
+  }, [root, route])
+
+  if (state.status === 'loading') return <FullLoading />
+  if (state.status === 'signedOut') return <LoginPage />
+  if (state.status === 'error') return <FullError message={state.message} onRetry={() => void retry()} />
+  if (state.status === 'noAccess') return <NoAccess email={state.email} />
+
+  const { family } = state
+  let page
+  switch (route.name) {
+    case 'home': page = <HomePage householdName={family.householdName} myName={family.me.displayName} />; break
+    case 'sections': page = <SectionsPage />; break
+    case 'search': page = <SearchPage />; break
+    case 'profile': page = <ProfilePage family={family} theme={theme.choice} onTheme={theme.setChoice} />; break
+    case 'section': page = <SectionPage sectionKey={route.key} />; break
+    default: page = <NotFoundPage />
+  }
+  return <Shell route={route} householdName={family.householdName}>{page}</Shell>
+}

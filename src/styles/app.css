@@ -1,0 +1,314 @@
+/* Шатровы. Все правила ограничены #sh-root (решение D2: изоляция от стилей Tilda).
+   Токены по документу №3 §3. */
+
+html.sh-page-lock,
+html.sh-page-lock body {
+  overflow: hidden !important;
+  height: 100%;
+}
+
+#sh-root {
+  color-scheme: light;
+  --color-canvas: #F6F7F9;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #EFF1F4;
+  --color-surface-raised: #FFFFFF;
+  --color-text: #17191C;
+  --color-text-secondary: #60666F;
+  --color-text-tertiary: #747B85;
+  --color-border: #E0E3E7;
+  --color-border-strong: #C9CED5;
+  --color-accent: #356B5B;
+  --color-accent-strong: #285646;
+  --color-accent-soft: #E6F1EC;
+  --color-on-accent: #FFFFFF;
+  --color-focus: #2563EB;
+  --color-danger: #B4232D;
+  --color-danger-soft: #FCEBED;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --radius-sm: 10px; --radius-md: 16px; --radius-lg: 22px; --radius-pill: 999px;
+  --shadow-menu: 0 8px 28px rgb(15 23 42 / 12%);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --tabbar-h: 60px;
+
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: block;
+  background: var(--color-canvas);
+  color: var(--color-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  overflow: hidden;
+}
+
+#sh-root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #111315;
+  --color-surface: #1B1E21;
+  --color-surface-muted: #24282C;
+  --color-surface-raised: #22262A;
+  --color-text: #F4F5F6;
+  --color-text-secondary: #B4BAC2;
+  --color-text-tertiary: #959DA7;
+  --color-border: #343A40;
+  --color-border-strong: #4A525A;
+  --color-accent: #8CC8B0;
+  --color-accent-strong: #A3D9C3;
+  --color-accent-soft: #263B33;
+  --color-on-accent: #10221B;
+  --color-focus: #80A9FF;
+  --color-danger: #FF858C;
+  --color-danger-soft: #40272A;
+}
+
+/* Сброс внутри приложения: Tilda задаёт свои стили тегам. */
+#sh-root *,
+#sh-root *::before,
+#sh-root *::after {
+  box-sizing: border-box;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+}
+#sh-root h1, #sh-root h2, #sh-root h3, #sh-root p, #sh-root ul, #sh-root li,
+#sh-root fieldset, #sh-root legend, #sh-root figure {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: inherit;
+}
+#sh-root ul { list-style: none; }
+#sh-root a { color: inherit; text-decoration: none; }
+#sh-root button, #sh-root input { font: inherit; color: inherit; }
+#sh-root svg { flex-shrink: 0; }
+#sh-root :focus { outline: none; }
+#sh-root :focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Типографика */
+#sh-root .sh-page-title { font-size: 28px; line-height: 34px; font-weight: 600; }
+#sh-root .sh-section-title { font-size: 21px; line-height: 27px; font-weight: 600; }
+#sh-root .sh-card-title { font-size: 17px; line-height: 23px; font-weight: 600; }
+#sh-root .sh-muted { color: var(--color-text-secondary); }
+#sh-root .sh-small { font-size: 14px; line-height: 20px; }
+#sh-root .sh-label { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-text-secondary); }
+
+/* Оболочка */
+#sh-root .sh-shell { height: 100%; display: flex; }
+#sh-root .sh-main {
+  flex: 1;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: calc(var(--safe-top) + var(--space-6)) calc(var(--safe-right) + var(--space-4))
+    calc(var(--safe-bottom) + var(--tabbar-h) + var(--space-8)) calc(var(--safe-left) + var(--space-4));
+}
+#sh-root .sh-page { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-6); }
+#sh-root .sh-page-header { display: flex; flex-direction: column; gap: var(--space-1); }
+
+#sh-root .sh-sidebar { display: none; }
+
+#sh-root .sh-tabbar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-top: 1px solid var(--color-border);
+}
+#sh-root .sh-tab {
+  min-height: var(--tabbar-h);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 12px; line-height: 16px; font-weight: 550;
+  color: var(--color-text-secondary);
+}
+#sh-root .sh-tab[aria-current="page"] { color: var(--color-accent); }
+
+@media (min-width: 430px) {
+  #sh-root .sh-main { padding-left: calc(var(--safe-left) + var(--space-5)); padding-right: calc(var(--safe-right) + var(--space-5)); }
+}
+
+@media (min-width: 900px) {
+  #sh-root .sh-tabbar { display: none; }
+  #sh-root .sh-sidebar {
+    display: flex; flex-direction: column; gap: var(--space-4);
+    width: 264px; height: 100%; overflow-y: auto;
+    padding: calc(var(--safe-top) + var(--space-6)) var(--space-3) var(--space-6) calc(var(--safe-left) + var(--space-3));
+    background: var(--color-surface);
+    border-right: 1px solid var(--color-border);
+  }
+  #sh-root .sh-sidebar-title { font-size: 21px; line-height: 27px; font-weight: 600; padding: 0 var(--space-3); }
+  #sh-root .sh-side-link {
+    display: flex; align-items: center; gap: var(--space-3);
+    min-height: 40px; padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+  }
+  #sh-root .sh-side-link:hover { background: var(--color-surface-muted); }
+  #sh-root .sh-side-link[aria-current="page"] { background: var(--color-accent-soft); color: var(--color-accent-strong); font-weight: 600; }
+  #sh-root .sh-side-link svg { color: var(--color-text-secondary); }
+  #sh-root .sh-side-link[aria-current="page"] svg { color: inherit; }
+  #sh-root .sh-side-sep { height: 1px; background: var(--color-border); margin: var(--space-2) var(--space-3); }
+  #sh-root .sh-main { padding: var(--space-8); }
+}
+
+/* Плитки разделов */
+#sh-root .sh-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+@media (max-width: 359px) { #sh-root .sh-grid { grid-template-columns: 1fr; } }
+@media (min-width: 600px) { #sh-root .sh-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { #sh-root .sh-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+#sh-root .sh-tile {
+  height: 100%;
+  min-height: 96px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+#sh-root .sh-tile:hover { border-color: var(--color-border-strong); }
+#sh-root .sh-tile:active { transform: scale(0.98); }
+#sh-root .sh-tile-title { font-size: 16px; line-height: 21px; font-weight: 600; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
+#sh-root .sh-tile-icon {
+  width: 40px; height: 40px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+/* Список разделов */
+#sh-root .sh-list { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
+#sh-root .sh-list li + li { border-top: 1px solid var(--color-border); }
+#sh-root .sh-list-row { display: flex; align-items: center; gap: var(--space-3); min-height: 64px; padding: var(--space-3) var(--space-4); }
+#sh-root .sh-list-text { display: flex; flex-direction: column; min-width: 0; }
+
+/* Карточки, состояния */
+#sh-root .sh-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+}
+#sh-root .sh-stack { display: flex; flex-direction: column; gap: var(--space-4); }
+#sh-root .sh-row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+#sh-root .sh-center {
+  height: 100%;
+  overflow-y: auto;
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(var(--safe-top) + var(--space-6)) var(--space-4) calc(var(--safe-bottom) + var(--space-6));
+}
+#sh-root .sh-state { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: var(--space-4); }
+#sh-root .sh-empty {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2);
+  padding: var(--space-8) var(--space-6);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+}
+#sh-root .sh-back {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  min-height: 44px; align-self: flex-start;
+  color: var(--color-accent); font-weight: 550;
+}
+#sh-root .sh-version { text-align: center; }
+
+/* Вход */
+#sh-root .sh-login { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: var(--space-4); }
+#sh-root .sh-login-mark {
+  width: 56px; height: 56px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--color-accent); color: var(--color-on-accent);
+  font-size: 28px; font-weight: 600;
+}
+
+/* Поля и кнопки */
+#sh-root .sh-field { display: flex; flex-direction: column; gap: var(--space-1); }
+#sh-root .sh-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  background: var(--color-surface-muted);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: 16px; /* 16px: iOS не увеличивает страницу при фокусе */
+  -webkit-appearance: none;
+  appearance: none;
+}
+#sh-root .sh-input:focus-visible { border-color: var(--color-focus); outline: none; }
+#sh-root .sh-error {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: 14px; line-height: 20px;
+}
+#sh-root .sh-btn {
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  background: none;
+}
+#sh-root .sh-btn:disabled { opacity: 0.6; cursor: default; }
+#sh-root .sh-btn-primary { background: var(--color-accent); color: var(--color-on-accent); }
+#sh-root .sh-btn-primary:not(:disabled):hover { background: var(--color-accent-strong); }
+#sh-root .sh-btn-secondary { background: var(--color-surface); border-color: var(--color-border-strong); color: var(--color-text); }
+#sh-root .sh-btn-quiet { color: var(--color-accent); }
+#sh-root .sh-full { width: 100%; }
+
+/* Переключатель темы */
+#sh-root .sh-fieldset { display: flex; flex-direction: column; gap: var(--space-2); }
+#sh-root .sh-segment { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--color-surface-muted); border-radius: var(--radius-md); }
+#sh-root .sh-segment-item {
+  position: relative;
+  min-height: 44px;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 550;
+  cursor: pointer;
+}
+#sh-root .sh-segment-item input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+#sh-root .sh-segment-item[data-checked] { background: var(--color-surface); color: var(--color-accent-strong); box-shadow: 0 1px 3px rgb(0 0 0 / 12%); }
+#sh-root[data-theme="dark"] .sh-segment-item[data-checked] { background: var(--color-accent-soft); }
+#sh-root .sh-segment-item:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+
+/* Загрузка */
+#sh-root .sh-spinner {
+  width: 32px; height: 32px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  animation: sh-spin 0.8s linear infinite;
+}
+@keyframes sh-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  #sh-root *, #sh-root *::before, #sh-root *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  #sh-root .sh-spinner { animation: none; }
+}
