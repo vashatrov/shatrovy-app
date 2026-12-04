@@ -25,7 +25,7 @@ function prepareDocument() {
   ensureMeta('apple-mobile-web-app-capable', 'yes')
   ensureMeta('mobile-web-app-capable', 'yes')
   ensureMeta('apple-mobile-web-app-title', APP_NAME)
-  ensureMeta('apple-mobile-web-app-status-bar-style', 'default')
+  ensureMeta('apple-mobile-web-app-status-bar-style', 'black-translucent')
   ensureMeta('robots', 'noindex, nofollow')
 
   const style = document.createElement('style')
@@ -33,6 +33,30 @@ function prepareDocument() {
   style.textContent = css
   document.head.appendChild(style)
   document.documentElement.classList.add('sh-page-lock')
+}
+
+// iOS 26, приложение с экрана «Домой»: fixed-слои обрезаются по слишком короткой
+// высоте окна. Как в приложении для коучей: в standalone ставим корень absolute
+// на полную высоту экрана и сами считаем отступ сверху.
+function fitStandalone(root: HTMLElement) {
+  const nav = window.navigator as Navigator & { standalone?: boolean }
+  const standalone = nav.standalone === true || window.matchMedia?.('(display-mode: standalone)').matches
+  if (!standalone) return
+  root.classList.add('sh-standalone')
+  const fit = () => {
+    const land = window.matchMedia?.('(orientation: landscape)').matches
+    const sh = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height)
+    const ih = window.innerHeight
+    const gap = sh - ih
+    const h = Math.max(ih, sh) + 'px'
+    root.style.setProperty('--sh-h', h)
+    document.documentElement.style.setProperty('--sh-full', h)
+    root.style.setProperty('--sh-top', (gap > 0 && gap < 90 ? gap : 0) + 'px')
+    window.scrollTo(0, 0)
+  }
+  fit()
+  window.addEventListener('resize', fit)
+  window.addEventListener('orientationchange', () => setTimeout(fit, 300))
 }
 
 let root = document.getElementById('sh-root')
@@ -45,6 +69,7 @@ if (!root.dataset.mounted) {
   root.dataset.mounted = '1'
   root.lang = 'ru'
   prepareDocument()
+  fitStandalone(root)
   createRoot(root).render(
     <StrictMode>
       <App root={root} />

@@ -4,7 +4,18 @@
 html.sh-page-lock,
 html.sh-page-lock body {
   overflow: hidden !important;
-  height: 100%;
+  overscroll-behavior: none;
+  height: var(--sh-full, 100%);
+  margin: 0;
+}
+
+/* Режим с экрана «Домой» (см. fitStandalone в main.tsx). */
+#sh-root.sh-standalone {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: auto;
+  height: var(--sh-h, 100%);
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--sh-top, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), 22px);
 }
 
 #sh-root {
@@ -125,7 +136,7 @@ html.sh-page-lock body {
 #sh-root .sh-sidebar { display: none; }
 
 #sh-root .sh-tabbar {
-  position: fixed;
+  position: absolute;
   left: 0; right: 0; bottom: 0;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
