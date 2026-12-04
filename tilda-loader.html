@@ -1,0 +1,10 @@
+<!-- Блок T123 на странице shatrovphoto.ru/shatrovy. Подключает приложение с GitHub Pages. -->
+<div id="sh-root"></div>
+<script>
+(function(){
+  var B='https://vashatrov.github.io/shatrovy-app/', v=Math.floor(Date.now()/60000);
+  var s=document.createElement('script'); s.type='module'; s.src=B+'app.js?v='+v;
+  s.onerror=function(){var r=document.getElementById('sh-root');if(r&&!r.firstChild)r.innerHTML='<p style="padding:96px 24px;text-align:center;font:17px -apple-system,sans-serif;color:#60666F">Не удалось загрузить приложение. Проверьте интернет и VPN и обновите страницу.</p>'};
+  document.body.appendChild(s);
+})();
+</script>
