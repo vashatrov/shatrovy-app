@@ -24,7 +24,15 @@ export function Sheet({ title, onClose, children, footer, headerAction, focusPan
     const first = panel.current?.querySelector<HTMLElement>('input, select, textarea, button:not(.sh-sheet-close)')
     ;(focusPanel ? panel.current : first ?? panel.current)?.focus({ preventScroll: true })
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.stopPropagation(); closeRef.current() }
+      if (e.key === 'Escape') {
+        const openChoices = Array.from(panel.current?.querySelectorAll<HTMLDetailsElement>('details.sh-rounded-choice[open]') ?? [])
+        if (openChoices.length) {
+          e.preventDefault()
+          e.stopPropagation()
+          const last = openChoices.at(-1)
+          if (last) { last.open = false; last.querySelector('summary')?.focus() }
+        } else { e.stopPropagation(); closeRef.current() }
+      }
       if (e.key === 'Tab' && panel.current) {
         const items = Array.from(panel.current.querySelectorAll<HTMLElement>(
           'button:not(:disabled), input:not(:disabled), select, textarea, a[href]',

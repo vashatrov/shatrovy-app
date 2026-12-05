@@ -663,15 +663,37 @@ html.sh-page-lock body {
 #sh-root .sh-film-archive-link { width: fit-content; margin-top: 12px; }
 #sh-root .sh-film-toolbar:has(.sh-film-add) .sh-film-add { width: 44px; height: 44px; min-height: 44px; align-self: center; padding: 0; border-radius: 50%; }
 #sh-root .sh-film-toolbar:not(:has(.sh-film-add)) { grid-template-columns: minmax(0, 1fr); }
+
+#sh-root .sh-storage-views .sh-tabs-item { flex-direction: column; white-space: nowrap; gap: 4px; padding: 6px 2px; font-size: 12px; }
+#sh-root .sh-storage-views .sh-tabs-item[aria-pressed=true] { color: var(--color-on-accent); background: var(--color-accent); }
+#sh-root .sh-storage-group { margin: 14px 0; }
+#sh-root .sh-storage-group > .sh-card-title { margin-bottom: 6px; }
+#sh-root .sh-storage-group .sh-card { padding: 0; overflow: hidden; }
+#sh-root .sh-storage-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px; width: 100%; padding: 12px; text-align: left; border: 0; background: transparent; color: inherit; }
+#sh-root .sh-storage-row + .sh-storage-row { border-top: 1px solid var(--color-border); }
+#sh-root .sh-storage-row strong { overflow-wrap: anywhere; }
+#sh-root .sh-storage-row small, #sh-root .sh-storage-count { display: flex; align-items: start; gap: 6px; margin-top: 4px; }
+#sh-root .sh-storage-row svg { flex: none; }
+#sh-root .sh-storage-picker { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; align-items: end; }
 #sh-root .sh-inline-trigger { padding: 3px 0; border: 0; border-radius: 4px; background: transparent; color: inherit; text-align: left; overflow-wrap: anywhere; }
 #sh-root .sh-inline-trigger:hover, #sh-root .sh-inline-trigger:focus-visible { text-decoration: underline; }
 #sh-root .sh-inline-options { display: grid; gap: 4px; margin-top: 4px; padding: 6px; border-radius: 22px; background: var(--color-surface); }
 #sh-root .sh-inline-options > button { justify-content: flex-start; }
 #sh-root .sh-inline-options > button[aria-pressed=true] { color: var(--color-on-accent); background: var(--color-accent); }
 #sh-root .sh-inline-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+#sh-root .sh-storage select.sh-input { border-radius: 999px; }
+#sh-root .sh-storage-views .sh-tabs-item { border: 0; background: transparent; }
 #sh-root .sh-swipe-archive { position: relative; overflow: hidden; }
 #sh-root .sh-swipe-archive + .sh-swipe-archive { border-top: 1px solid var(--color-border); }
 #sh-root .sh-swipe-archive-body { position: relative; background: var(--color-surface); touch-action: pan-y; transition: transform 150ms ease; }
 #sh-root .sh-swipe-archive[data-open=true] .sh-swipe-archive-body { transform: translateX(-92px); }
 #sh-root .sh-swipe-archive-action { position: absolute; inset: 0 0 0 auto; width: 92px; border: 0; color: var(--color-text); background: var(--color-surface-muted); }
 @media (prefers-reduced-motion: reduce) { #sh-root .sh-swipe-archive-body { transition: none; } }
+#sh-root .sh-storage .sh-form, #sh-root .sh-storage .sh-label { display: grid; gap: 6px; min-width: 0; }
+#sh-root .sh-storage .sh-form { gap: 12px; }
+#sh-root .sh-storage .sh-input { width: 100%; }
+#sh-root .sh-storage .sh-storage-views { margin-bottom: 12px; }
+#sh-root .sh-rounded-choice summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-radius: 999px; cursor: pointer; }
+#sh-root .sh-rounded-choice summary::-webkit-details-marker { display: none; }
+#sh-root .sh-rounded-choice[open] summary svg { transform: rotate(180deg); }
+#sh-root .sh-rounded-choice .sh-inline-options { max-height: 220px; overflow: auto; border: 1px solid var(--color-border); }
