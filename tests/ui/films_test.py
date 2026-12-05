@@ -9,12 +9,14 @@ from playwright.sync_api import expect, sync_playwright
 
 
 PERSON = "11111111-1111-1111-1111-111111111111"
+PARTNER = "22222222-2222-2222-2222-222222222222"
 FAMILY = "33333333-3333-3333-3333-333333333333"
 TOKEN = "x.eyJzdWIiOiIxMTExMTExMS0xMTExLTExMTEtMTExMS0xMTExMTExMTExMTEiLCJleHAiOjk5OTk5OTk5OTl9.x"
 
 
 def mock_database(page):
     entries = {}
+    choices = set()
 
     def respond(route):
         path = urlparse(route.request.url).path
@@ -33,13 +35,28 @@ def mock_database(page):
                 "version": args["p_version"] + 1, "created_by": PERSON,
             }
             entries[result["id"]] = result
+        elif path == "/rest/v1/rpc/film_set_choice":
+            args = route.request.post_data_json
+            if args["p_selected"]:
+                choices.add(args["p_id"])
+            else:
+                choices.discard(args["p_id"])
+            result = None
         else:
             result = {
                 "/rest/v1/households": [{"id": FAMILY, "name": "Шатровы"}],
-                "/rest/v1/household_members": [{"user_id": PERSON, "revoked_at": None}],
-                "/rest/v1/profiles": [{"user_id": PERSON, "display_name": "Владимир"}],
+                "/rest/v1/household_members": [
+                    {"user_id": person, "revoked_at": None} for person in (PERSON, PARTNER)
+                ],
+                "/rest/v1/profiles": [
+                    {"user_id": PERSON, "display_name": "Владимир"},
+                    {"user_id": PARTNER, "display_name": "Алёна"},
+                ],
                 "/rest/v1/entries": list(entries.values()),
-                "/rest/v1/film_choices": [],
+                "/rest/v1/film_choices": [
+                    {"entry_id": entry_id, "user_id": person}
+                    for entry_id in choices for person in (PERSON, PARTNER)
+                ],
             }.get(path, [])
         route.fulfill(json=result)
 
@@ -58,11 +75,29 @@ def check_mobile(browser, url, width):
     dialog = page.get_by_role("dialog")
     dialog.get_by_label("Название").fill("Матрица")
     dialog.get_by_label("Кто посоветовал").fill("Миша")
+    dialog.get_by_label("Ссылка").fill("https://example.com/matrix")
     # Playwright checks that the fixed footer receives the click instead of the nav.
     dialog.get_by_role("button", name="Добавить", exact=True).click()
     expect(page.get_by_text("Рекомендация · Миша")).to_be_visible()
     card = page.get_by_role("listitem").filter(has_text="Матрица")
-    expect(card.get_by_role("button", name="На сегодня: Матрица")).to_be_visible()
+    expect(card.get_by_text("Добавил(а) · Владимир")).to_be_visible()
+    choice = card.get_by_role("button", name="На сегодня: Матрица")
+    choice.click()
+    expect(card.get_by_text("Оба хотят посмотреть сегодня")).to_be_visible()
+    expect(card).to_have_class("sh-card sh-film-card sh-film-card-match")
+    choice.click()
+    expect(card).to_have_class("sh-card sh-film-card")
+    card.get_by_role("button", name="Матрица", exact=True).click()
+    expect(dialog.get_by_text("Владимир", exact=True)).to_be_visible()
+    expect(dialog.get_by_text("Миша", exact=True)).to_be_visible()
+    expect(dialog.get_by_role("link", name="Открыть ссылку")).to_have_attribute("href", "https://example.com/matrix")
+    dialog.get_by_role("button", name="Изменить фильм").click()
+    dialog.get_by_label("Название").fill("Матрица — фильм")
+    dialog.get_by_role("button", name="Сохранить").click()
+    expect(dialog.get_by_role("heading", name="Матрица — фильм")).to_be_visible()
+    if width == 390 and os.environ.get("FILMS_SCREENSHOT"):
+        page.screenshot(path=os.environ["FILMS_SCREENSHOT"])
+    dialog.get_by_role("button", name="Закрыть").click()
     card.get_by_role("button", name="Посмотрели").click()
     dialog.get_by_label("Оценка от 1 до 10").select_option("9")
     dialog.get_by_label("Заметка после просмотра").fill("Класс")
@@ -71,10 +106,12 @@ def check_mobile(browser, url, width):
     expect(card.get_by_label("Оценка 9 из 10")).to_be_visible()
     expect(card.get_by_role("heading", name="Заметка после просмотра")).to_be_visible()
     expect(card.get_by_text("Класс", exact=True)).to_be_visible()
-    card.get_by_role("button", name="Изменить оценку и заметку").click()
+    expect(card.get_by_role("button", name="Изменить оценку и заметку")).to_have_count(0)
+    card.get_by_role("button", name="Действия: Матрица — фильм").click()
+    dialog.get_by_role("button", name="Изменить оценку и заметку").click()
     expect(dialog.get_by_label("Заметка после просмотра")).to_have_value("Класс")
     dialog.get_by_role("button", name="Закрыть").click()
-    card.get_by_role("button", name="Действия: Матрица").click()
+    card.get_by_role("button", name="Действия: Матрица — фильм").click()
     dialog.get_by_role("button", name="В архив").click()
     page.get_by_role("link", name="Архив").click()
     expect(card).to_be_visible()
@@ -87,6 +124,6 @@ if __name__ == "__main__":
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory="site")) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(executable_path=os.environ.get("CHROME") or None)
             for width in (320, 390):
-                check_mobile(browser, f"http://127.0.0.1:{server.server_port}/tilda-sim.html", width)
+                with playwright.chromium.launch(executable_path=os.environ.get("CHROME") or None) as browser:
+                    check_mobile(browser, f"http://127.0.0.1:{server.server_port}/tilda-sim.html", width)
