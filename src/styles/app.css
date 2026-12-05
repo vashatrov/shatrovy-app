@@ -659,3 +659,19 @@ html.sh-page-lock body {
     overscroll-behavior: contain;
   }
 }
+
+#sh-root .sh-film-archive-link { width: fit-content; margin-top: 12px; }
+#sh-root .sh-film-toolbar:has(.sh-film-add) .sh-film-add { width: 44px; height: 44px; min-height: 44px; align-self: center; padding: 0; border-radius: 50%; }
+#sh-root .sh-film-toolbar:not(:has(.sh-film-add)) { grid-template-columns: minmax(0, 1fr); }
+#sh-root .sh-inline-trigger { padding: 3px 0; border: 0; border-radius: 4px; background: transparent; color: inherit; text-align: left; overflow-wrap: anywhere; }
+#sh-root .sh-inline-trigger:hover, #sh-root .sh-inline-trigger:focus-visible { text-decoration: underline; }
+#sh-root .sh-inline-options { display: grid; gap: 4px; margin-top: 4px; padding: 6px; border-radius: 22px; background: var(--color-surface); }
+#sh-root .sh-inline-options > button { justify-content: flex-start; }
+#sh-root .sh-inline-options > button[aria-pressed=true] { color: var(--color-on-accent); background: var(--color-accent); }
+#sh-root .sh-inline-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+#sh-root .sh-swipe-archive { position: relative; overflow: hidden; }
+#sh-root .sh-swipe-archive + .sh-swipe-archive { border-top: 1px solid var(--color-border); }
+#sh-root .sh-swipe-archive-body { position: relative; background: var(--color-surface); touch-action: pan-y; transition: transform 150ms ease; }
+#sh-root .sh-swipe-archive[data-open=true] .sh-swipe-archive-body { transform: translateX(-92px); }
+#sh-root .sh-swipe-archive-action { position: absolute; inset: 0 0 0 auto; width: 92px; border: 0; color: var(--color-text); background: var(--color-surface-muted); }
+@media (prefers-reduced-motion: reduce) { #sh-root .sh-swipe-archive-body { transition: none; } }
