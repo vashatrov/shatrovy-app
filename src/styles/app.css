@@ -640,8 +640,10 @@ html.sh-page-lock body {
 
 @media (max-width: 699px) {
   #sh-root .sh-sheet-backdrop-form {
-    inset-block-start: max(var(--sheet-top, 0px), var(--safe-top));
+    inset: 0;
     background: var(--color-surface);
+    padding-top: max(var(--sheet-top, 0px), var(--safe-top));
+    padding-bottom: var(--sheet-bottom, 0px);
   }
   #sh-root .sh-sheet-backdrop-form .sh-sheet {
     height: 100%;
