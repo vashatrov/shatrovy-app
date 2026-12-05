@@ -10,6 +10,7 @@ import { SectionPage } from '../features/section/SectionPage'
 import { NotFoundPage } from '../features/section/NotFoundPage'
 import { SearchPage } from '../features/search/SearchPage'
 import { ProductsPage } from '../features/products/ProductsPage'
+import { FilmsPage } from '../features/films/FilmsPage'
 import { ToastProvider } from '../components/Toast'
 import { ProfilePage } from '../features/profile/ProfilePage'
 
@@ -40,9 +41,13 @@ export function App({ root }: { root: HTMLElement }) {
     case 'search': page = <SearchPage />; break
     case 'profile': page = <ProfilePage family={family} theme={theme.choice} onTheme={theme.setChoice} />; break
     case 'section':
-      page = route.key === 'products'
-        ? <ProductsPage family={family} sub={route.sub} />
-        : route.sub ? <NotFoundPage /> : <SectionPage sectionKey={route.key} />
+      if (route.key === 'products') {
+        page = <ProductsPage family={family} sub={route.sub} />
+      } else if (route.key === 'films' && (!route.sub || route.sub === 'watched' || route.sub === 'archive')) {
+        page = <FilmsPage key={family.householdId + family.me.userId} family={family} sub={route.sub} />
+      } else {
+        page = route.sub ? <NotFoundPage /> : <SectionPage sectionKey={route.key} />
+      }
       break
     default: page = <NotFoundPage />
   }
