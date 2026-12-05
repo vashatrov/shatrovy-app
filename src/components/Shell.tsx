@@ -4,9 +4,8 @@ import { SECTIONS } from '../lib/sections'
 import { href, type Route } from '../lib/router'
 
 const NAV = [
-  { path: '/', label: 'Главная', icon: House, match: (r: Route) => r.name === 'home' },
+  { path: '/', label: 'Разделы', icon: LayoutGrid, match: (r: Route) => r.name === 'home' || r.name === 'section' },
   { path: '/search', label: 'Поиск', icon: Search, match: (r: Route) => r.name === 'search' },
-  { path: '/sections', label: 'Разделы', icon: LayoutGrid, match: (r: Route) => r.name === 'sections' || r.name === 'section' },
   { path: '/profile', label: 'Профиль', icon: UserRound, match: (r: Route) => r.name === 'profile' },
 ]
 
@@ -38,7 +37,7 @@ export function Shell({ route, householdName, children }: { route: Route; househ
       <main className="sh-main">{children}</main>
       <nav className="sh-tabbar" aria-label="Навигация">
         {NAV.map((n) => (
-          <a key={n.path} className="sh-tab" href={href(n.path)} aria-current={n.match(route) ? 'page' : undefined}>
+          <a key={n.path} className="sh-tab" href={href(n.path)} aria-current={n.match(route) ? (route.name === 'section' ? 'location' : 'page') : undefined}>
             <n.icon aria-hidden="true" size={22} />
             <span>{n.label}</span>
           </a>
