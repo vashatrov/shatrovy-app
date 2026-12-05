@@ -2,10 +2,12 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 
 import { createPortal } from 'react-dom'
 import {
   Archive, ArrowUpRight, CalendarDays, Check, ChevronLeft, Ellipsis,
-  MessageCircle, Pencil, Plus, Search, Star, Undo2,
+  MessageCircle, Pencil, Plus, Search, Star, Trash2, Undo2,
 } from 'lucide-react'
 import type { Family } from '../../app/useFamily'
+import { InlineField } from '../../components/InlineField'
 import { EmptyState } from '../../components/Feedback'
+import { SwipeArchive } from '../../components/SwipeArchive'
 import { Sheet } from '../../components/Sheet'
 import { Tabs } from '../../components/Tabs'
 import { useToast } from '../../components/Toast'
@@ -13,7 +15,7 @@ import { toAppError } from '../../lib/errors'
 import { newId } from '../../lib/ids'
 import { useLiveReload, useOnline } from '../../lib/realtime'
 import { href } from '../../lib/router'
-import { addFilmGenre, savePersonalReview, standardGenres, uploadFilmPoster, type FilmKind, loadFilms, safeFilmUrl, saveFilm, setFilmChoice, todayInMoscow, type Film, type FilmStatus } from './api'
+import { addFilmGenre, deleteArchivedFilm, savePersonalReview, standardGenres, uploadFilmPoster, type FilmKind, loadFilms, safeFilmUrl, saveFilm, setFilmChoice, todayInMoscow, type Film, type FilmStatus } from './api'
 
 type FilmsData = Awaited<ReturnType<typeof loadFilms>>
 type Draft = {
@@ -39,7 +41,6 @@ type Draft = {
 const tabs = [
   { key: 'watchlist', label: 'Посмотреть', path: '/s/films' },
   { key: 'watched', label: 'Посмотрели', path: '/s/films/watched' },
-  { key: 'archive', label: 'Архив', path: '/s/films/archive' },
 ]
 
 function editDraft(film?: Film, mode: Draft['mode'] = 'details'): Draft {
@@ -88,6 +89,9 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
   }, [draft?.posterFile])
   const [formError, setFormError] = useState('')
   const [menuId, setMenuId] = useState<string | null>(null)
+  const archiveReturn = useRef({ path:'/s/films', query:'' })
+  const [inlineGenres, setInlineGenres] = useState<string[] | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [detailId, setDetailId] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const request = useRef(0)
@@ -218,6 +222,34 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
     )
   }
 
+  async function editInline(film: Film, field: 'title' | 'kind' | 'year' | 'description' | 'recommended_by' | 'note' | 'url', value: string) {
+    if (!online || pending) return false
+    const payload = { ...film.payload }
+    if (field === 'kind') payload.kind = value === 'series' ? 'series' : 'film'
+    else if (field === 'year') {
+      const year = Number(value)
+      if (value && (!Number.isInteger(year) || year < 1 || year > 9999)) {
+        toast({ text:'Введите год от 1 до 9999', tone:'error' })
+        return false
+      }
+      payload.year = value ? year : undefined
+    } else if (field === 'url') {
+      const url = value ? safeFilmUrl(value) : undefined
+      if (value && !url) {
+        toast({ text:'Введите ссылку с http:// или https://', tone:'error' })
+        return false
+      }
+      payload.url = url ?? undefined
+    } else if (field !== 'title') payload[field] = value || undefined
+    let saved = false
+    await mutate(
+      () => saveFilm(householdId, { ...film, title: field === 'title' ? value : film.title, payload, archived:false }),
+      message => toast({ text:message, tone:'error' }),
+      () => { saved = true },
+    )
+    return saved
+  }
+
   function updateCard(film: Film, status: FilmStatus, archived: boolean, text: string) {
     void mutate(
       () => saveFilm(householdId, { ...film, payload: { ...film.payload, status }, archived }),
@@ -228,21 +260,22 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
 
   return (
     <div className="sh-page sh-films">
-      <a className="sh-back" href={href('/sections')}><ChevronLeft aria-hidden="true" size={20} /> Разделы</a>
+      <a className="sh-back" href={href(tab === 'archive' ? archiveReturn.current.path : '/sections')}
+        onClick={() => { if (tab === 'archive') setSearch(archiveReturn.current.query) }}><ChevronLeft aria-hidden="true" size={20} /> {tab === 'archive' ? 'Назад' : 'Разделы'}</a>
       <header className="sh-page-header">
-        <h1 className="sh-page-title">Фильмы</h1>
+        <h1 className="sh-page-title">{tab === 'archive' ? 'Архив' : 'Фильмы'}</h1>
       </header>
-      <Tabs label="Фильмы" current={tab} items={tabs} />
+      {tab !== 'archive' && <Tabs label="Фильмы" current={tab} items={tabs} />}
       <div className="sh-film-toolbar">
         <label className="sh-film-search">
           <Search size={19} aria-hidden="true" />
           <input className="sh-input" type="search" aria-label="Поиск по фильмам"
-            placeholder="Найти фильм" value={search} onChange={(event) => setSearch(event.target.value)} />
+            placeholder={tab === 'archive' ? 'Поиск в архиве' : 'Поиск по фильмам'} value={search} onChange={(event) => setSearch(event.target.value)} />
         </label>
-        <button className="sh-btn sh-btn-primary sh-film-add" aria-label="Добавить фильм" title="Добавить фильм"
+        {tab !== 'archive' && <button className="sh-btn sh-btn-primary sh-film-add" aria-label="Добавить фильм" title="Добавить фильм"
           disabled={!online || pending} onClick={() => openEditor()}>
           <Plus size={23} aria-hidden="true" />
-        </button>
+        </button>}
       </div>
       <div className="sh-film-pills" role="group" aria-label="Тип записи">
         {([['all', 'Все'], ['film', 'Фильмы'], ['series', 'Сериалы']] as const).map(([value, label]) => (
@@ -267,11 +300,14 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
             ? 'sh-card sh-film-card sh-film-card-match' : 'sh-card sh-film-card'} key={film.id}>
             <div className="sh-film-card-head">
               <div>
+                <SwipeArchive disabled={Boolean(film.archived_at) || !online || pending}
+                  onArchive={() => updateCard(film, film.payload.status, true, 'Фильм перенесён в архив')}>
                 <h2 className="sh-card-title">
-                  <button className="sh-film-open" aria-haspopup="dialog" onClick={() => setDetailId(film.id)}>
+                  <button className="sh-film-open" aria-haspopup="dialog" onClick={() => { setConfirmDelete(false); setInlineGenres(null); setDetailId(film.id) }}>
                     {highlightTitle(film.title, query)}
                   </button>
                 </h2>
+                </SwipeArchive>
                 {film.posterUrl && <img className="sh-film-thumbnail" src={film.posterUrl} alt="" />}
                 {(film.payload.year || film.payload.genres?.length || film.payload.kind) && (
                   <p className="sh-muted">{[film.payload.kind === 'series' ? 'Сериал' : 'Фильм', film.payload.year,
@@ -324,6 +360,10 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
           </li>
         ))}
       </ul>
+      {tab !== 'archive' && <a className="sh-btn sh-btn-secondary sh-film-archive-link" href={href('/s/films/archive')}
+        onClick={() => { archiveReturn.current = { path:tab === 'watched' ? '/s/films/watched' : '/s/films', query:search }; setSearch('') }}>
+        <Trash2 size={17} aria-hidden="true" /> Архив <span className="sh-badge">{data?.films.filter(film => film.archived_at).length ?? 0}</span>
+      </a>}
       {menuFilm && createPortal(
         <div className="sh-film-dialog">
           <Sheet title={menuFilm.title} onClose={() => setMenuId(null)}>
@@ -366,19 +406,65 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
       )}
       {detailFilm && !draft && createPortal(
         <div className="sh-film-dialog">
-          <Sheet title={detailFilm.title} onClose={() => setDetailId(null)}
-            footer={!detailFilm.archived_at && (
-              <button className="sh-btn sh-btn-secondary" disabled={!online || pending}
-                onClick={() => openEditor(detailFilm)}>
+          <Sheet title={confirmDelete ? 'Удалить фильм навсегда?' : detailFilm.title} onClose={() => { setDetailId(null); setConfirmDelete(false); setInlineGenres(null) }}
+            footer={confirmDelete ? <>
+              <button className="sh-btn sh-btn-secondary" disabled={pending} onClick={() => setConfirmDelete(false)}>Отмена</button>
+              <button className="sh-btn sh-btn-primary" disabled={!online || pending} onClick={() => void mutate(
+                () => deleteArchivedFilm(householdId, detailFilm),
+                message => toast({ text:message, tone:'error' }),
+                () => { setDetailId(null); setConfirmDelete(false); toast({ text:'Фильм удалён из архива' }) },
+              )}>Удалить навсегда</button>
+            </> : detailFilm.archived_at ? <>
+              <button className="sh-btn sh-btn-secondary" disabled={!online || pending} onClick={() => { setDetailId(null); updateCard(detailFilm, detailFilm.payload.status, false, 'Фильм восстановлен') }}>Восстановить</button>
+              <button className="sh-btn sh-btn-secondary" disabled={!online || pending} onClick={() => setConfirmDelete(true)}>Удалить навсегда</button>
+            </> : <>
+              <button className="sh-btn sh-btn-secondary" disabled={!online || pending} onClick={() => openEditor(detailFilm)}>
                 <Pencil size={18} aria-hidden="true" /> Дополнить карточку
               </button>
-            )}>
+              <button className="sh-btn sh-btn-secondary" disabled={!online || pending} onClick={() => { setDetailId(null); updateCard(detailFilm, detailFilm.payload.status, true, 'Фильм перенесён в архив') }}>В архив</button>
+            </>}>
+            {confirmDelete ? <p>«{detailFilm.title}» и оценки этой карточки будут удалены из архива.</p> : <>
             {detailFilm.posterUrl && <img className="sh-film-poster" src={detailFilm.posterUrl} alt="Постер" />}
             <dl className="sh-film-details">
-              {detailFilm.payload.kind && <div><dt>Тип</dt><dd>{detailFilm.payload.kind === 'series' ? 'Сериал' : 'Фильм'}</dd></div>}
-              {detailFilm.payload.year && <div><dt>Год</dt><dd>{detailFilm.payload.year}</dd></div>}
-              {!!detailFilm.payload.genres?.length && <div><dt>Жанры</dt><dd>{detailFilm.payload.genres.join(', ')}</dd></div>}
-              {detailFilm.payload.description && <div><dt>Описание</dt><dd>{detailFilm.payload.description}</dd></div>}
+              {([
+                ['title', 'Название', detailFilm.title],
+                ['kind', 'Тип', detailFilm.payload.kind ?? 'film'],
+                ['year', 'Год', String(detailFilm.payload.year ?? '')],
+                ['description', 'Описание', detailFilm.payload.description ?? ''],
+                ['recommended_by', 'Кто посоветовал', detailFilm.payload.recommended_by ?? ''],
+                ['note', 'Почему хотим посмотреть', detailFilm.payload.note ?? ''],
+                ['url', 'Ссылка', detailFilm.payload.url ?? ''],
+              ] as const).map(([field,label,value]) => <div key={field}><dt>{label}</dt><dd>
+                {detailFilm.archived_at ? (field === 'kind' ? (value === 'series' ? 'Сериал' : 'Фильм') : value || 'Не указано') :
+                  <InlineField label={label} value={value} pending={!online || pending} required={field === 'title'}
+                    number={field === 'year'} multiline={field === 'description' || field === 'note'}
+                    maxLength={field === 'title' ? 200 : 2000}
+                    options={field === 'kind' ? [{ value:'film', label:'Фильм' }, { value:'series', label:'Сериал' }] : undefined}
+                    onSave={next => editInline(detailFilm, field, next)} />}
+              </dd></div>)}
+              <div><dt>Жанры</dt><dd>
+                {detailFilm.archived_at ? detailFilm.payload.genres?.join(', ') || 'Не указано' :
+                  <button type="button" className="sh-inline-trigger" aria-expanded={inlineGenres !== null}
+                    onClick={() => setInlineGenres(inlineGenres === null ? detailFilm.payload.genres ?? [] : null)}>
+                    {detailFilm.payload.genres?.join(', ') || 'Не указано'}
+                  </button>}
+                {inlineGenres !== null && !detailFilm.archived_at && <div className="sh-inline-options">
+                  <div className="sh-film-pills" role="group" aria-label="Выбрать жанры">
+                    {[...new Set([...genreOptions, ...(detailFilm.payload.genres ?? [])])].map(genre =>
+                      <button key={genre} type="button" className="sh-btn sh-btn-secondary" aria-pressed={inlineGenres.includes(genre)}
+                        disabled={pending} onClick={() => setInlineGenres(inlineGenres.includes(genre) ? inlineGenres.filter(value => value !== genre) : [...inlineGenres, genre])}>{genre}</button>)}
+                  </div>
+                  <div className="sh-inline-actions">
+                    <button className="sh-btn sh-btn-primary" disabled={!online || pending}
+                      onClick={() => void mutate(
+                        () => saveFilm(householdId, { ...detailFilm, payload:{...detailFilm.payload, genres:inlineGenres}, archived:false }),
+                        message => toast({ text:message, tone:'error' }),
+                        () => setInlineGenres(null),
+                      )}>Сохранить жанры</button>
+                    <button className="sh-btn sh-btn-secondary" disabled={pending} onClick={() => setInlineGenres(null)}>Отмена</button>
+                  </div>
+                </div>}
+              </dd></div>
               {detailFilm.payload.status === 'watched' && members.map(member => {
                 const review = personalReviews(detailFilm.id).find(item => item.user_id === member.userId)
                 return <div key={member.userId}><dt>{member.displayName}</dt>
@@ -387,13 +473,7 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
               })}
               <div><dt>Статус</dt><dd>{detailFilm.archived_at ? 'В архиве'
                 : detailFilm.payload.status === 'watched' ? 'Посмотрели' : 'Посмотреть'}</dd></div>
-              <div><dt>Добавил(а)</dt><dd>{authorOf(detailFilm)}</dd></div>
-              {detailFilm.payload.recommended_by && (
-                <div><dt>Кто посоветовал</dt><dd>{detailFilm.payload.recommended_by}</dd></div>
-              )}
-              {detailFilm.payload.note && (
-                <div><dt>Почему хотим посмотреть</dt><dd>{detailFilm.payload.note}</dd></div>
-              )}
+              <div><dt>Последняя правка</dt><dd>{members.find(member => member.userId === detailFilm.updated_by)?.displayName ?? authorOf(detailFilm)}</dd></div>
               {detailFilm.payload.rating !== undefined && (
                 <div><dt>Оценка</dt><dd>{detailFilm.payload.rating} из 10</dd></div>
               )}
@@ -401,13 +481,14 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
                 <div><dt>Заметка после просмотра</dt><dd>{detailFilm.payload.review}</dd></div>
               )}
               {detailUrl && (
-                <div><dt>Ссылка</dt><dd>
+                <div><dt>Смотреть</dt><dd>
                   <a className="sh-btn sh-btn-secondary" href={detailUrl} target="_blank" rel="noopener noreferrer">
                     <ArrowUpRight size={18} aria-hidden="true" /> Открыть ссылку
                   </a>
                 </dd></div>
               )}
             </dl>
+            </>}
           </Sheet>
         </div>,
         dialogRoot,

@@ -35,6 +35,7 @@ export interface Film {
   archived_at: string | null
   version: number
   created_by: string
+  updated_by?: string
   posterUrl?: string
 }
 
@@ -53,7 +54,7 @@ export function todayInMoscow() {
 
 export async function loadFilms(householdId: string, date: string) {
   const [films, choices, genres, reviews] = await Promise.all([
-    supabase.from('entries').select('id,title,payload,archived_at,version,created_by')
+    supabase.from('entries').select('id,title,payload,archived_at,version,created_by,updated_by')
       .eq('household_id', householdId).eq('section', 'films')
       .order('updated_at', { ascending: false }).order('id').returns<Film[]>(),
     supabase.from('film_choices').select('entry_id,user_id')
@@ -133,6 +134,13 @@ export async function savePersonalReview(householdId: string, film: Film, rating
   const { error } = await supabase.rpc('film_mark_watched', {
     p_household: householdId, p_id: film.id, p_version: film.version, p_title: film.title,
     p_payload: film.payload, p_rating: rating ?? null, p_note: note ?? null,
+  })
+  if (error) throw error
+}
+
+export async function deleteArchivedFilm(householdId: string, film: Film) {
+  const { error } = await supabase.rpc('film_delete_archived', {
+    p_household:householdId, p_id:film.id, p_version:film.version,
   })
   if (error) throw error
 }
