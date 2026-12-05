@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import {
-  Archive, ArrowUpRight, CalendarDays, Check, ChevronLeft, Ellipsis,
-  MessageCircle, Pencil, Plus, Search, Star, Trash2, Undo2,
+  Archive, ArrowUpRight, CalendarDays, Check, ChevronLeft, ChevronRight, Ellipsis, Film as FilmIcon,
+  Pencil, Plus, Search, Trash2, Tv, Undo2,
 } from 'lucide-react'
 import type { Family } from '../../app/useFamily'
 import { InlineField } from '../../components/InlineField'
@@ -215,6 +215,11 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
       setFormError,
       () => {
         setDraft(null)
+        if (draft.mode === 'watched') {
+          setSearch('')
+          setKind('all')
+          window.location.hash = href('/s/films/watched')
+        }
         const text = draft.mode === 'watched' ? 'Фильм отмечен как просмотренный'
           : draft.version ? 'Изменения сохранены' : 'Фильм добавлен'
         toast({ text })
@@ -260,9 +265,12 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
 
   return (
     <div className="sh-page sh-films">
-      <a className="sh-back" href={href(tab === 'archive' ? archiveReturn.current.path : '/sections')}
-        onClick={() => { if (tab === 'archive') setSearch(archiveReturn.current.query) }}><ChevronLeft aria-hidden="true" size={20} /> {tab === 'archive' ? 'Назад' : 'Разделы'}</a>
       <header className="sh-page-header">
+        <a className={tab === 'archive' ? 'sh-back' : 'sh-film-eyebrow'} href={href(tab === 'archive' ? archiveReturn.current.path : '/sections')}
+          onClick={() => { if (tab === 'archive') setSearch(archiveReturn.current.query) }}>
+          {tab === 'archive' && <ChevronLeft aria-hidden="true" size={18} />}
+          {tab === 'archive' ? 'Назад' : family.householdName}
+        </a>
         <h1 className="sh-page-title">{tab === 'archive' ? 'Архив' : 'Фильмы'}</h1>
       </header>
       {tab !== 'archive' && <Tabs label="Фильмы" current={tab} items={tabs} />}
@@ -277,9 +285,9 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
           <Plus size={23} aria-hidden="true" />
         </button>}
       </div>
-      <div className="sh-film-pills" role="group" aria-label="Тип записи">
+      <div className="sh-tabs sh-film-kind-tabs" role="group" aria-label="Тип записи">
         {([['all', 'Все'], ['film', 'Фильмы'], ['series', 'Сериалы']] as const).map(([value, label]) => (
-          <button key={value} className="sh-btn sh-btn-secondary" aria-pressed={kind === value} onClick={() => setKind(value)}>{label}</button>
+          <button key={value} className="sh-tabs-item" aria-pressed={kind === value} onClick={() => setKind(value)}>{label}</button>
         ))}
       </div>
       {!online && <p className="sh-offline" role="status">Нет сети. Изменения можно сохранить после подключения.</p>}
@@ -295,70 +303,28 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
           text={query ? 'Попробуйте изменить запрос.' : tab === 'watchlist' ? 'Добавьте фильм, который хотите посмотреть.' : ''} />
       )}
       <ul className="sh-film-list">
-        {films.map((film) => (
-          <li className={tab === 'watchlist' && isMatch(film.id)
-            ? 'sh-card sh-film-card sh-film-card-match' : 'sh-card sh-film-card'} key={film.id}>
-            <div className="sh-film-card-head">
-              <div>
-                <SwipeArchive disabled={Boolean(film.archived_at) || !online || pending}
-                  onArchive={() => updateCard(film, film.payload.status, true, 'Фильм перенесён в архив')}>
-                <h2 className="sh-card-title">
-                  <button className="sh-film-open" aria-haspopup="dialog" onClick={() => { setConfirmDelete(false); setInlineGenres(null); setDetailId(film.id) }}>
-                    {highlightTitle(film.title, query)}
-                  </button>
-                </h2>
-                </SwipeArchive>
-                {film.posterUrl && <img className="sh-film-thumbnail" src={film.posterUrl} alt="" />}
-                {(film.payload.year || film.payload.genres?.length || film.payload.kind) && (
-                  <p className="sh-muted">{[film.payload.kind === 'series' ? 'Сериал' : 'Фильм', film.payload.year,
-                    film.payload.genres?.join(', ')].filter(Boolean).join(' · ')}</p>
-                )}
-                <p className="sh-muted">Добавил(а) · {authorOf(film)}</p>
-                {film.payload.recommended_by && <p className="sh-muted">Рекомендация · {film.payload.recommended_by}</p>}
-              </div>
-              <button className="sh-btn sh-btn-secondary sh-film-more" aria-label={'Действия: ' + film.title}
-                aria-haspopup="dialog" onClick={() => setMenuId(film.id)}>
-                <Ellipsis size={21} aria-hidden="true" />
+        {films.map(film => {
+          const series = film.payload.kind === 'series'
+          const match = tab === 'watchlist' && isMatch(film.id)
+          const meta = [series ? 'Сериал' : 'Фильм', film.payload.year, film.payload.genres?.join(', ')].filter(Boolean).join(' · ')
+          return <li className="sh-film-list-item" key={film.id}>
+            <SwipeArchive disabled={Boolean(film.archived_at) || !online || pending}
+              onArchive={() => updateCard(film, film.payload.status, true, 'Фильм перенесён в архив')}>
+              <button type="button" className={'sh-film-list-row' + (match ? ' sh-film-list-match' : '')} aria-haspopup="dialog"
+                aria-label={film.title} onClick={() => { setConfirmDelete(false); setInlineGenres(null); setDetailId(film.id) }}>
+                <span className="sh-film-list-thumb" aria-hidden="true">
+                  {film.posterUrl ? <img src={film.posterUrl} alt="" /> : series ? <Tv size={18} /> : <FilmIcon size={18} />}
+                </span>
+                <span className="sh-film-list-copy">
+                  <strong>{highlightTitle(film.title, query)}</strong>
+                  <small>{meta}</small>
+                  {match && <small className="sh-film-match">Оба хотят посмотреть сегодня</small>}
+                </span>
+                <ChevronRight className="sh-film-list-chevron" size={18} aria-hidden="true" />
               </button>
-            </div>
-            {tab === 'watchlist' && isMatch(film.id) && <p className="sh-film-match">Оба хотят посмотреть сегодня</p>}
-            {tab === 'watchlist' && !mine.has(film.id) && theirs.has(film.id) && partner &&
-              <p className="sh-muted">{partner.displayName} хочет посмотреть сегодня</p>}
-            {film.payload.status === 'watched' && film.payload.rating !== undefined && (
-              <span className="sh-film-rating" aria-label={'Оценка ' + film.payload.rating + ' из 10'}>
-                <Star size={15} fill="currentColor" aria-hidden="true" /> {film.payload.rating}/10
-              </span>
-            )}
-            {film.payload.status === 'watched' && film.payload.review && (
-              <div className="sh-film-review">
-                <MessageCircle size={19} aria-hidden="true" />
-                <div>
-                  <h3>Заметка после просмотра</h3>
-                  <p className="sh-film-note">{film.payload.review}</p>
-                </div>
-              </div>
-            )}
-            {film.payload.note && (
-              <div className="sh-film-watch-note">
-                <h3>Почему хотим посмотреть</h3>
-                <p className="sh-film-note">{film.payload.note}</p>
-              </div>
-            )}
-            {tab === 'watchlist' && (
-              <div className="sh-film-actions">
-                <button className="sh-btn sh-btn-secondary" aria-pressed={mine.has(film.id)}
-                  aria-label={'На сегодня: ' + film.title} disabled={!online || pending}
-                  onClick={() => void mutate(
-                    () => setFilmChoice(householdId, film.id, date, !mine.has(film.id)),
-                    (message) => toast({ text: message, tone: 'error' }),
-                  )}><CalendarDays size={18} aria-hidden="true" /> На сегодня</button>
-                <button className="sh-btn sh-btn-primary" disabled={!online || pending} onClick={() => openEditor(film, 'watched')}>
-                  <Check size={18} aria-hidden="true" /> Посмотрели
-                </button>
-              </div>
-            )}
+            </SwipeArchive>
           </li>
-        ))}
+        })}
       </ul>
       {tab !== 'archive' && <a className="sh-btn sh-btn-secondary sh-film-archive-link" href={href('/s/films/archive')}
         onClick={() => { archiveReturn.current = { path:tab === 'watched' ? '/s/films/watched' : '/s/films', query:search }; setSearch('') }}>
@@ -421,10 +387,26 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
               <button className="sh-btn sh-btn-secondary" disabled={!online || pending} onClick={() => openEditor(detailFilm)}>
                 <Pencil size={18} aria-hidden="true" /> Дополнить карточку
               </button>
-              <button className="sh-btn sh-btn-secondary" disabled={!online || pending} onClick={() => { setDetailId(null); updateCard(detailFilm, detailFilm.payload.status, true, 'Фильм перенесён в архив') }}>В архив</button>
+              <button className="sh-btn sh-btn-secondary" aria-label={'Действия: ' + detailFilm.title}
+                onClick={() => { setDetailId(null); setMenuId(detailFilm.id) }}><Ellipsis size={18} aria-hidden="true" /> Действия</button>
             </>}>
             {confirmDelete ? <p>«{detailFilm.title}» и оценки этой карточки будут удалены из архива.</p> : <>
             {detailFilm.posterUrl && <img className="sh-film-poster" src={detailFilm.posterUrl} alt="Постер" />}
+            {detailFilm.payload.status === 'watchlist' && !detailFilm.archived_at && <div className="sh-film-actions sh-film-detail-actions">
+              <button className="sh-btn sh-btn-secondary" aria-pressed={mine.has(detailFilm.id)}
+                aria-label={'На сегодня: ' + detailFilm.title} disabled={!online || pending}
+                onClick={() => void mutate(
+                  () => setFilmChoice(householdId, detailFilm.id, date, !mine.has(detailFilm.id)),
+                  message => toast({ text:message, tone:'error' }),
+                )}><CalendarDays size={18} aria-hidden="true" /> На сегодня</button>
+              <button className="sh-btn sh-btn-primary" disabled={!online || pending} onClick={() => openEditor(detailFilm, 'watched')}>
+                <Check size={18} aria-hidden="true" /> Посмотрели
+              </button>
+            </div>}
+            {isMatch(detailFilm.id) && !detailFilm.archived_at && detailFilm.payload.status === 'watchlist' &&
+              <p className="sh-film-match">Оба хотят посмотреть сегодня</p>}
+            {!mine.has(detailFilm.id) && theirs.has(detailFilm.id) && partner &&
+              <p className="sh-muted">{partner.displayName} хочет посмотреть сегодня</p>}
             <dl className="sh-film-details">
               {([
                 ['title', 'Название', detailFilm.title],
