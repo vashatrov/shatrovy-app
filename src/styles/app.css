@@ -581,3 +581,37 @@ html.sh-page-lock body {
 #sh-root .sh-film-dialog .sh-sheet-head,
 #sh-root .sh-film-dialog .sh-sheet-foot { flex-shrink: 0; }
 #sh-root .sh-film-dialog .sh-sheet-body { min-height: 0; }
+
+/* Список купленного */
+#sh-root .sh-purchased-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+#sh-root .sh-purchased-row { display: grid; grid-template-rows: 1fr; }
+#sh-root .sh-purchased-row .sh-item { min-height: 0; overflow: hidden; }
+#sh-root .sh-purchased-leaving {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  overflow: hidden;
+  transition: grid-template-rows 220ms ease, opacity 180ms ease;
+}
+#sh-root .sh-purchased-check {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-inline: var(--space-3);
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: var(--film-sage-ink);
+  background: var(--color-accent-soft);
+}
+#sh-root .sh-purchased-title { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--color-text-secondary); }
+#sh-root .sh-purchased-title .sh-item-name { display: block; text-decoration: line-through; }
+#sh-root .sh-purchased-row .sh-btn { flex-shrink: 0; }
+@media (prefers-reduced-motion: reduce) {
+  #sh-root .sh-purchased-leaving { transition: none; }
+}
