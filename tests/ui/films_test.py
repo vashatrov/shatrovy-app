@@ -94,13 +94,14 @@ def check_mobile(browser, url, width):
     page.evaluate("""() => {
         document.querySelector('#sh-root').style.setProperty('--safe-top', '58px');
         document.querySelector('#sh-root').style.setProperty('--safe-bottom', '34px');
+        document.querySelector('.sh-sheet-backdrop-form').style.setProperty('--sheet-top', '170px');
         document.querySelector('.sh-sheet-backdrop-form').style.setProperty('--sheet-bottom', '300px');
     }""")
     backdrop = dialog.locator("..")
     assert backdrop.bounding_box()["y"] == 0
     assert backdrop.bounding_box()["height"] == page.viewport_size["height"]
     assert backdrop.evaluate("element => getComputedStyle(element).backgroundColor") == "rgb(255, 253, 250)"
-    assert dialog.bounding_box()["y"] >= 58
+    assert dialog.bounding_box()["y"] == 58
     assert dialog.bounding_box()["y"] + dialog.bounding_box()["height"] == page.viewport_size["height"] - 300
     assert submit.bounding_box()["y"] >= 58
     assert dialog.evaluate("element => getComputedStyle(element).paddingBottom") == "0px"
@@ -110,6 +111,7 @@ def check_mobile(browser, url, width):
     page.evaluate("""() => {
         document.querySelector('#sh-root').style.removeProperty('--safe-top');
         document.querySelector('#sh-root').style.removeProperty('--safe-bottom');
+        document.querySelector('.sh-sheet-backdrop-form').style.removeProperty('--sheet-top');
         document.querySelector('.sh-sheet-backdrop-form').style.removeProperty('--sheet-bottom');
     }""")
     dialog.get_by_label("Год").fill("1999")

@@ -642,7 +642,7 @@ html.sh-page-lock body {
   #sh-root .sh-sheet-backdrop-form {
     inset: 0;
     background: var(--color-surface);
-    padding-top: max(var(--sheet-top, 0px), var(--safe-top));
+    padding-top: var(--safe-top);
     padding-bottom: var(--sheet-bottom, 0px);
   }
   #sh-root .sh-sheet-backdrop-form .sh-sheet {
