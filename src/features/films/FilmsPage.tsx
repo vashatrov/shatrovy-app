@@ -419,13 +419,14 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
               : draft.mode === 'review' ? 'Изменить оценку и заметку'
                 : draft.version ? 'Дополнить карточку' : 'Добавить фильм'}
             onClose={() => { if (!pending) setDraft(null) }}
-            footer={
-              <button type="submit" form={formId} className="sh-btn sh-btn-primary sh-full" disabled={!online || pending}>
+            focusPanel
+            headerAction={
+              <button type="submit" form={formId} className="sh-btn sh-btn-primary sh-film-submit" disabled={!online || pending || !draft.title.trim()}>
                 {pending ? 'Сохраняем…' : draft.version ? 'Сохранить' : 'Добавить'}
               </button>
             }
           >
-            <form id={formId} className="sh-film-form" onSubmit={submit}>
+            <form id={formId} autoComplete="off" className="sh-film-form" onSubmit={submit}>
               {draft.mode === 'details' ? (
                 <>
                   <label className="sh-field">Название
@@ -447,7 +448,7 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
                         <button key={genre} type="button" className="sh-btn sh-btn-secondary" aria-pressed={draft.genres.includes(genre)}
                           disabled={pending} onClick={() => setDraft({ ...draft, genres: draft.genres.includes(genre)
                             ? draft.genres.filter(value => value !== genre) : [...draft.genres, genre] })}>
-                          <span className="sh-film-genre-dot" aria-hidden="true" />{genre}
+                          {genre}
                         </button>
                       ))}
                     </div>

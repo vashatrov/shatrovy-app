@@ -4,11 +4,13 @@ import { X } from 'lucide-react'
 
 // Нижняя панель на телефоне и диалог по центру на широком экране.
 // Esc и тап по фону закрывают; фокус уходит внутрь и возвращается обратно.
-export function Sheet({ title, onClose, children, footer }: {
+export function Sheet({ title, onClose, children, footer, headerAction, focusPanel = false }: {
   title: string
   onClose: () => void
   children: ReactNode
   footer?: ReactNode
+  headerAction?: ReactNode
+  focusPanel?: boolean
 }) {
   const titleId = useId()
   const root = document.getElementById('sh-root')
@@ -20,7 +22,7 @@ export function Sheet({ title, onClose, children, footer }: {
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null
     const first = panel.current?.querySelector<HTMLElement>('input, select, textarea, button:not(.sh-sheet-close)')
-    ;(first ?? panel.current)?.focus()
+    ;(focusPanel ? panel.current : first ?? panel.current)?.focus({ preventScroll: true })
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { e.stopPropagation(); closeRef.current() }
       if (e.key === 'Tab' && panel.current) {
@@ -52,14 +54,15 @@ export function Sheet({ title, onClose, children, footer }: {
       document.removeEventListener('keydown', onKey, true)
       prev?.focus?.()
     }
-  }, [root])
+  }, [root, focusPanel])
 
   return createPortal(
     <div className="sh-sheet-backdrop" ref={backdrop} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className="sh-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={panel} tabIndex={-1}>
-        <div className="sh-sheet-head">
+        <div className={headerAction ? "sh-sheet-head sh-sheet-head-action" : "sh-sheet-head"}>
           <h2 className="sh-section-title" id={titleId}>{title}</h2>
-          <button className="sh-icon-btn sh-sheet-close" aria-label="Закрыть" onClick={onClose}><X size={22} aria-hidden="true" /></button>
+          <button type="button" className="sh-icon-btn sh-sheet-close" aria-label="Закрыть" onClick={onClose}><X size={22} aria-hidden="true" /></button>
+          {headerAction}
         </div>
         <div className="sh-sheet-body">{children}</div>
         {footer && <div className="sh-sheet-foot">{footer}</div>}
