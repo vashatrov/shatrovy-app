@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Run browser tests against the checked-in bundle. Never rebuild it here.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$root"
+
+if [[ ! -s docs/app.js ]]; then
+  printf '%s\n' 'docs/app.js is missing or empty; test:ui does not build it.' >&2
+  exit 1
+fi
+
+if [[ -n ${CHROME:-} && ! -x "$CHROME" ]]; then
+  printf 'CHROME is not an executable file: %s\n' "$CHROME" >&2
+  exit 1
+fi
+
+mkdir -p site
+cp docs/app.js tests/ui/tilda-sim.html site/
+
+failed=0
+for suite in ui_test.py products_test.py films_test.py; do
+  printf '\n== %s ==\n' "$suite"
+  if ! python3 "tests/ui/$suite"; then
+    failed=1
+  fi
+done
+exit "$failed"

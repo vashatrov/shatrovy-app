@@ -18,12 +18,9 @@
     npm run dev        # локально
     npm run build      # проверка типов и сборка в docs/
 
-Проверка интерфейса (Supabase подменён): положить `docs/app.js` и `tests/ui/tilda-sim.html` в папку `site/`, из её родителя запустить
+Проверка интерфейса: `CHROME=/путь/к/Chrome npm run test:ui`. Нужны Python Playwright и Chrome или браузер Playwright по умолчанию. Команда использует готовый `docs/app.js`, сама готовит `site/` и запускает все три UI-теста с подменённым Supabase.
 
-    CHROME=/usr/bin/google-chrome python3 tests/ui/ui_test.py
-    CHROME=/usr/bin/google-chrome python3 tests/ui/products_test.py
-
-Проверка доступа в базе: текст из `supabase/tests/*.sql` выполнить в SQL-консоли Supabase. Тест всегда откатывается, результат приходит строкой `RESULTS:` в тексте ошибки.
+Проверка доступа: [локальный Supabase и тестовые данные](AGENTS.md#база-и-изоляция).
 
 ## Продукты
 
