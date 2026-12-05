@@ -57,7 +57,7 @@ export function Sheet({ title, onClose, children, footer, headerAction, focusPan
   }, [root, focusPanel])
 
   return createPortal(
-    <div className="sh-sheet-backdrop" ref={backdrop} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+    <div className={headerAction ? "sh-sheet-backdrop sh-sheet-backdrop-form" : "sh-sheet-backdrop"} ref={backdrop} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className="sh-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={panel} tabIndex={-1}>
         <div className={headerAction ? "sh-sheet-head sh-sheet-head-action" : "sh-sheet-head"}>
           <h2 className="sh-section-title" id={titleId}>{title}</h2>

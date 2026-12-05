@@ -90,7 +90,23 @@ def check_mobile(browser, url, width):
     expect(dialog.locator(".sh-sheet-head").get_by_role("button", name="Добавить", exact=True)).to_be_visible()
     expect(dialog.locator(".sh-sheet-foot")).to_have_count(0)
     dialog.get_by_label("Название").fill("Матрица")
+    # Simulate the iPhone top inset and a viewport shortened by the keyboard.
+    page.evaluate("""() => {
+        document.querySelector('#sh-root').style.setProperty('--safe-top', '58px');
+        document.querySelector('#sh-root').style.setProperty('--safe-bottom', '34px');
+        document.querySelector('.sh-sheet-backdrop-form').style.setProperty('--sheet-bottom', '300px');
+    }""")
+    assert dialog.bounding_box()["y"] >= 58
+    assert submit.bounding_box()["y"] >= 58
+    assert dialog.evaluate("element => getComputedStyle(element).paddingBottom") == "0px"
+    assert dialog.locator(".sh-sheet-body").evaluate("element => element.scrollHeight > element.clientHeight")
     dialog.get_by_label("Кто посоветовал").fill("Миша")
+    assert submit.bounding_box()["y"] >= 58
+    page.evaluate("""() => {
+        document.querySelector('#sh-root').style.removeProperty('--safe-top');
+        document.querySelector('#sh-root').style.removeProperty('--safe-bottom');
+        document.querySelector('.sh-sheet-backdrop-form').style.removeProperty('--sheet-bottom');
+    }""")
     dialog.get_by_label("Год").fill("1999")
     dialog.get_by_text("Жанры", exact=False).first.click()
     dialog.get_by_role("button", name="Фантастика", exact=True).click()

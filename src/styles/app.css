@@ -637,3 +637,22 @@ html.sh-page-lock body {
 #sh-root .sh-sheet-head-action .sh-sheet-close { grid-area: 1 / 1; }
 #sh-root .sh-sheet-head-action .sh-section-title { grid-area: 1 / 2; font-size: 17px; line-height: 1.15; overflow-wrap: anywhere; }
 #sh-root .sh-sheet-head-action .sh-film-submit { grid-area: 1 / 3; min-height: 44px; padding-inline: 12px; font-size: 14px; }
+
+@media (max-width: 699px) {
+  #sh-root .sh-sheet-backdrop-form {
+    inset-block-start: max(var(--sheet-top, 0px), var(--safe-top));
+    background: var(--color-surface);
+  }
+  #sh-root .sh-sheet-backdrop-form .sh-sheet {
+    height: 100%;
+    max-height: 100%;
+    max-width: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding-bottom: max(0px, calc(var(--safe-bottom) - var(--sheet-bottom, 0px)));
+  }
+  #sh-root .sh-sheet-backdrop-form .sh-sheet-body {
+    flex: 1;
+    overscroll-behavior: contain;
+  }
+}
