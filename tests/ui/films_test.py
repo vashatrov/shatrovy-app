@@ -17,6 +17,7 @@ TOKEN = "x.eyJzdWIiOiIxMTExMTExMS0xMTExLTExMTEtMTExMS0xMTExMTExMTExMTEiLCJleHAiO
 def mock_database(page):
     entries = {}
     choices = set()
+    reviews = {}
 
     def respond(route):
         path = urlparse(route.request.url).path
@@ -35,6 +36,15 @@ def mock_database(page):
                 "version": args["p_version"] + 1, "created_by": PERSON,
             }
             entries[result["id"]] = result
+        elif path == "/rest/v1/rpc/film_mark_watched":
+            args = route.request.post_data_json
+            entry = entries[args["p_id"]]
+            entry["payload"]["status"] = "watched"
+            entry["version"] += 1
+            reviews[entry["id"]] = {
+                "entry_id": entry["id"], "user_id": PERSON, "rating": args["p_rating"], "note": args["p_note"],
+            }
+            result = None
         elif path == "/rest/v1/rpc/film_set_choice":
             args = route.request.post_data_json
             if args["p_selected"]:
@@ -53,6 +63,7 @@ def mock_database(page):
                     {"user_id": PARTNER, "display_name": "Алёна"},
                 ],
                 "/rest/v1/entries": list(entries.values()),
+                "/rest/v1/film_personal_reviews": list(reviews.values()),
                 "/rest/v1/film_choices": [
                     {"entry_id": entry_id, "user_id": person}
                     for entry_id in choices for person in (PERSON, PARTNER)
@@ -75,6 +86,9 @@ def check_mobile(browser, url, width):
     dialog = page.get_by_role("dialog")
     dialog.get_by_label("Название").fill("Матрица")
     dialog.get_by_label("Кто посоветовал").fill("Миша")
+    dialog.get_by_label("Год").fill("1999")
+    dialog.get_by_text("Жанры", exact=False).first.click()
+    dialog.get_by_role("button", name="Фантастика", exact=True).click()
     dialog.get_by_label("Ссылка").fill("https://example.com/matrix")
     # Playwright checks that the fixed footer receives the click instead of the nav.
     dialog.get_by_role("button", name="Добавить", exact=True).click()
@@ -91,7 +105,7 @@ def check_mobile(browser, url, width):
     expect(dialog.get_by_text("Владимир", exact=True)).to_be_visible()
     expect(dialog.get_by_text("Миша", exact=True)).to_be_visible()
     expect(dialog.get_by_role("link", name="Открыть ссылку")).to_have_attribute("href", "https://example.com/matrix")
-    dialog.get_by_role("button", name="Изменить фильм").click()
+    dialog.get_by_role("button", name="Дополнить карточку").click()
     dialog.get_by_label("Название").fill("Матрица — фильм")
     dialog.get_by_role("button", name="Сохранить").click()
     expect(dialog.get_by_role("heading", name="Матрица — фильм")).to_be_visible()
@@ -103,9 +117,9 @@ def check_mobile(browser, url, width):
     dialog.get_by_label("Заметка после просмотра").fill("Класс")
     dialog.get_by_role("button", name="Сохранить").click()
     page.get_by_role("link", name="Посмотрели").click()
-    expect(card.get_by_label("Оценка 9 из 10")).to_be_visible()
-    expect(card.get_by_role("heading", name="Заметка после просмотра")).to_be_visible()
-    expect(card.get_by_text("Класс", exact=True)).to_be_visible()
+    card.get_by_role("button", name="Матрица — фильм", exact=True).click()
+    expect(dialog.get_by_text("9/10 · Класс")).to_be_visible()
+    dialog.get_by_role("button", name="Закрыть").click()
     expect(card.get_by_role("button", name="Изменить оценку и заметку")).to_have_count(0)
     card.get_by_role("button", name="Действия: Матрица — фильм").click()
     dialog.get_by_role("button", name="Изменить оценку и заметку").click()

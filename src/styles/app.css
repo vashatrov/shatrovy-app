@@ -612,3 +612,19 @@ html.sh-page-lock body {
 @media (prefers-reduced-motion: reduce) {
   #sh-root .sh-purchased-leaving { transition: none; }
 }
+
+#sh-root .sh-film-pills { display: flex; flex-wrap: wrap; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
+#sh-root .sh-film-pills legend { margin-bottom: 5px; }
+#sh-root .sh-film-pills button[aria-pressed="true"] { background: var(--color-text); color: var(--color-surface); }
+#sh-root .sh-film-genre-dot { display: inline-block; width: 13px; height: 13px; border: 1px solid currentColor; border-radius: 50%; }
+#sh-root .sh-film-pills [aria-pressed="true"] .sh-film-genre-dot { background: currentColor; box-shadow: inset 0 0 0 2px var(--color-text); }
+#sh-root .sh-film-genres summary { border: 1px solid var(--color-border); border-radius: 22px; padding: 12px 15px; cursor: pointer; }
+#sh-root .sh-film-genres[open] > :not(summary) { margin-top: 8px; }
+#sh-root .sh-film-form .sh-input { border-radius: 22px; }
+#sh-root .sh-film-form .sh-input::placeholder, #sh-root .sh-film-example { color: var(--color-text-secondary); opacity: .65; }
+#sh-root .sh-film-picker { align-self: start; width: fit-content; position: relative; }
+#sh-root .sh-film-picker:focus-within { outline: 2px solid currentColor; outline-offset: 3px; }
+#sh-root .sh-film-picker input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+#sh-root .sh-film-poster { display: block; max-width: 100%; max-height: 260px; border-radius: 18px; object-fit: contain; margin-bottom: 10px; }
+#sh-root .sh-film-thumbnail { display: block; width: 42px; height: 58px; object-fit: cover; border-radius: 8px; }
+#sh-root .sh-film-open mark { background: var(--color-accent-soft); color: inherit; }
