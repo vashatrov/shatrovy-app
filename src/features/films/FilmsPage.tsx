@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronLeft } from 'lucide-react'
+import {
+  Archive, ArrowUpRight, CalendarDays, Check, ChevronLeft, Ellipsis,
+  MessageCircle, Pencil, Plus, Search, Star, Undo2,
+} from 'lucide-react'
 import type { Family } from '../../app/useFamily'
 import { EmptyState } from '../../components/Feedback'
 import { Sheet } from '../../components/Sheet'
@@ -22,13 +25,13 @@ type Draft = {
   recommendedBy: string
   rating: string
   review: string
-  mode: 'details' | 'watched'
+  mode: 'details' | 'watched' | 'review'
   status: FilmStatus
   archived: boolean
 }
 
 const tabs = [
-  { key: 'watchlist', label: 'Хотим посмотреть', path: '/s/films' },
+  { key: 'watchlist', label: 'К просмотру', path: '/s/films' },
   { key: 'watched', label: 'Посмотрели', path: '/s/films/watched' },
   { key: 'archive', label: 'Архив', path: '/s/films/archive' },
 ]
@@ -58,11 +61,15 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
   const [search, setSearch] = useState('')
   const [draft, setDraft] = useState<Draft | null>(null)
   const [formError, setFormError] = useState('')
+  const [menuId, setMenuId] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const request = useRef(0)
   const online = useOnline()
   const toast = useToast()
   const formId = useId()
+  const menuFilm = menuId ? data?.films.find((film) => film.id === menuId) : undefined
+  const menuUrl = menuFilm?.payload.url ? safeFilmUrl(menuFilm.payload.url) : null
+  const dialogRoot = document.getElementById('sh-root') ?? document.body
   const updatedFilm = draft ? data?.films.find((film) => film.id === draft.id && film.version !== draft.version) : undefined
 
   const reload = useCallback(async () => {
@@ -171,10 +178,14 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
       </header>
       <Tabs label="Фильмы" current={tab} items={tabs} />
       <div className="sh-film-toolbar">
-        <input className="sh-input" type="search" aria-label="Поиск по фильмам"
-          placeholder="Найти фильм" value={search} onChange={(event) => setSearch(event.target.value)} />
-        <button className="sh-btn sh-btn-primary" disabled={!online || pending} onClick={() => openEditor()}>
-          Добавить фильм
+        <label className="sh-film-search">
+          <Search size={19} aria-hidden="true" />
+          <input className="sh-input" type="search" aria-label="Поиск по фильмам"
+            placeholder="Найти фильм" value={search} onChange={(event) => setSearch(event.target.value)} />
+        </label>
+        <button className="sh-btn sh-btn-primary sh-film-add" aria-label="Добавить фильм" title="Добавить фильм"
+          disabled={!online || pending} onClick={() => openEditor()}>
+          <Plus size={23} aria-hidden="true" />
         </button>
       </div>
       {!online && <p className="sh-offline" role="status">Нет сети. Изменения можно сохранить после подключения.</p>}
@@ -190,57 +201,103 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
           text={query ? 'Попробуйте изменить запрос.' : tab === 'watchlist' ? 'Добавьте фильм, который хотите посмотреть.' : ''} />
       )}
       <ul className="sh-film-list">
-        {films.map((film) => {
-          const url = film.payload.url ? safeFilmUrl(film.payload.url) : null
-          return (
-            <li className="sh-card sh-film-card" key={film.id}>
-              <h2 className="sh-card-title">{film.title}</h2>
-              {tab === 'watchlist' && isMatch(film.id) && <p className="sh-film-match">Оба хотят посмотреть сегодня</p>}
-              {tab === 'watchlist' && !mine.has(film.id) && theirs.has(film.id) && partner &&
-                <p className="sh-muted">{partner.displayName} хочет посмотреть сегодня</p>}
-              {film.payload.recommended_by && <p className="sh-muted">Кто посоветовал · {film.payload.recommended_by}</p>}
-              {film.payload.status === 'watched' && film.payload.rating !== undefined &&
-                <p className="sh-film-match">Оценка {film.payload.rating} из 10</p>}
-              {film.payload.status === 'watched' && film.payload.review &&
-                <p className="sh-film-note">{film.payload.review}</p>}
-              {film.payload.note && <p className="sh-film-note">{film.payload.note}</p>}
-              {url && <a className="sh-film-link" href={url} target="_blank" rel="noopener noreferrer">Открыть ссылку</a>}
-              <div className="sh-row">
-                {tab === 'watchlist' && (
-                  <button className="sh-btn sh-btn-secondary" aria-pressed={mine.has(film.id)}
-                    aria-label={'На сегодня: ' + film.title} disabled={!online || pending}
-                    onClick={() => void mutate(
-                      () => setFilmChoice(householdId, film.id, date, !mine.has(film.id)),
-                      (message) => toast({ text: message, tone: 'error' }),
-                    )}>На сегодня</button>
-                )}
-                {tab !== 'archive' && (
-                  <button className="sh-btn sh-btn-quiet" disabled={!online || pending}
-                    onClick={() => tab === 'watchlist'
-                      ? openEditor(film, 'watched')
-                      : updateCard(film, 'watchlist', false, 'Фильм возвращён в список')}>
-                    {tab === 'watchlist' ? 'Посмотрели' : 'Вернуть в список'}
-                  </button>
-                )}
-                {tab !== 'archive' && (
-                  <button className="sh-btn sh-btn-quiet" disabled={!online || pending} onClick={() => openEditor(film)}>
-                    Изменить
-                  </button>
-                )}
-                <button className="sh-btn sh-btn-quiet" disabled={!online || pending}
-                  onClick={() => updateCard(film, film.payload.status, tab !== 'archive',
-                    tab === 'archive' ? 'Фильм восстановлен' : 'Фильм перенесён в архив')}>
-                  {tab === 'archive' ? 'Восстановить' : 'В архив'}
+        {films.map((film) => (
+          <li className="sh-card sh-film-card" key={film.id}>
+            <div className="sh-film-card-head">
+              <div>
+                <h2 className="sh-card-title">{film.title}</h2>
+                {film.payload.recommended_by && <p className="sh-muted">Рекомендация · {film.payload.recommended_by}</p>}
+              </div>
+              <button className="sh-btn sh-btn-secondary sh-film-more" aria-label={'Действия: ' + film.title}
+                aria-haspopup="dialog" onClick={() => setMenuId(film.id)}>
+                <Ellipsis size={21} aria-hidden="true" />
+              </button>
+            </div>
+            {tab === 'watchlist' && isMatch(film.id) && <p className="sh-film-match">Оба хотят посмотреть сегодня</p>}
+            {tab === 'watchlist' && !mine.has(film.id) && theirs.has(film.id) && partner &&
+              <p className="sh-muted">{partner.displayName} хочет посмотреть сегодня</p>}
+            {film.payload.status === 'watched' && film.payload.rating !== undefined && (
+              <span className="sh-film-rating" aria-label={'Оценка ' + film.payload.rating + ' из 10'}>
+                <Star size={15} fill="currentColor" aria-hidden="true" /> {film.payload.rating}/10
+              </span>
+            )}
+            {film.payload.status === 'watched' && film.payload.review && (
+              <div className="sh-film-review">
+                <MessageCircle size={19} aria-hidden="true" />
+                <div>
+                  <h3>Заметка после просмотра</h3>
+                  <p className="sh-film-note">{film.payload.review}</p>
+                </div>
+              </div>
+            )}
+            {film.payload.note && (
+              <div className="sh-film-watch-note">
+                <h3>Почему хотим посмотреть</h3>
+                <p className="sh-film-note">{film.payload.note}</p>
+              </div>
+            )}
+            {tab === 'watchlist' && (
+              <div className="sh-film-actions">
+                <button className="sh-btn sh-btn-secondary" aria-pressed={mine.has(film.id)}
+                  aria-label={'На сегодня: ' + film.title} disabled={!online || pending}
+                  onClick={() => void mutate(
+                    () => setFilmChoice(householdId, film.id, date, !mine.has(film.id)),
+                    (message) => toast({ text: message, tone: 'error' }),
+                  )}><CalendarDays size={18} aria-hidden="true" /> На сегодня</button>
+                <button className="sh-btn sh-btn-primary" disabled={!online || pending} onClick={() => openEditor(film, 'watched')}>
+                  <Check size={18} aria-hidden="true" /> Посмотрели
                 </button>
               </div>
-            </li>
-          )
-        })}
+            )}
+            {tab === 'watched' && (
+              <button className="sh-btn sh-btn-secondary sh-full" disabled={!online || pending}
+                onClick={() => openEditor(film, 'review')}>
+                <Pencil size={17} aria-hidden="true" /> Изменить оценку и заметку
+              </button>
+            )}
+          </li>
+        ))}
       </ul>
+      {menuFilm && createPortal(
+        <div className="sh-film-dialog">
+          <Sheet title={menuFilm.title} onClose={() => setMenuId(null)}>
+            <div className="sh-film-menu">
+              {menuUrl && (
+                <a className="sh-btn sh-btn-secondary" href={menuUrl} target="_blank" rel="noopener noreferrer"
+                  onClick={() => setMenuId(null)}><ArrowUpRight size={18} aria-hidden="true" /> Открыть ссылку</a>
+              )}
+              {tab !== 'archive' && (
+                <button className="sh-btn sh-btn-secondary" disabled={!online || pending}
+                  onClick={() => { setMenuId(null); openEditor(menuFilm) }}>
+                  <Pencil size={18} aria-hidden="true" /> Изменить фильм
+                </button>
+              )}
+              {tab === 'watched' && (
+                <button className="sh-btn sh-btn-secondary" disabled={!online || pending}
+                  onClick={() => { setMenuId(null); updateCard(menuFilm, 'watchlist', false, 'Фильм возвращён в список') }}>
+                  <Undo2 size={18} aria-hidden="true" /> Вернуть к просмотру
+                </button>
+              )}
+              <button className="sh-btn sh-btn-secondary" disabled={!online || pending}
+                onClick={() => {
+                  setMenuId(null)
+                  updateCard(menuFilm, menuFilm.payload.status, tab !== 'archive',
+                    tab === 'archive' ? 'Фильм восстановлен' : 'Фильм перенесён в архив')
+                }}>
+                {tab === 'archive' ? <Undo2 size={18} aria-hidden="true" /> : <Archive size={18} aria-hidden="true" />}
+                {tab === 'archive' ? 'Восстановить' : 'В архив'}
+              </button>
+            </div>
+          </Sheet>
+        </div>,
+        dialogRoot,
+      )}
       {draft && createPortal(
         <div className="sh-film-dialog">
           <Sheet
-            title={draft.mode === 'watched' ? 'Отметить просмотренным' : draft.version ? 'Изменить фильм' : 'Добавить фильм'}
+            title={draft.mode === 'watched' ? 'Отметить просмотренным'
+              : draft.mode === 'review' ? 'Изменить оценку и заметку'
+                : draft.version ? 'Изменить фильм' : 'Добавить фильм'}
             onClose={() => { if (!pending) setDraft(null) }}
             footer={
               <button type="submit" form={formId} className="sh-btn sh-btn-primary sh-full" disabled={!online || pending}>
@@ -269,7 +326,7 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
                   </label>
                 </>
               ) : <p className="sh-card-title">{draft.title}</p>}
-              {draft.status === 'watched' && (
+              {draft.mode !== 'details' && (
                 <>
                   <label className="sh-field">Оценка от 1 до 10
                     <select className="sh-input" disabled={pending} value={draft.rating}
@@ -296,7 +353,7 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
             </form>
           </Sheet>
         </div>,
-        document.getElementById('sh-root') ?? document.body,
+        dialogRoot,
       )}
     </div>
   )
