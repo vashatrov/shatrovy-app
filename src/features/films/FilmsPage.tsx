@@ -62,6 +62,7 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
   const [draft, setDraft] = useState<Draft | null>(null)
   const [formError, setFormError] = useState('')
   const [menuId, setMenuId] = useState<string | null>(null)
+  const [detailId, setDetailId] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const request = useRef(0)
   const online = useOnline()
@@ -69,6 +70,10 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
   const formId = useId()
   const menuFilm = menuId ? data?.films.find((film) => film.id === menuId) : undefined
   const menuUrl = menuFilm?.payload.url ? safeFilmUrl(menuFilm.payload.url) : null
+  const detailFilm = detailId ? data?.films.find((film) => film.id === detailId) : undefined
+  const detailUrl = detailFilm?.payload.url ? safeFilmUrl(detailFilm.payload.url) : null
+  const authorOf = (film: Film) =>
+    members.find((member) => member.userId === film.created_by)?.displayName ?? 'Участник семьи'
   const dialogRoot = document.getElementById('sh-root') ?? document.body
   const updatedFilm = draft ? data?.films.find((film) => film.id === draft.id && film.version !== draft.version) : undefined
 
@@ -202,10 +207,16 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
       )}
       <ul className="sh-film-list">
         {films.map((film) => (
-          <li className="sh-card sh-film-card" key={film.id}>
+          <li className={tab === 'watchlist' && isMatch(film.id)
+            ? 'sh-card sh-film-card sh-film-card-match' : 'sh-card sh-film-card'} key={film.id}>
             <div className="sh-film-card-head">
               <div>
-                <h2 className="sh-card-title">{film.title}</h2>
+                <h2 className="sh-card-title">
+                  <button className="sh-film-open" aria-haspopup="dialog" onClick={() => setDetailId(film.id)}>
+                    {film.title}
+                  </button>
+                </h2>
+                <p className="sh-muted">Добавил(а) · {authorOf(film)}</p>
                 {film.payload.recommended_by && <p className="sh-muted">Рекомендация · {film.payload.recommended_by}</p>}
               </div>
               <button className="sh-btn sh-btn-secondary sh-film-more" aria-label={'Действия: ' + film.title}
@@ -249,12 +260,6 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
                 </button>
               </div>
             )}
-            {tab === 'watched' && (
-              <button className="sh-btn sh-btn-secondary sh-full" disabled={!online || pending}
-                onClick={() => openEditor(film, 'review')}>
-                <Pencil size={17} aria-hidden="true" /> Изменить оценку и заметку
-              </button>
-            )}
           </li>
         ))}
       </ul>
@@ -273,10 +278,16 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
                 </button>
               )}
               {tab === 'watched' && (
-                <button className="sh-btn sh-btn-secondary" disabled={!online || pending}
-                  onClick={() => { setMenuId(null); updateCard(menuFilm, 'watchlist', false, 'Фильм возвращён в список') }}>
-                  <Undo2 size={18} aria-hidden="true" /> Вернуть к просмотру
-                </button>
+                <>
+                  <button className="sh-btn sh-btn-secondary" disabled={!online || pending}
+                    onClick={() => { setMenuId(null); openEditor(menuFilm, 'review') }}>
+                    <Pencil size={18} aria-hidden="true" /> Изменить оценку и заметку
+                  </button>
+                  <button className="sh-btn sh-btn-secondary" disabled={!online || pending}
+                    onClick={() => { setMenuId(null); updateCard(menuFilm, 'watchlist', false, 'Фильм возвращён в список') }}>
+                    <Undo2 size={18} aria-hidden="true" /> Вернуть к просмотру
+                  </button>
+                </>
               )}
               <button className="sh-btn sh-btn-secondary" disabled={!online || pending}
                 onClick={() => {
@@ -288,6 +299,43 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
                 {tab === 'archive' ? 'Восстановить' : 'В архив'}
               </button>
             </div>
+          </Sheet>
+        </div>,
+        dialogRoot,
+      )}
+      {detailFilm && !draft && createPortal(
+        <div className="sh-film-dialog">
+          <Sheet title={detailFilm.title} onClose={() => setDetailId(null)}
+            footer={!detailFilm.archived_at && (
+              <button className="sh-btn sh-btn-secondary sh-full" disabled={!online || pending}
+                onClick={() => openEditor(detailFilm)}>
+                <Pencil size={18} aria-hidden="true" /> Изменить фильм
+              </button>
+            )}>
+            <dl className="sh-film-details">
+              <div><dt>Статус</dt><dd>{detailFilm.archived_at ? 'В архиве'
+                : detailFilm.payload.status === 'watched' ? 'Посмотрели' : 'К просмотру'}</dd></div>
+              <div><dt>Добавил(а)</dt><dd>{authorOf(detailFilm)}</dd></div>
+              {detailFilm.payload.recommended_by && (
+                <div><dt>Кто посоветовал</dt><dd>{detailFilm.payload.recommended_by}</dd></div>
+              )}
+              {detailFilm.payload.note && (
+                <div><dt>Почему хотим посмотреть</dt><dd>{detailFilm.payload.note}</dd></div>
+              )}
+              {detailFilm.payload.rating !== undefined && (
+                <div><dt>Оценка</dt><dd>{detailFilm.payload.rating} из 10</dd></div>
+              )}
+              {detailFilm.payload.review && (
+                <div><dt>Заметка после просмотра</dt><dd>{detailFilm.payload.review}</dd></div>
+              )}
+              {detailUrl && (
+                <div><dt>Ссылка</dt><dd>
+                  <a className="sh-btn sh-btn-secondary" href={detailUrl} target="_blank" rel="noopener noreferrer">
+                    <ArrowUpRight size={18} aria-hidden="true" /> Открыть ссылку
+                  </a>
+                </dd></div>
+              )}
+            </dl>
           </Sheet>
         </div>,
         dialogRoot,
