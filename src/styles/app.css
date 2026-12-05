@@ -20,22 +20,24 @@ html.sh-page-lock body {
 
 #sh-root {
   color-scheme: light;
-  --color-canvas: #F6F7F9;
-  --color-surface: #FFFFFF;
-  --color-surface-muted: #EFF1F4;
-  --color-surface-raised: #FFFFFF;
-  --color-text: #17191C;
-  --color-text-secondary: #60666F;
+  --color-canvas: #e8e3df;
+  --color-surface: #fffdfa;
+  --color-surface-muted: #f3efeb;
+  --color-surface-raised: #fffdfa;
+  --color-text: #232120;
+  --color-text-secondary: #605955;
   --color-text-tertiary: #747B85;
-  --color-border: #E0E3E7;
-  --color-border-strong: #C9CED5;
-  --color-accent: #356B5B;
-  --color-accent-strong: #285646;
-  --color-accent-soft: #E6F1EC;
-  --color-on-accent: #FFFFFF;
+  --color-border: #ded8d2;
+  --color-border-strong: #a49b95;
+  --color-accent: #262322;
+  --color-accent-strong: #433d3a;
+  --color-accent-soft: #e0e7d8;
+  --color-on-accent: #fffdfa;
   --color-focus: #2563EB;
   --color-danger: #B4232D;
   --color-danger-soft: #FCEBED;
+  --film-sage-ink: #3d5537;
+  --film-note-surface: #ede8e4;
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
   --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
   --radius-sm: 10px; --radius-md: 16px; --radius-lg: 22px; --radius-pill: 999px;
@@ -65,22 +67,24 @@ html.sh-page-lock body {
 
 #sh-root[data-theme="dark"] {
   color-scheme: dark;
-  --color-canvas: #111315;
-  --color-surface: #1B1E21;
-  --color-surface-muted: #24282C;
-  --color-surface-raised: #22262A;
-  --color-text: #F4F5F6;
-  --color-text-secondary: #B4BAC2;
+  --color-canvas: #211d1b;
+  --color-surface: #312c29;
+  --color-surface-muted: #3b3531;
+  --color-surface-raised: #39322e;
+  --color-text: #faf4ed;
+  --color-text-secondary: #d3c7bd;
   --color-text-tertiary: #959DA7;
-  --color-border: #343A40;
-  --color-border-strong: #4A525A;
-  --color-accent: #8CC8B0;
-  --color-accent-strong: #A3D9C3;
-  --color-accent-soft: #263B33;
-  --color-on-accent: #10221B;
+  --color-border: #4a423d;
+  --color-border-strong: #82756b;
+  --color-accent: #f2e7dc;
+  --color-accent-strong: #fff8f1;
+  --color-accent-soft: #404b3a;
+  --color-on-accent: #25201d;
   --color-focus: #80A9FF;
   --color-danger: #FF858C;
   --color-danger-soft: #40272A;
+  --film-sage-ink: #d7e8ce;
+  --film-note-surface: #3a342f;
 }
 
 /* Сброс внутри приложения: Tilda задаёт свои стили тегам. */
@@ -112,7 +116,7 @@ html.sh-page-lock body {
 }
 
 /* Типографика */
-#sh-root .sh-page-title { font-size: 28px; line-height: 34px; font-weight: 600; }
+#sh-root .sh-page-title { font-size: clamp(32px, 8.6vw, 40px); line-height: 1.12; letter-spacing: -.035em; font-weight: 750; }
 #sh-root .sh-section-title { font-size: 21px; line-height: 27px; font-weight: 600; }
 #sh-root .sh-card-title { font-size: 17px; line-height: 23px; font-weight: 600; }
 #sh-root .sh-muted { color: var(--color-text-secondary); }
@@ -194,7 +198,7 @@ html.sh-page-lock body {
   padding: var(--space-4);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   transition: transform 120ms ease, border-color 120ms ease;
 }
 #sh-root .sh-tile:hover { border-color: var(--color-border-strong); }
@@ -203,13 +207,13 @@ html.sh-page-lock body {
 #sh-root .sh-tile-icon {
   width: 40px; height: 40px;
   display: inline-flex; align-items: center; justify-content: center;
-  border-radius: var(--radius-sm);
-  background: var(--color-accent-soft);
-  color: var(--color-accent-strong);
+  border-radius: 50%;
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
 }
 
 /* Список разделов */
-#sh-root .sh-list { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
+#sh-root .sh-list { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
 #sh-root .sh-list li + li { border-top: 1px solid var(--color-border); }
 #sh-root .sh-list-row { display: flex; align-items: center; gap: var(--space-3); min-height: 64px; padding: var(--space-3) var(--space-4); }
 #sh-root .sh-list-text { display: flex; flex-direction: column; min-width: 0; }
@@ -260,7 +264,7 @@ html.sh-page-lock body {
   padding: 0 var(--space-4);
   background: var(--color-surface-muted);
   border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   font-size: 16px; /* 16px: iOS не увеличивает страницу при фокусе */
   -webkit-appearance: none;
   appearance: none;
@@ -278,7 +282,7 @@ html.sh-page-lock body {
   padding: 0 var(--space-5);
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
   border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   font-weight: 600;
   cursor: pointer;
   -webkit-appearance: none;
@@ -328,7 +332,7 @@ html.sh-page-lock body {
 #sh-root .sh-gap-2 { gap: var(--space-2); }
 #sh-root .sh-gap-3 { gap: var(--space-3); }
 #sh-root select, #sh-root textarea { font: inherit; color: inherit; }
-#sh-root .sh-select { padding-right: var(--space-8); background-image: linear-gradient(45deg, transparent 50%, var(--color-text-secondary) 50%), linear-gradient(135deg, var(--color-text-secondary) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+#sh-root .sh-select { padding-right: var(--space-8); background-image: linear-gradient(45deg, transparent 50%, var(--color-text-secondary) 50%), linear-gradient(135deg, var(--color-text-secondary) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat; border-radius: var(--radius-pill); }
 #sh-root .sh-input[aria-invalid="true"] { border-color: var(--color-danger); }
 #sh-root .sh-group-title { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-text-secondary); padding: 0 var(--space-1); }
 #sh-root .sh-note { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--color-accent-soft); font-size: 14px; line-height: 20px; }
@@ -343,13 +347,31 @@ html.sh-page-lock body {
 #sh-root .sh-offline { display: flex; gap: var(--space-2); align-items: center; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--color-danger-soft); color: var(--color-danger); font-size: 14px; line-height: 20px; }
 
 /* Вкладки раздела */
-#sh-root .sh-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; background: var(--color-surface-muted); border-radius: var(--radius-md); }
-#sh-root .sh-tabs-item {
-  min-height: 44px; display: flex; align-items: center; justify-content: center; gap: var(--space-2);
-  border-radius: var(--radius-sm); font-size: 15px; font-weight: 600; color: var(--color-text-secondary);
+#sh-root .sh-tabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-pill);
 }
-#sh-root .sh-tabs-item[aria-current="page"] { background: var(--color-surface); color: var(--color-accent-strong); box-shadow: 0 1px 3px rgb(0 0 0 / 12%); }
-#sh-root[data-theme="dark"] .sh-tabs-item[aria-current="page"] { background: var(--color-accent-soft); }
+#sh-root .sh-tabs-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 0;
+  padding: 5px 3px;
+  border-radius: var(--radius-pill);
+  color: var(--color-text-secondary);
+  font-size: clamp(12px, 3.55vw, 15px);
+  font-weight: 600;
+  text-align: center;
+}
+#sh-root .sh-tabs-item[aria-current="page"] { background: var(--color-accent); color: var(--color-on-accent); }
+#sh-root .sh-tabs-item[aria-current="page"] .sh-badge { background: var(--color-on-accent); color: var(--color-accent); }
 #sh-root .sh-badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-on-accent); font-size: 12px; line-height: 22px; text-align: center; }
 #sh-root .sh-segment-2 { grid-template-columns: repeat(2, 1fr); }
 
@@ -386,7 +408,7 @@ html.sh-page-lock body {
 #sh-root .sh-quick { padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); border-radius: var(--radius-lg); }
 #sh-root .sh-quick-row { display: flex; gap: var(--space-2); }
 #sh-root .sh-quick-input { flex: 1; min-width: 0; }
-#sh-root .sh-quick-add { width: 48px; padding: 0; flex-shrink: 0; }
+#sh-root .sh-quick-add { width: 44px; height: 44px; padding: 0; flex-shrink: 0; border-radius: 50%; }
 #sh-root .sh-suggest { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 #sh-root .sh-chip {
   min-height: 40px; padding: 0 var(--space-3);
@@ -449,58 +471,7 @@ html.sh-page-lock body {
 #sh-root[data-theme="dark"] .sh-toast-action { background: rgb(0 0 0 / 10%); }
 
 /* Фильмы */
-#sh-root:has(.sh-films) {
-  --color-canvas: #e8e3df;
-  --color-surface: #fffdfa;
-  --color-surface-muted: #f3efeb;
-  --color-text: #232120;
-  --color-text-secondary: #605955;
-  --color-border: #ded8d2;
-  --color-border-strong: #a49b95;
-  --color-accent: #262322;
-  --color-accent-strong: #433d3a;
-  --color-accent-soft: #e0e7d8;
-  --color-on-accent: #fffdfa;
-  --film-sage-ink: #3d5537;
-  --film-note-surface: #ede8e4;
-}
-#sh-root[data-theme="dark"]:has(.sh-films) {
-  --color-canvas: #211d1b;
-  --color-surface: #312c29;
-  --color-surface-muted: #3b3531;
-  --color-text: #faf4ed;
-  --color-text-secondary: #d3c7bd;
-  --color-border: #4a423d;
-  --color-border-strong: #82756b;
-  --color-accent: #f2e7dc;
-  --color-accent-strong: #fff8f1;
-  --color-accent-soft: #404b3a;
-  --color-on-accent: #25201d;
-  --film-sage-ink: #d7e8ce;
-  --film-note-surface: #3a342f;
-}
 #sh-root .sh-films { gap: var(--space-4); }
-#sh-root .sh-films .sh-page-title {
-  font-size: clamp(32px, 8.6vw, 40px);
-  line-height: 1.12;
-  letter-spacing: -.035em;
-  font-weight: 750;
-}
-#sh-root .sh-films .sh-tabs { background: var(--color-surface-muted); border-radius: var(--radius-pill); }
-#sh-root .sh-films .sh-tabs-item {
-  min-height: 44px;
-  min-width: 0;
-  padding: 5px 3px;
-  border-radius: var(--radius-pill);
-  white-space: normal;
-  text-align: center;
-  font-size: clamp(12px, 3.55vw, 15px);
-}
-#sh-root .sh-films .sh-tabs-item[aria-current="page"] {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  box-shadow: none;
-}
 #sh-root .sh-film-list,
 #sh-root .sh-film-form,
 #sh-root .sh-film-toolbar,
