@@ -139,7 +139,7 @@ html.sh-page-lock body {
   position: absolute;
   left: 0; right: 0; bottom: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
   background: color-mix(in srgb, var(--color-surface) 88%, transparent);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
@@ -152,7 +152,7 @@ html.sh-page-lock body {
   font-size: 12px; line-height: 16px; font-weight: 550;
   color: var(--color-text-secondary);
 }
-#sh-root .sh-tab[aria-current="page"] { color: var(--color-accent); }
+#sh-root .sh-tab[aria-current] { color: var(--color-accent); }
 
 @media (min-width: 430px) {
   #sh-root .sh-main { padding-left: calc(var(--safe-left) + var(--space-5)); padding-right: calc(var(--safe-right) + var(--space-5)); }

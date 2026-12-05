@@ -5,7 +5,7 @@ import { useTheme } from '../lib/theme'
 import { LoginPage } from '../features/auth/LoginPage'
 import { FullError, FullLoading, NoAccess } from '../components/Feedback'
 import { Shell } from '../components/Shell'
-import { HomePage, SectionsPage } from '../features/home/HomePage'
+import { HomePage } from '../features/home/HomePage'
 import { SectionPage } from '../features/section/SectionPage'
 import { NotFoundPage } from '../features/section/NotFoundPage'
 import { SearchPage } from '../features/search/SearchPage'
@@ -37,7 +37,6 @@ export function App({ root }: { root: HTMLElement }) {
   let page
   switch (route.name) {
     case 'home': page = <HomePage householdName={family.householdName} myName={family.me.displayName} />; break
-    case 'sections': page = <SectionsPage />; break
     case 'search': page = <SearchPage />; break
     case 'profile': page = <ProfilePage family={family} theme={theme.choice} onTheme={theme.setChoice} />; break
     case 'section':
