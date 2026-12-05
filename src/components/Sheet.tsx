@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 
 // Нижняя панель на телефоне и диалог по центру на широком экране.
@@ -10,6 +11,8 @@ export function Sheet({ title, onClose, children, footer }: {
   footer?: ReactNode
 }) {
   const titleId = useId()
+  const root = document.getElementById('sh-root')
+  const backdrop = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const closeRef = useRef(onClose)
   closeRef.current = onClose
@@ -30,15 +33,29 @@ export function Sheet({ title, onClose, children, footer }: {
         else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus() }
       }
     }
+    const viewport = window.visualViewport
+    const fitViewport = () => {
+      if (!viewport || !root || !backdrop.current) return
+      const bounds = root.getBoundingClientRect()
+      const top = Math.max(0, viewport.offsetTop - bounds.top)
+      const bottom = Math.max(0, bounds.bottom - viewport.offsetTop - viewport.height)
+      backdrop.current.style.setProperty('--sheet-top', top + 'px')
+      backdrop.current.style.setProperty('--sheet-bottom', bottom + 'px')
+    }
+    fitViewport()
+    viewport?.addEventListener('resize', fitViewport)
+    viewport?.addEventListener('scroll', fitViewport)
     document.addEventListener('keydown', onKey, true)
     return () => {
+      viewport?.removeEventListener('resize', fitViewport)
+      viewport?.removeEventListener('scroll', fitViewport)
       document.removeEventListener('keydown', onKey, true)
       prev?.focus?.()
     }
-  }, [])
+  }, [root])
 
-  return (
-    <div className="sh-sheet-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+  return createPortal(
+    <div className="sh-sheet-backdrop" ref={backdrop} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <div className="sh-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={panel} tabIndex={-1}>
         <div className="sh-sheet-head">
           <h2 className="sh-section-title" id={titleId}>{title}</h2>
@@ -47,6 +64,6 @@ export function Sheet({ title, onClose, children, footer }: {
         <div className="sh-sheet-body">{children}</div>
         {footer && <div className="sh-sheet-foot">{footer}</div>}
       </div>
-    </div>
+    </div>, root ?? document.body,
   )
 }

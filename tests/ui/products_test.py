@@ -282,7 +282,30 @@ with sync_playwright() as p:
     d2 = pg.get_by_role('dialog', name='Новый продукт'); d2.get_by_label('Название').fill('молоко')
     check('каталог: предупреждение о дубле', d2.get_by_text('В каталоге уже есть').count() == 1)
     d2.get_by_label('Название').fill('Сметана 20%'); d2.get_by_label('Категория').select_option('Молочное')
-    d2.get_by_role('button', name='Сохранить').click(); d2.wait_for(state='detached', timeout=5000)
+    save = d2.get_by_role('button', name='Сохранить')
+    pg.set_viewport_size({'width': 320, 'height': 568})
+    pg.evaluate("document.getElementById('sh-root').style.setProperty('--safe-bottom', '34px')")
+    def save_is_reachable():
+        return save.evaluate('''btn => {
+            const rect = btn.getBoundingClientRect();
+            const viewport = window.visualViewport;
+            const bottom = viewport.offsetTop + viewport.height;
+            return rect.top >= viewport.offsetTop && rect.bottom <= bottom &&
+                [rect.top + 2, rect.bottom - 2].every(y =>
+                    btn.contains(document.elementFromPoint(rect.left + rect.width / 2, y)));
+        }''')
+    check('каталог 320×568: вся кнопка доступна с нижней безопасной зоной', save_is_reachable())
+    pg.evaluate('''() => {
+        Object.defineProperty(visualViewport, 'height', {configurable: true, value: 330});
+        visualViewport.dispatchEvent(new Event('resize'));
+    }''')
+    check('каталог: кнопка остаётся над имитацией клавиатуры', save_is_reachable())
+    rect = save.bounding_box()
+    pg.mouse.click(rect['x'] + rect['width'] / 2, rect['y'] + rect['height'] / 2)
+    d2.wait_for(state='detached', timeout=5000)
+    pg.evaluate("delete visualViewport.height")
+    pg.set_viewport_size({'width': 375, 'height': 812})
+    pg.evaluate("document.getElementById('sh-root').style.removeProperty('--safe-bottom')")
     check('новый продукт в каталоге', pg.get_by_role('button', name='Изменить Сметана 20% в каталоге').count() == 1)
     pg.screenshot(path='p07-catalog-375.png')
     pg.reload(); pg.get_by_role('heading', name='Продукты').wait_for(timeout=8000)
