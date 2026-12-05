@@ -10,6 +10,7 @@ import { SectionPage } from '../features/section/SectionPage'
 import { NotFoundPage } from '../features/section/NotFoundPage'
 import { SearchPage } from '../features/search/SearchPage'
 import { ProductsPage } from '../features/products/ProductsPage'
+import { StoragePage } from '../features/storage/StoragePage'
 import { FilmsPage } from '../features/films/FilmsPage'
 import { ToastProvider } from '../components/Toast'
 import { ProfilePage } from '../features/profile/ProfilePage'
@@ -42,6 +43,8 @@ export function App({ root }: { root: HTMLElement }) {
     case 'section':
       if (route.key === 'products') {
         page = <ProductsPage family={family} sub={route.sub} />
+      } else if (route.key === 'storage' && (!route.sub || route.sub === 'places' || route.sub === 'archive')) {
+        page = <StoragePage key={family.householdId + family.me.userId} family={family} sub={route.sub} />
       } else if (route.key === 'films' && (!route.sub || route.sub === 'watched' || route.sub === 'archive')) {
         page = <FilmsPage key={family.householdId + family.me.userId} family={family} sub={route.sub} />
       } else {

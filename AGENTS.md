@@ -12,6 +12,7 @@
 | Главная и разделы | `src/features/home/HomePage.tsx` | `src/components/Shell.tsx` |
 | Продукты | `src/features/products/ProductsPage.tsx` | В том же каталоге `ListTab.tsx`, `CatalogTab.tsx`, `HistoryTab.tsx`, `useProducts.ts`, `useActions.tsx`, `model.ts` |
 | Фильмы, просмотренное, архив | `src/features/films/FilmsPage.tsx` | `src/features/films/api.ts`, общие `Sheet` и `Tabs`, [утверждённые правила](films-design.md) |
+| Хранение | `src/features/storage/StoragePage.tsx` | `src/features/storage/api.ts`, [спецификация](storage-design.md), [брендбук](design/brandbook.md) |
 | Остальные разделы | `src/features/section/SectionPage.tsx` | `src/features/section/NotFoundPage.tsx` |
 | Поиск | `src/features/search/SearchPage.tsx` | `src/lib/router.ts` |
 | Профиль | `src/features/profile/ProfilePage.tsx` | `src/lib/theme.ts`, `src/app/useFamily.ts` |
