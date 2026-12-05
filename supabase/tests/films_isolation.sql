@@ -65,6 +65,23 @@ begin
   saved := public.film_save(family, film, 3, 'Test film', watched, false);
   assert saved.archived_at is null and saved.payload = watched, 'restoring preserves status';
 
+  saved := public.film_save(family, film, 4, 'Test film',
+    '{"status":"watched","recommended_by":"Аня","rating":8,"review":"Хороший финал"}', false);
+  assert saved.payload->>'recommended_by' = 'Аня' and saved.payload->>'rating' = '8'
+    and saved.payload->>'review' = 'Хороший финал', 'recommendation and review saved';
+
+  begin
+    perform public.film_save(family, film, 5, 'Test film', '{"status":"watched","rating":11}', false);
+    raise exception 'out-of-range rating was accepted';
+  exception when check_violation then null;
+  end;
+
+  begin
+    perform public.film_save(family, film, 5, 'Test film', '{"status":"watched","rating":"8"}', false);
+    raise exception 'string rating was accepted';
+  exception when check_violation then null;
+  end;
+
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
   begin
     perform public.film_save(family, film, 1, 'Stale update', watchlist, false);

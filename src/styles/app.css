@@ -481,3 +481,9 @@ html.sh-page-lock body {
   #sh-root .sh-film-toolbar { grid-template-columns: 1fr; }
   #sh-root .sh-films .sh-tabs-item { white-space: normal; text-align: center; }
 }
+#sh-root .sh-film-dialog .sh-sheet-backdrop {
+  z-index: 30;
+}
+#sh-root .sh-film-dialog .sh-sheet-head,
+#sh-root .sh-film-dialog .sh-sheet-foot { flex-shrink: 0; }
+#sh-root .sh-film-dialog .sh-sheet-body { min-height: 0; }
