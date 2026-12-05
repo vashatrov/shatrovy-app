@@ -63,7 +63,10 @@ def mock_database(page):
                     {"user_id": PARTNER, "display_name": "Алёна"},
                 ],
                 "/rest/v1/entries": list(entries.values()),
-                "/rest/v1/film_personal_reviews": list(reviews.values()),
+                "/rest/v1/film_personal_reviews": [
+                    item for review in reviews.values()
+                    for item in (review, {**review, "user_id": PARTNER, "rating": 8, "note": None})
+                ],
                 "/rest/v1/film_choices": [
                     {"entry_id": entry_id, "user_id": person}
                     for entry_id in choices for person in (PERSON, PARTNER)
@@ -106,7 +109,6 @@ def check_mobile(browser, url, width):
     assert submit.bounding_box()["y"] >= 58
     assert dialog.evaluate("element => getComputedStyle(element).paddingBottom") == "0px"
     assert dialog.locator(".sh-sheet-body").evaluate("element => element.scrollHeight > element.clientHeight")
-    dialog.get_by_label("Кто посоветовал").fill("Миша")
     assert submit.bounding_box()["y"] >= 58
     page.evaluate("""() => {
         document.querySelector('#sh-root').style.removeProperty('--safe-top');
@@ -114,12 +116,25 @@ def check_mobile(browser, url, width):
         document.querySelector('.sh-sheet-backdrop-form').style.removeProperty('--sheet-top');
         document.querySelector('.sh-sheet-backdrop-form').style.removeProperty('--sheet-bottom');
     }""")
+    dialog.get_by_text("Создать карточку человека").click()
+    dialog.get_by_label("Имя или обращение").fill("Миша")
+    dialog.get_by_role("button", name="Создать и выбрать").click()
+    expect(dialog.get_by_label("Кто посоветовал")).to_have_value("Миша")
     dialog.get_by_label("Год").fill("1999")
     dialog.get_by_text("Жанры", exact=False).first.click()
     dialog.get_by_role("button", name="Фантастика", exact=True).click()
     dialog.get_by_label("Ссылка").fill("https://example.com/matrix")
     # The header action remains reachable while the form body scrolls.
     dialog.get_by_role("button", name="Добавить", exact=True).click()
+    expect(dialog).to_have_count(0)
+    page.get_by_label("Сортировка").select_option("recommended")
+    expect(page.get_by_role("heading", name="Миша")).to_be_visible()
+    page.get_by_label("Сортировка").select_option("release-new")
+    expect(page.get_by_role("heading", name="1999")).to_be_visible()
+    page.get_by_label("Сортировка").select_option("default")
+    page.get_by_role("button", name="Добавить фильм").click()
+    dialog.get_by_label("Кто посоветовал").select_option("Миша")
+    dialog.get_by_role("button", name="Закрыть").click()
     card = page.get_by_role("listitem").filter(has_text="Матрица")
     expect(card.get_by_text("Фильм · 1999 · Фантастика")).to_be_visible()
     expect(card.locator(".sh-film-list-thumb")).to_be_visible()
@@ -136,7 +151,7 @@ def check_mobile(browser, url, width):
     choice.click()
     expect(card.locator(".sh-film-list-row")).to_have_class("sh-film-list-row")
     expect(dialog.get_by_text("Владимир", exact=True)).to_be_visible()
-    expect(dialog.get_by_role("button", name="Кто посоветовал: Миша")).to_be_visible()
+    expect(dialog.get_by_label("Кто посоветовал")).to_have_value("Миша")
     expect(dialog.get_by_role("link", name="Открыть ссылку")).to_have_attribute("href", "https://example.com/matrix")
     dialog.get_by_role("button", name="Название: Матрица").click()
     dialog.get_by_role("textbox", name="Название", exact=True).fill("Матрица — фильм")
@@ -149,13 +164,14 @@ def check_mobile(browser, url, width):
     expect(page.get_by_role("link", name="Посмотрели")).to_have_attribute("aria-current", "page")
     expect(dialog.get_by_text("9/10 · Класс")).to_be_visible()
     dialog.get_by_role("button", name="Закрыть").click()
+    expect(card.get_by_role("img", name="Оценки: Володя 9 из 10, Алёна 8 из 10")).to_be_visible()
     expect(card.get_by_role("button", name="Изменить оценку и заметку")).to_have_count(0)
-    card.get_by_role("button", name="Матрица — фильм", exact=True).click()
+    card.get_by_role("button", name="Матрица — фильм. Оценки: Володя 9 из 10, Алёна 8 из 10", exact=True).click()
     dialog.get_by_role("button", name="Действия: Матрица — фильм").click()
     dialog.get_by_role("button", name="Изменить оценку и заметку").click()
     expect(dialog.get_by_label("Заметка после просмотра")).to_have_value("Класс")
     dialog.get_by_role("button", name="Закрыть").click()
-    card.get_by_role("button", name="Матрица — фильм", exact=True).click()
+    card.get_by_role("button", name="Матрица — фильм. Оценки: Володя 9 из 10, Алёна 8 из 10", exact=True).click()
     dialog.get_by_role("button", name="Действия: Матрица — фильм").click()
     dialog.get_by_role("button", name="В архив").click()
     page.get_by_role("link", name="Архив 1").click()

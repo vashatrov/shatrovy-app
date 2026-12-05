@@ -658,3 +658,14 @@ html.sh-page-lock body {
 #sh-root .sh-film-list-copy .sh-film-match { color: var(--film-sage-ink); }
 #sh-root .sh-film-list-chevron { color: var(--color-text-secondary); }
 #sh-root .sh-film-detail-actions { margin-block: 0 12px; }
+
+#sh-root .sh-film-sort { display: flex; align-items: center; justify-content: flex-end; gap: 8px; color: var(--color-text-secondary); font-size: 13px; }
+#sh-root .sh-film-sort select { max-width: 62%; min-height: 44px; color: inherit; background: transparent; border: 0; font: inherit; }
+#sh-root .sh-film-group h2 { margin: 0 0 8px; padding-inline: 8px; color: var(--color-text-secondary); font-size: 13px; }
+#sh-root .sh-film-row-ratings { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: 8px; white-space: nowrap; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#sh-root .sh-film-vladimir-score { color: light-dark(#365c91, #a5c9ff); }
+#sh-root .sh-film-alena-score { color: light-dark(#994768, #f5a9c5); border-inline-start: 1px solid currentColor; padding-inline-start: 4px; }
+#sh-root .sh-recommender { display: grid; min-width: 0; gap: 6px; }
+#sh-root .sh-recommender details { padding: 8px 0; }
+#sh-root .sh-recommender summary { cursor: pointer; margin-bottom: 6px; }
+#sh-root .sh-recommender-card { padding: 6px 12px; border: 1px solid currentColor; border-radius: 12px; overflow-wrap: anywhere; }
