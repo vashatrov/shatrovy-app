@@ -1,0 +1,34 @@
+name: Check and build Films
+on:
+  push:
+    branches:
+      - codex/films-appearance
+    paths:
+      - 'src/**'
+      - '.github/workflows/films-build.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run build
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/films-test"
+          "$RUNNER_TEMP/films-test/bin/pip" install playwright
+          mkdir -p site
+          cp docs/app.js tests/ui/tilda-sim.html site/
+          CHROME="$(command -v google-chrome)" "$RUNNER_TEMP/films-test/bin/python" tests/ui/films_test.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          if ! git diff --cached --quiet; then
+            git commit -m "Build the Films section for Tilda"
+            git push origin HEAD:refs/heads/codex/films-appearance
+          fi
