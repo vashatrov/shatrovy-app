@@ -1,6 +1,6 @@
 # Шатровы · правила работы в Codex
 
-Семейное PWA. React 19, TypeScript, Vite. Supabase `shatrovy`, отдельные аккаунты, доступ к семейным данным через RLS. Спецификации 01–04 и журнал `decisions/` лежат в приватном репозитории [shatrovy-docs](https://github.com/vashatrov/shatrovy-docs). Открывай только документы, относящиеся к задаче. Учетные данные храни вне репозитория.
+Семейное PWA. React 19, TypeScript, Vite. Supabase `shatrovy`, один household из двух человек (Володя и Алёна), отдельные аккаунты, доступ к семейным данным через RLS. В базе живые данные, резервных копий нет. Спецификации 01–04 и журнал `decisions/` лежат в приватном репозитории [shatrovy-docs](https://github.com/vashatrov/shatrovy-docs). Открывай только документы, относящиеся к задаче. Учетные данные храни вне репозитория.
 
 Начинай с этого файла и строк карты нужного экрана. Читай соседние модули только по зависимостям правки. При изменении структуры обновляй карту в том же PR.
 
@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | Вход | `src/features/auth/LoginPage.tsx` | `src/app/useFamily.ts`, `src/components/Feedback.tsx` |
 | Главная и разделы | `src/features/home/HomePage.tsx` | `src/components/Shell.tsx` |
-| Продукты | `src/features/products/ProductsPage.tsx` | В том же каталоге `ListTab.tsx`, `CatalogTab.tsx`, `HistoryTab.tsx`, `useProducts.ts`, `useActions.ts`, `model.ts` |
+| Продукты | `src/features/products/ProductsPage.tsx` | В том же каталоге `ListTab.tsx`, `CatalogTab.tsx`, `HistoryTab.tsx`, `useProducts.ts`, `useActions.tsx`, `model.ts` |
 | Фильмы, просмотренное, архив | `src/features/films/FilmsPage.tsx` | `src/features/films/api.ts`, общие `Sheet` и `Tabs` |
 | Остальные разделы | `src/features/section/SectionPage.tsx` | `src/features/section/NotFoundPage.tsx` |
 | Поиск | `src/features/search/SearchPage.tsx` | `src/lib/router.ts` |
@@ -22,7 +22,7 @@
 - Установить зависимости через `npm ci`.
 - Запустить разработку через `npm run dev`. Проверить типы отдельно через `npm run typecheck`.
 - Собрать через `npm run build`. Команда проверяет типы и генерирует `docs/app.js`.
-- Для UI-тестов нужны Python Playwright и Chrome. Из корня рабочей копии создай `site/` и скопируй туда `docs/app.js` и `tests/ui/tilda-sim.html`. Запусти `CHROME="/путь/к/Chrome" python3 tests/ui/ui_test.py` и `CHROME="/путь/к/Chrome" python3 tests/ui/products_test.py`; укажи путь к исполняемому файлу Chrome на текущей машине. Supabase в этих тестах подменён. Не коммить `site/`.
+- Для UI-тестов нужны Python Playwright и Chrome. Из корня рабочей копии создай `site/` и скопируй туда `docs/app.js` и `tests/ui/tilda-sim.html`. Запусти `CHROME="/путь/к/Chrome" python3 tests/ui/ui_test.py`, `CHROME="/путь/к/Chrome" python3 tests/ui/products_test.py` и `CHROME="/путь/к/Chrome" python3 tests/ui/films_test.py`; укажи путь к исполняемому файлу Chrome на текущей машине. Supabase в этих тестах подменён. Не коммить `site/`.
 - SQL-тесты лежат в `supabase/tests/`. Выполняй тест изоляции на тестовых данных и проверяй строку `RESULTS:`. Существующие тесты сообщают результат через исключение, которое откатывает изменения.
 
 ## Цикл работы
