@@ -1,5 +1,5 @@
 # Проверка раздела «Продукты» в браузере. Supabase подменён простым сервером в памяти,
-# который повторяет поведение процедур из миграции 20261204000002_products.sql.
+# который повторяет поведение процедур списка и истории покупок.
 # Запуск: собрать docs/app.js, положить app.js и tilda-sim.html в ./site, затем
 #   CHROME=/usr/bin/google-chrome python3 tests/ui/products_test.py
 import json, os, threading, http.server, functools, uuid, datetime, re
@@ -51,7 +51,7 @@ class Fake:
                         usual_unit=clean(a['p_unit']), note=None, is_archived=False, created_by=ME, updated_by=ME, created_at=now(), updated_at=now(), version=1)
             row = dict(id=a['p_id'], household_id=HH, catalog_product_id=cat, name_snapshot=name, category_snapshot=clean(a['p_category']),
                        quantity=a['p_quantity'], unit=clean(a['p_unit']), note=clean(a['p_note']), state='active', added_by=ME, added_at=now(),
-                       updated_by=ME, updated_at=now(), purchased_by=None, purchased_at=None, version=1)
+                       updated_by=ME, updated_at=now(), purchased_by=None, purchased_at=None, purchased_visible=False, version=1)
             self.items[row['id']] = row; return 200, row
         if fn == 'shopping_update':
             r = self.items.get(a['p_id'])
@@ -73,12 +73,21 @@ class Fake:
                      category_snapshot=r['category_snapshot'], quantity=r['quantity'], unit=r['unit'], note_snapshot=r['note'],
                      purchased_at=t, purchased_by=ME, voided_at=None)
             self.hist[r['id']] = h
-            r.update(state='purchased', purchased_by=ME, purchased_at=t, version=r['version'] + 1); return 200, h
-        if fn == 'shopping_undo_purchase':
+            r.update(state='purchased', purchased_by=ME, purchased_at=t, purchased_visible=True, version=r['version'] + 1); return 200, h
+        if fn == 'shopping_return_purchased':
             r = self.items[a['p_id']]
             if r['state'] == 'active': return 200, r
+            if not r['purchased_visible'] or r['version'] != a['p_expected_version']: return self.err('PT409', 409)
             self.hist[r['id']]['voided_at'] = now()
-            r.update(state='active', purchased_by=None, purchased_at=None, version=r['version'] + 1); return 200, r
+            r.update(state='active', purchased_by=None, purchased_at=None, purchased_visible=False, version=r['version'] + 1); return 200, r
+        if fn == 'shopping_clear_purchased':
+            cleared = []
+            for item in a['p_items']:
+                r = self.items.get(item['id'])
+                if r and r['state'] == 'purchased' and r['purchased_visible'] and r['version'] == item['version']:
+                    r.update(purchased_visible=False, version=r['version'] + 1)
+                    cleared.append(r['id'])
+            return 200, cleared
         if fn == 'catalog_save':
             c = self.catalog.get(a['p_id'])
             if not c:
@@ -92,6 +101,9 @@ class Fake:
         return 404, {}
     def select(self, table, q):
         if table == 'shopping_items':
+            if q.get('state') == ['eq.purchased']:
+                return sorted([r for r in self.items.values() if r['state'] == 'purchased' and r['purchased_visible']],
+                              key=lambda r: r['purchased_at'], reverse=True)
             return sorted([r for r in self.items.values() if r['state'] == 'active'], key=lambda r: r['added_at'], reverse=True)
         if table == 'product_catalog':
             return sorted(self.catalog.values(), key=lambda c: c['name'])
@@ -182,7 +194,7 @@ with sync_playwright() as p:
     pg.get_by_role('button', name='Отметить Молоко купленным').click()
     pg.get_by_text('Куплено: Молоко').wait_for(timeout=5000)
     check('после «Куплено» строка уходит из списка', not any('Молоко' in n for n in active_names(pg)))
-    pg.get_by_role('button', name='Вернуть').click()
+    pg.get_by_role('button', name='Вернуть: Молоко').click()
     pg.get_by_role('button', name='Отметить Молоко купленным').wait_for(timeout=5000)
     check('«Вернуть» возвращает строку', True)
     n0 = len([c for c in fake.calls if c[0] == 'shopping_purchase'])
@@ -200,6 +212,18 @@ with sync_playwright() as p:
     pg.screenshot(path='p04-error-375.png')
     pg.get_by_role('button', name='Повторить').click()
     pg.get_by_text('Куплено: Сыр косичка').wait_for(timeout=5000); check('«Повторить» отмечает покупку', True)
+
+    # Купленное видно после перезагрузки. Очистка оставляет историю.
+    pg.reload()
+    cleared_button = pg.get_by_role('button', name='Очистить что купили')
+    cleared_button.wait_for(timeout=5000)
+    check('купленное видно после перезагрузки', pg.get_by_role('button', name='Вернуть: Молоко').is_visible())
+    cleared_button.click()
+    cleared_button.wait_for(state='detached', timeout=5000)
+    check('очистка сохранила историю', any(h['name_snapshot'] == 'Молоко' and h['voided_at'] is None for h in fake.hist.values()))
+    pg.reload()
+    pg.get_by_placeholder('Что купить?').wait_for(timeout=5000)
+    check('очищенные строки не возвращаются после перезагрузки', not cleared_button.is_visible())
 
     # Правка, конфликт, «Убрать»
     box.fill('Хлеб'); box.press('Enter')
@@ -219,6 +243,17 @@ with sync_playwright() as p:
     dlg.get_by_role('button', name='Убрать из списка').click()
     pg.get_by_text('Убрано из списка: Хлеб').wait_for(timeout=5000)
     check('«Убрать из списка» без покупки', not any('Хлеб' in n for n in active_names(pg)))
+
+    # В файле только активные позиции.
+    box.fill('Огурцы'); box.press('Enter')
+    pg.get_by_role('button', name='Изменить Огурцы').wait_for(timeout=5000)
+    with pg.expect_download() as exported:
+        pg.get_by_role('button', name='Скачать файл').click()
+    exported_file = exported.value.path()
+    with open(exported_file, encoding='utf-8') as file:
+        exported_text = file.read()
+    check('выгрузка содержит активную покупку', 'Огурцы' in exported_text)
+    check('выгрузка исключает купленные позиции', 'Молоко' not in exported_text and 'Сыр косичка' not in exported_text)
 
     # История и повтор
     pg.get_by_role('link', name='История').click()

@@ -20,6 +20,15 @@ export async function loadActive(householdId: string): Promise<ShoppingItem[]> {
   return (data ?? []) as ShoppingItem[]
 }
 
+export async function loadPurchased(householdId: string): Promise<ShoppingItem[]> {
+  const { data, error } = await supabase
+    .from('shopping_items').select('*')
+    .eq('household_id', householdId).eq('state', 'purchased').eq('purchased_visible', true)
+    .order('purchased_at', { ascending: false }).limit(500)
+  if (error) throw toAppError(error)
+  return (data ?? []) as ShoppingItem[]
+}
+
 export async function loadCatalog(householdId: string): Promise<CatalogItem[]> {
   const { data, error } = await supabase
     .from('product_catalog').select('*')
@@ -67,7 +76,13 @@ export const updateItem = (it: { id: string; version: number; name: string; cate
 
 export const removeItem = (id: string) => rpc<ShoppingItem>('shopping_remove', { p_id: id })
 export const purchaseItem = (id: string) => rpc<PurchaseEvent>('shopping_purchase', { p_id: id })
-export const undoPurchase = (id: string) => rpc<ShoppingItem>('shopping_undo_purchase', { p_id: id })
+export const returnPurchased = (item: ShoppingItem) =>
+  rpc<ShoppingItem>('shopping_return_purchased', { p_id: item.id, p_expected_version: item.version })
+
+export const clearPurchased = (householdId: string, items: ShoppingItem[]) =>
+  rpc<string[]>('shopping_clear_purchased', {
+    p_household: householdId, p_items: items.map(({ id, version }) => ({ id, version })),
+  })
 
 export const saveCatalog = (c: { id: string; householdId: string; name: string; category: string | null; quantity: number | null; unit: string | null; note: string | null; version: number | null }) =>
   rpc<CatalogItem>('catalog_save', {

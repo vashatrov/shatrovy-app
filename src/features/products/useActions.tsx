@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { newId } from '../../lib/ids'
 import { AppError, toAppError } from '../../lib/errors'
 import { useToast } from '../../components/Toast'
@@ -24,6 +24,7 @@ export function useProductActions(householdId: string, data: ProductsData) {
   const toast = useToast()
   const [dup, setDup] = useState<Dup | null>(null)
   const [pending, setPending] = useState<Set<string>>(new Set())
+  const itemRequests = useRef(new Set<string>())
 
   const mark = (id: string, on: boolean) =>
     setPending((s) => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n })
@@ -64,23 +65,14 @@ export function useProductActions(householdId: string, data: ProductsData) {
   }, [data.active, addNow])
 
   const purchase = useCallback(async (item: ShoppingItem) => {
-    if (pending.has(item.id)) return
+    if (itemRequests.current.has(item.id)) return
+    itemRequests.current.add(item.id)
     mark(item.id, true)
     try {
       await api.purchaseItem(item.id)
       data.setActive((prev) => prev.filter((x) => x.id !== item.id))
-      toast({
-        text: `Куплено: ${item.name_snapshot}`, actionLabel: 'Вернуть', ms: 10000,
-        onAction: async () => {
-          try {
-            const back = await api.undoPurchase(item.id)
-            data.setActive((prev) => (prev.some((x) => x.id === back.id) ? prev : [back, ...prev]))
-          } catch (e) {
-            const err = toAppError(e)
-            toast({ tone: 'error', text: err.kind === 'conflict' ? 'Вернуть уже нельзя: прошло больше 2 минут.' : err.message })
-          }
-        },
-      })
+      await data.reload()
+      toast({ text: `Куплено: ${item.name_snapshot}` })
     } catch (e) {
       const err = toAppError(e)
       if (err.kind === 'conflict' || err.kind === 'notFound') {
@@ -90,9 +82,43 @@ export function useProductActions(householdId: string, data: ProductsData) {
         toast({ tone: 'error', text: `Не отмечено: ${item.name_snapshot}. Нет связи.`, actionLabel: 'Повторить', onAction: () => { void purchase(item) } })
       }
     } finally {
+      itemRequests.current.delete(item.id)
       mark(item.id, false)
     }
-  }, [pending, data, toast])
+  }, [data, toast])
+
+  const returnPurchased = async (item: ShoppingItem) => {
+    if (itemRequests.current.has(item.id)) return
+    itemRequests.current.add(item.id)
+    mark(item.id, true)
+    try {
+      const row = await api.returnPurchased(item)
+      data.setPurchased((prev) => prev.filter((x) => x.id !== item.id || x.version !== item.version))
+      data.setActive((prev) => prev.some((x) => x.id === row.id) ? prev : [row, ...prev])
+      await data.reload()
+    } catch (e) {
+      toast({ tone: 'error', text: toAppError(e).message })
+      void data.reload()
+    } finally {
+      itemRequests.current.delete(item.id)
+      mark(item.id, false)
+    }
+  }
+
+  const clearPurchased = async (items: ShoppingItem[]) => {
+    try {
+      const cleared = await api.clearPurchased(householdId, items)
+      const versions = new Map(items.map(({ id, version }) => [id, version]))
+      const clearedIds = new Set(cleared)
+      data.setPurchased((prev) => prev.filter((item) => !clearedIds.has(item.id) || versions.get(item.id) !== item.version))
+      const refreshed = data.reload()
+      return { cleared, refreshed }
+    } catch (e) {
+      toast({ tone: 'error', text: toAppError(e).message })
+      void data.reload()
+      return null
+    }
+  }
 
   const resolveDup = async (choice: 'merge' | 'separate') => {
     if (!dup) return
@@ -151,5 +177,5 @@ export function useProductActions(householdId: string, data: ProductsData) {
     )
   })()
 
-  return { add, addNow, purchase, pending, dupDialog }
+  return { add, addNow, purchase, returnPurchased, clearPurchased, pending, dupDialog }
 }

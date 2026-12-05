@@ -1,10 +1,11 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react'
-import { Check, ChevronDown, Plus } from 'lucide-react'
+import { Check, ChevronDown, Plus, Share } from 'lucide-react'
 import { toAppError } from '../../lib/errors'
 import { useToast } from '../../components/Toast'
 import { Sheet } from '../../components/Sheet'
 import { ProductFields, QtyField, UnitField, CategoryField, type FormValue } from './fields'
 import * as api from './api'
+import { downloadShoppingList, shareShoppingList, shoppingListFile } from './shoppingListFile'
 import {
   cleanText, formatQty, groupByCategory, normName, parseQty, qtyToInput, whenLabel,
   type CatalogItem, type ShoppingItem,
@@ -20,13 +21,45 @@ export function ListTab({ data, actions, nameOf, categories }: {
   nameOf: (id: string | null) => string
   categories: string[]
 }) {
+  const toast = useToast()
   const [editing, setEditing] = useState<ShoppingItem | null>(null)
   const groups = useMemo(() => groupByCategory(data.active, (x) => x.category_snapshot), [data.active])
+
+  const [clearPreview, setClearPreview] = useState<ShoppingItem[] | null>(null)
+  const [leaving, setLeaving] = useState<string[]>([])
+  const clearing = useRef(false)
+  const purchased = clearPreview ?? data.purchased
+
+  async function clearPurchased() {
+    if (clearing.current) return
+    clearing.current = true
+    setClearPreview(data.purchased)
+    try {
+      const result = await actions.clearPurchased(data.purchased)
+      if (!result) return
+      setLeaving(result.cleared)
+      const animate = result.cleared.length > 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const animation = animate ? new Promise<void>((resolve) => window.setTimeout(resolve, 220)) : Promise.resolve()
+      await Promise.all([animation, result.refreshed])
+    } finally {
+      setClearPreview(null)
+      setLeaving([])
+      clearing.current = false
+    }
+  }
+
+  async function shareList() {
+    try {
+      await shareShoppingList(shoppingListFile(groups))
+    } catch {
+      toast({ tone: 'error', text: 'Не удалось поделиться списком. Файл можно скачать.' })
+    }
+  }
 
   return (
     <div className="sh-stack">
       <QuickAdd data={data} actions={actions} categories={categories} onOpenExisting={setEditing} />
-      {data.active.length === 0 ? (
+      {data.active.length === 0 && purchased.length === 0 ? (
         <div className="sh-empty">
           <h2 className="sh-card-title">Список покупок пуст</h2>
           <p className="sh-muted">Начните вводить название выше или добавьте продукт из каталога.</p>
@@ -45,6 +78,42 @@ export function ListTab({ data, actions, nameOf, categories }: {
             </ul>
           </section>
         ))
+      )}
+      {purchased.length > 0 && (
+        <section className="sh-stack sh-gap-2" aria-label="Куплено">
+          <div className="sh-purchased-header">
+            <h2 className="sh-group-title">Куплено · {purchased.length}</h2>
+            <button type="button" className="sh-btn sh-btn-quiet" disabled={clearPreview !== null || purchased.some((item) => actions.pending.has(item.id))}
+              onClick={() => void clearPurchased()}>Очистить что купили</button>
+          </div>
+          <ul className="sh-list" role="list">
+            {purchased.map((item) => {
+              const qty = formatQty(item.quantity, item.unit)
+              return (
+                <li key={item.id} className={leaving.includes(item.id) ? 'sh-purchased-row sh-purchased-leaving' : 'sh-purchased-row'}>
+                  <div className="sh-item">
+                    <span className="sh-purchased-check"><Check size={17} aria-hidden="true" /></span>
+                    <div className="sh-purchased-title">
+                      <span className="sh-item-name">{item.name_snapshot}</span>
+                      {qty && <span className="sh-item-qty">{qty}</span>}
+                    </div>
+                    <button type="button" className="sh-btn sh-btn-quiet" disabled={clearPreview !== null || actions.pending.has(item.id)}
+                      aria-label={`Вернуть: ${item.name_snapshot}`} onClick={() => void actions.returnPurchased(item)}>Вернуть</button>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+      {data.active.length > 0 && (
+        <div className="sh-purchased-header">
+          <button type="button" className="sh-btn sh-btn-secondary" onClick={() => void shareList()}>
+            <Share size={18} aria-hidden="true" /> Поделиться списком
+          </button>
+          <button type="button" className="sh-btn sh-btn-quiet"
+            onClick={() => downloadShoppingList(shoppingListFile(groups))}>Скачать файл</button>
+        </div>
       )}
       {editing && (
         <EditItemSheet
@@ -151,7 +220,7 @@ function QuickAdd({ data, actions, categories, onOpenExisting }: {
     <form className="sh-card sh-quick" onSubmit={(e) => void submit(e)} aria-label="Добавить продукт">
       <div className="sh-quick-row">
         <input
-          ref={input} className="sh-input sh-quick-input" placeholder="Добавить продукт…" aria-label="Название продукта"
+          ref={input} className="sh-input sh-quick-input" placeholder="Что купить?" aria-label="Название продукта"
           value={text} onChange={(e) => { setText(e.target.value); setError(null) }}
           autoComplete="off" autoCorrect="off" enterKeyHint="done" maxLength={120}
         />
