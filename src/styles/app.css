@@ -405,10 +405,11 @@ html.sh-page-lock body {
 #sh-root .sh-add-btn { color: var(--color-accent); }
 
 /* Быстрый ввод */
-#sh-root .sh-quick { padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); border-radius: var(--radius-lg); }
-#sh-root .sh-quick-row { display: flex; gap: var(--space-2); }
-#sh-root .sh-quick-input { flex: 1; min-width: 0; }
-#sh-root .sh-quick-add { width: 44px; height: 44px; padding: 0; flex-shrink: 0; border-radius: 50%; }
+#sh-root .sh-quick { display: flex; flex-direction: column; gap: var(--space-3); }
+#sh-root .sh-quick-row { display: flex; align-items: center; gap: var(--space-2); }
+#sh-root .sh-quick-input { flex: 1; min-width: 0; background: var(--color-surface); border-color: var(--color-border); }
+#sh-root .sh-quick-input::placeholder { color: var(--color-text-secondary); opacity: 1; }
+#sh-root .sh-quick-add { width: 48px; height: 48px; padding: 0; flex-shrink: 0; border-radius: 50%; }
 #sh-root .sh-suggest { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 #sh-root .sh-chip {
   min-height: 40px; padding: 0 var(--space-3);

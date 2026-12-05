@@ -217,7 +217,7 @@ function QuickAdd({ data, actions, categories, onOpenExisting }: {
   }
 
   return (
-    <form className="sh-card sh-quick" onSubmit={(e) => void submit(e)} aria-label="Добавить продукт">
+    <form className="sh-quick" onSubmit={(e) => void submit(e)} aria-label="Добавить продукт">
       <div className="sh-quick-row">
         <input
           ref={input} className="sh-input sh-quick-input" placeholder="Что купить?" aria-label="Название продукта"

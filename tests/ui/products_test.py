@@ -315,7 +315,16 @@ with sync_playwright() as p:
     pg.get_by_label('Название продукта').wait_for()
     pg.get_by_label('Название продукта').fill('Йогурт')
     sw = pg.evaluate("document.querySelector('#sh-root .sh-main').scrollWidth <= document.querySelector('#sh-root .sh-main').clientWidth")
-    check('нет горизонтальной прокрутки на 320', sw); pg.screenshot(path='p08-list-320.png')
+    check('нет горизонтальной прокрутки на 320', sw)
+    quick = pg.get_by_role('form', name='Добавить продукт')
+    check('поле добавления без внешней карточки', quick.evaluate(
+        "form => getComputedStyle(form).backgroundColor === 'rgba(0, 0, 0, 0)'"))
+    add = quick.get_by_role('button', name='Добавить', exact=True)
+    check('плюс круглый, 48×48', add.evaluate('''btn => {
+        const {width, height} = btn.getBoundingClientRect();
+        return width === 48 && height === 48 && getComputedStyle(btn).borderRadius === '50%';
+    }'''))
+    pg.screenshot(path='p08-list-320.png')
     small = pg.evaluate("""[...document.querySelectorAll('#sh-root .sh-check, #sh-root .sh-add-btn, #sh-root .sh-quick-add')]
         .filter(e => { const r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44 }).length""")
     check('кнопки не меньше 44×44', small == 0, small)
