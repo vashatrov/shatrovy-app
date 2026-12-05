@@ -2,8 +2,10 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 
 import { createPortal } from 'react-dom'
 import {
   Archive, ArrowUpRight, CalendarDays, Check, ChevronLeft, ChevronRight, Ellipsis, Film as FilmIcon,
-  Pencil, Plus, Search, Trash2, Tv, Undo2,
+  Pencil, Plus, Search, Star, Trash2, Tv, Undo2,
 } from 'lucide-react'
+import { filmGroups, filmSortOptions, type FilmSort } from './filmGroups'
+import { RecommenderPicker } from './RecommenderPicker'
 import type { Family } from '../../app/useFamily'
 import { InlineField } from '../../components/InlineField'
 import { EmptyState } from '../../components/Feedback'
@@ -71,6 +73,7 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
   const [loadError, setLoadError] = useState(false)
   const [date, setDate] = useState(todayInMoscow)
   const [draft, setDraft] = useState<Draft | null>(null)
+  const [sort, setSort] = useState<FilmSort>('default')
   const [search, setSearch] = useState('')
   const [kind, setKind] = useState<FilmKind | 'all'>('all')
   const [newGenre, setNewGenre] = useState('')
@@ -146,7 +149,22 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
     && (kind === 'all' || (film.payload.kind ?? 'film') === kind)
     && [film.title, film.payload.description, film.payload.genres?.join(' '), film.payload.note, film.payload.url, film.payload.recommended_by, film.payload.review].some((value) => value?.toLocaleLowerCase('ru').includes(query)),
   )
-  if (tab === 'watchlist') films.sort((a, b) => Number(isMatch(b.id)) - Number(isMatch(a.id)))
+  if (sort === 'default' && tab === 'watchlist') films.sort((a, b) => Number(isMatch(b.id)) - Number(isMatch(a.id)))
+
+  const vladimir = members.find(member => /владимир|володя|vladimir/i.test(member.displayName))
+  const alena = members.find(member => /ал[её]на|al[ey]ona/i.test(member.displayName))
+  const scores = (id: string) => {
+    const reviews = personalReviews(id)
+    return [
+      reviews.find(review => review.user_id === vladimir?.userId)?.rating,
+      reviews.find(review => review.user_id === alena?.userId)?.rating,
+    ] as const
+  }
+  const groups = filmGroups(films, sort, authorOf, id => {
+    const [first, second] = scores(id)
+    return first && second ? (first + second) / 2 : null
+  })
+  const knownRecommenders = (data?.films ?? []).flatMap(film => film.payload.recommended_by ? [film.payload.recommended_by] : [])
 
   function openEditor(film?: Film, mode: Draft['mode'] = 'details') {
     setFormError('')
@@ -290,6 +308,11 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
           <button key={value} className="sh-tabs-item" aria-pressed={kind === value} onClick={() => setKind(value)}>{label}</button>
         ))}
       </div>
+      <label className="sh-film-sort">Сортировка
+        <select value={sort} onChange={event => setSort(event.target.value as FilmSort)}>
+          {filmSortOptions.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+        </select>
+      </label>
       {!online && <p className="sh-offline" role="status">Нет сети. Изменения можно сохранить после подключения.</p>}
       {loadError && (
         <div className="sh-card sh-state" role="status">
@@ -302,22 +325,34 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
         <EmptyState title={query ? 'Ничего не найдено' : 'Здесь пока пусто'}
           text={query ? 'Попробуйте изменить запрос.' : tab === 'watchlist' ? 'Добавьте фильм, который хотите посмотреть.' : ''} />
       )}
-      <ul className="sh-film-list">
-        {films.map(film => {
+      {groups.map(({ title, rows }) => <section className="sh-film-group" key={title ?? 'default'}>
+        {title && <h2>{title}</h2>}
+        <ul className="sh-film-list">
+        {rows.map(film => {
           const series = film.payload.kind === 'series'
           const match = tab === 'watchlist' && isMatch(film.id)
           const meta = [series ? 'Сериал' : 'Фильм', film.payload.year, film.payload.genres?.join(', ')].filter(Boolean).join(' · ')
+          const [vladimirScore, alenaScore] = scores(film.id)
           return <li className="sh-film-list-item" key={film.id}>
             <SwipeArchive disabled={Boolean(film.archived_at) || !online || pending}
               onArchive={() => updateCard(film, film.payload.status, true, 'Фильм перенесён в архив')}>
               <button type="button" className={'sh-film-list-row' + (match ? ' sh-film-list-match' : '')} aria-haspopup="dialog"
-                aria-label={film.title} onClick={() => { setConfirmDelete(false); setInlineGenres(null); setDetailId(film.id) }}>
+                aria-label={vladimirScore && alenaScore
+                  ? `${film.title}. Оценки: Володя ${vladimirScore} из 10, Алёна ${alenaScore} из 10`
+                  : film.title} onClick={() => { setConfirmDelete(false); setInlineGenres(null); setDetailId(film.id) }}>
                 <span className="sh-film-list-thumb" aria-hidden="true">
                   {film.posterUrl ? <img src={film.posterUrl} alt="" /> : series ? <Tv size={18} /> : <FilmIcon size={18} />}
                 </span>
                 <span className="sh-film-list-copy">
                   <strong>{highlightTitle(film.title, query)}</strong>
-                  <small>{meta}</small>
+                  <small className="sh-film-row-meta">{meta}
+                    {vladimirScore && alenaScore ? <span className="sh-film-row-ratings" role="img"
+                      aria-label={`Оценки: Володя ${vladimirScore} из 10, Алёна ${alenaScore} из 10`}>
+                      <Star size={12} aria-hidden="true" />
+                      <span className="sh-film-vladimir-score">{vladimirScore}</span>
+                      <span className="sh-film-alena-score">{alenaScore}</span>
+                    </span> : null}
+                  </small>
                   {match && <small className="sh-film-match">Оба хотят посмотреть сегодня</small>}
                 </span>
                 <ChevronRight className="sh-film-list-chevron" size={18} aria-hidden="true" />
@@ -325,7 +360,8 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
             </SwipeArchive>
           </li>
         })}
-      </ul>
+        </ul>
+      </section>)}
       {tab !== 'archive' && <a className="sh-btn sh-btn-secondary sh-film-archive-link" href={href('/s/films/archive')}
         onClick={() => { archiveReturn.current = { path:tab === 'watched' ? '/s/films/watched' : '/s/films', query:search }; setSearch('') }}>
         <Trash2 size={17} aria-hidden="true" /> Архив <span className="sh-badge">{data?.films.filter(film => film.archived_at).length ?? 0}</span>
@@ -418,6 +454,9 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
                 ['url', 'Ссылка', detailFilm.payload.url ?? ''],
               ] as const).map(([field,label,value]) => <div key={field}><dt>{label}</dt><dd>
                 {detailFilm.archived_at ? (field === 'kind' ? (value === 'series' ? 'Сериал' : 'Фильм') : value || 'Не указано') :
+                  field === 'recommended_by' ? <RecommenderPicker householdId={householdId} known={knownRecommenders}
+                    value={value} disabled={!online || pending}
+                    onChange={next => { void editInline(detailFilm, field, next) }} /> :
                   <InlineField label={label} value={value} pending={!online || pending} required={field === 'title'}
                     number={field === 'year'} multiline={field === 'description' || field === 'note'}
                     maxLength={field === 'title' ? 200 : 2000}
@@ -536,10 +575,9 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
                     <textarea className="sh-input" rows={2} maxLength={2000} placeholder="история о пустынной планете Арракис"
                       disabled={pending} value={draft.description} onChange={event => setDraft({ ...draft, description: event.target.value })} />
                   </label>
-                  <label className="sh-field">Кто посоветовал
-                    <input className="sh-input" maxLength={120} disabled={pending} value={draft.recommendedBy}
-                      placeholder="Алёна" onChange={(event) => setDraft({ ...draft, recommendedBy: event.target.value })} />
-                  </label>
+                  <RecommenderPicker householdId={householdId} known={knownRecommenders}
+                    value={draft.recommendedBy} disabled={pending}
+                    onChange={recommendedBy => setDraft({ ...draft, recommendedBy })} />
                   <label className="sh-field">Ссылка
                     <input className="sh-input" inputMode="url" maxLength={2048} disabled={pending} value={draft.url}
                       placeholder="Необязательно" onChange={(event) => setDraft({ ...draft, url: event.target.value })} />

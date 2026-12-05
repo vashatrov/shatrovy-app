@@ -34,6 +34,7 @@ export interface Film {
   payload: FilmPayload
   archived_at: string | null
   version: number
+  created_at?: string
   created_by: string
   updated_by?: string
   posterUrl?: string
@@ -54,7 +55,7 @@ export function todayInMoscow() {
 
 export async function loadFilms(householdId: string, date: string) {
   const [films, choices, genres, reviews] = await Promise.all([
-    supabase.from('entries').select('id,title,payload,archived_at,version,created_by,updated_by')
+    supabase.from('entries').select('id,title,payload,archived_at,version,created_at,created_by,updated_by')
       .eq('household_id', householdId).eq('section', 'films')
       .order('updated_at', { ascending: false }).order('id').returns<Film[]>(),
     supabase.from('film_choices').select('entry_id,user_id')
