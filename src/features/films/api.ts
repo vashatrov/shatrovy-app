@@ -6,6 +6,9 @@ export interface FilmPayload {
   status: FilmStatus
   note?: string
   url?: string
+  recommended_by?: string
+  rating?: number
+  review?: string
 }
 
 export interface Film {

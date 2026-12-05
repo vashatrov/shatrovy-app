@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { ChevronLeft } from 'lucide-react'
 import type { Family } from '../../app/useFamily'
 import { EmptyState } from '../../components/Feedback'
@@ -18,6 +19,10 @@ type Draft = {
   title: string
   url: string
   note: string
+  recommendedBy: string
+  rating: string
+  review: string
+  mode: 'details' | 'watched'
   status: FilmStatus
   archived: boolean
 }
@@ -28,14 +33,18 @@ const tabs = [
   { key: 'archive', label: 'Архив', path: '/s/films/archive' },
 ]
 
-function editDraft(film?: Film): Draft {
+function editDraft(film?: Film, mode: Draft['mode'] = 'details'): Draft {
   return {
     id: film?.id ?? newId(),
     version: film?.version ?? 0,
     title: film?.title ?? '',
     url: film?.payload.url ?? '',
     note: film?.payload.note ?? '',
-    status: film?.payload.status ?? 'watchlist',
+    recommendedBy: film?.payload.recommended_by ?? '',
+    rating: film?.payload.rating?.toString() ?? '',
+    review: film?.payload.review ?? '',
+    mode,
+    status: mode === 'watched' ? 'watched' : film?.payload.status ?? 'watchlist',
     archived: Boolean(film?.archived_at),
   }
 }
@@ -53,6 +62,8 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
   const request = useRef(0)
   const online = useOnline()
   const toast = useToast()
+  const formId = useId()
+  const updatedFilm = draft ? data?.films.find((film) => film.id === draft.id && film.version !== draft.version) : undefined
 
   const reload = useCallback(async () => {
     const current = ++request.current
@@ -90,13 +101,13 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
   const query = search.trim().toLocaleLowerCase('ru')
   const films = (data?.films ?? []).filter((film) =>
     (tab === 'archive' ? Boolean(film.archived_at) : !film.archived_at && film.payload.status === tab)
-    && [film.title, film.payload.note, film.payload.url].some((value) => value?.toLocaleLowerCase('ru').includes(query)),
+    && [film.title, film.payload.note, film.payload.url, film.payload.recommended_by, film.payload.review].some((value) => value?.toLocaleLowerCase('ru').includes(query)),
   )
   if (tab === 'watchlist') films.sort((a, b) => Number(isMatch(b.id)) - Number(isMatch(a.id)))
 
-  function openEditor(film?: Film) {
+  function openEditor(film?: Film, mode: Draft['mode'] = 'details') {
     setFormError('')
-    setDraft(editDraft(film))
+    setDraft(editDraft(film, mode))
   }
 
   async function mutate(action: () => Promise<void>, onError: (message: string) => void, onSaved?: () => void) {
@@ -120,16 +131,27 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
     if (!draft) return
     const title = draft.title.trim()
     const note = draft.note.trim()
-    const url = draft.url.trim() ? safeFilmUrl(draft.url.trim()) : undefined
+    const link = draft.url.trim()
+    const url = link && link.toLocaleLowerCase('ru') !== 'нет' ? safeFilmUrl(link) : undefined
+    const rating = draft.rating ? Number(draft.rating) : undefined
+    const recommended_by = draft.recommendedBy.trim() || undefined
+    const review = draft.review.trim() || undefined
     if (!title || url === null || (url && url.length > 2048)) {
       setFormError(!title ? 'Введите название фильма.' : 'Введите ссылку, которая начинается с https:// или http://.')
       return
     }
     setFormError('')
     void mutate(
-      () => saveFilm(householdId, { ...draft, title, payload: { status: draft.status, note: note || undefined, url } }),
+      () => saveFilm(householdId, {
+        ...draft, title, payload: { status: draft.status, note: note || undefined, url, recommended_by, rating, review },
+      }),
       setFormError,
-      () => { setDraft(null); toast({ text: draft.version ? 'Изменения сохранены' : 'Фильм добавлен' }) },
+      () => {
+        setDraft(null)
+        const text = draft.mode === 'watched' ? 'Фильм отмечен как просмотренный'
+          : draft.version ? 'Изменения сохранены' : 'Фильм добавлен'
+        toast({ text })
+      },
     )
   }
 
@@ -176,6 +198,11 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
               {tab === 'watchlist' && isMatch(film.id) && <p className="sh-film-match">Оба хотят посмотреть сегодня</p>}
               {tab === 'watchlist' && !mine.has(film.id) && theirs.has(film.id) && partner &&
                 <p className="sh-muted">{partner.displayName} хочет посмотреть сегодня</p>}
+              {film.payload.recommended_by && <p className="sh-muted">Кто посоветовал · {film.payload.recommended_by}</p>}
+              {film.payload.status === 'watched' && film.payload.rating !== undefined &&
+                <p className="sh-film-match">Оценка {film.payload.rating} из 10</p>}
+              {film.payload.status === 'watched' && film.payload.review &&
+                <p className="sh-film-note">{film.payload.review}</p>}
               {film.payload.note && <p className="sh-film-note">{film.payload.note}</p>}
               {url && <a className="sh-film-link" href={url} target="_blank" rel="noopener noreferrer">Открыть ссылку</a>}
               <div className="sh-row">
@@ -189,8 +216,9 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
                 )}
                 {tab !== 'archive' && (
                   <button className="sh-btn sh-btn-quiet" disabled={!online || pending}
-                    onClick={() => updateCard(film, tab === 'watchlist' ? 'watched' : 'watchlist', false,
-                      tab === 'watchlist' ? 'Фильм отмечен как просмотренный' : 'Фильм возвращён в список')}>
+                    onClick={() => tab === 'watchlist'
+                      ? openEditor(film, 'watched')
+                      : updateCard(film, 'watchlist', false, 'Фильм возвращён в список')}>
                     {tab === 'watchlist' ? 'Посмотрели' : 'Вернуть в список'}
                   </button>
                 )}
@@ -209,33 +237,66 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
           )
         })}
       </ul>
-      {draft && (
-        <Sheet title={draft.version ? 'Изменить фильм' : 'Добавить фильм'} onClose={() => { if (!pending) setDraft(null) }}>
-          <form className="sh-film-form" onSubmit={submit}>
-            <label className="sh-field">Название
-              <input className="sh-input" required maxLength={200} disabled={pending} value={draft.title}
-                onChange={(event) => setDraft({ ...draft, title: event.target.value })} />
-            </label>
-            <label className="sh-field">Ссылка
-              <input className="sh-input" type="url" inputMode="url" maxLength={2048} disabled={pending} value={draft.url}
-                onChange={(event) => setDraft({ ...draft, url: event.target.value })} />
-            </label>
-            <label className="sh-field">Почему хотим посмотреть
-              <textarea className="sh-input" rows={3} maxLength={2000} disabled={pending} value={draft.note}
-                onChange={(event) => setDraft({ ...draft, note: event.target.value })} />
-            </label>
-            {formError && <p className="sh-error" role="alert">{formError}</p>}
-            {draft.version > 0 && data?.films.some((film) => film.id === draft.id && film.version !== draft.version) && (
-              <button type="button" className="sh-btn sh-btn-secondary" disabled={pending}
-                onClick={() => openEditor(data.films.find((film) => film.id === draft.id))}>
-                Загрузить актуальную версию и сбросить правки
+      {draft && createPortal(
+        <div className="sh-film-dialog">
+          <Sheet
+            title={draft.mode === 'watched' ? 'Отметить просмотренным' : draft.version ? 'Изменить фильм' : 'Добавить фильм'}
+            onClose={() => { if (!pending) setDraft(null) }}
+            footer={
+              <button type="submit" form={formId} className="sh-btn sh-btn-primary sh-full" disabled={!online || pending}>
+                {pending ? 'Сохраняем…' : draft.version ? 'Сохранить' : 'Добавить'}
               </button>
-            )}
-            <button type="submit" className="sh-btn sh-btn-primary" disabled={!online || pending}>
-              {pending ? 'Сохраняем…' : draft.version ? 'Сохранить' : 'Добавить'}
-            </button>
-          </form>
-        </Sheet>
+            }
+          >
+            <form id={formId} className="sh-film-form" onSubmit={submit}>
+              {draft.mode === 'details' ? (
+                <>
+                  <label className="sh-field">Название
+                    <input className="sh-input" required maxLength={200} disabled={pending} value={draft.title}
+                      onChange={(event) => setDraft({ ...draft, title: event.target.value })} />
+                  </label>
+                  <label className="sh-field">Кто посоветовал
+                    <input className="sh-input" maxLength={120} disabled={pending} value={draft.recommendedBy}
+                      placeholder="Необязательно" onChange={(event) => setDraft({ ...draft, recommendedBy: event.target.value })} />
+                  </label>
+                  <label className="sh-field">Ссылка
+                    <input className="sh-input" inputMode="url" maxLength={2048} disabled={pending} value={draft.url}
+                      placeholder="Необязательно" onChange={(event) => setDraft({ ...draft, url: event.target.value })} />
+                  </label>
+                  <label className="sh-field">Почему хотим посмотреть
+                    <textarea className="sh-input" rows={3} maxLength={2000} disabled={pending} value={draft.note}
+                      onChange={(event) => setDraft({ ...draft, note: event.target.value })} />
+                  </label>
+                </>
+              ) : <p className="sh-card-title">{draft.title}</p>}
+              {draft.status === 'watched' && (
+                <>
+                  <label className="sh-field">Оценка от 1 до 10
+                    <select className="sh-input" disabled={pending} value={draft.rating}
+                      onChange={(event) => setDraft({ ...draft, rating: event.target.value })}>
+                      <option value="">Без оценки</option>
+                      {Array.from({ length: 10 }, (_, index) => index + 1).map((value) =>
+                        <option key={value} value={value}>{value} из 10</option>,
+                      )}
+                    </select>
+                  </label>
+                  <label className="sh-field">Заметка после просмотра
+                    <textarea className="sh-input" rows={3} maxLength={2000} disabled={pending} value={draft.review}
+                      placeholder="Что запомнилось?" onChange={(event) => setDraft({ ...draft, review: event.target.value })} />
+                  </label>
+                </>
+              )}
+              {formError && <p className="sh-error" role="alert">{formError}</p>}
+              {updatedFilm && (
+                <button type="button" className="sh-btn sh-btn-secondary" disabled={pending}
+                  onClick={() => openEditor(updatedFilm, draft.mode)}>
+                  Загрузить актуальную версию и сбросить правки
+                </button>
+              )}
+            </form>
+          </Sheet>
+        </div>,
+        document.getElementById('sh-root') ?? document.body,
       )}
     </div>
   )
