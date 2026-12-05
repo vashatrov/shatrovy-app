@@ -198,7 +198,7 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
               {tab === 'watchlist' && isMatch(film.id) && <p className="sh-film-match">Оба хотят посмотреть сегодня</p>}
               {tab === 'watchlist' && !mine.has(film.id) && theirs.has(film.id) && partner &&
                 <p className="sh-muted">{partner.displayName} хочет посмотреть сегодня</p>}
-              {film.payload.recommended_by && <p className="sh-muted">Совет от {film.payload.recommended_by}</p>}
+              {film.payload.recommended_by && <p className="sh-muted">Кто посоветовал · {film.payload.recommended_by}</p>}
               {film.payload.status === 'watched' && film.payload.rating !== undefined &&
                 <p className="sh-film-match">Оценка {film.payload.rating} из 10</p>}
               {film.payload.status === 'watched' && film.payload.review &&
