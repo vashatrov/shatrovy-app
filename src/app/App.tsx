@@ -43,7 +43,7 @@ export function App({ root }: { root: HTMLElement }) {
     case 'profile': page = <ProfilePage family={family} theme={theme.choice} onTheme={theme.setChoice} />; break
     case 'section':
       if (route.key === 'dashboard' && !route.sub) {
-        page = <DashboardPage key={family.me.userId} userId={family.me.userId} name={family.me.displayName} />
+        page = <DashboardPage key={family.me.userId} userId={family.me.userId} name={family.me.displayName} dark={theme.dark} />
       } else if (route.key === 'products') {
         page = <ProductsPage family={family} sub={route.sub} />
       } else if (route.key === 'storage' && (!route.sub || route.sub === 'places' || route.sub === 'archive')) {

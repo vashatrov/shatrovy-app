@@ -326,11 +326,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   --surface:var(--preset-card);
   --edge:var(--preset-border);
   --card-radius:min(calc(var(--preset-radius) + 1rem), 24px);
-  color-scheme:light dark;
+  color-scheme:light;
 }
-@media (prefers-color-scheme:dark) {
-  :root {
-  --preset-background: oklch(0.145 0 0);
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --preset-background: #0a0a0a;
   --preset-foreground: oklch(0.985 0 0);
   --preset-card: oklch(0.205 0 0);
   --preset-card-foreground: oklch(0.985 0 0);
@@ -349,7 +349,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   --preset-chart-3: oklch(0.666 0.179 58.318);
   --preset-chart-4: oklch(0.555 0.163 48.998);
   --preset-chart-5: oklch(0.473 0.137 46.201);
-  }
 }
 body { background:var(--paper); color:var(--ink); font-family:Inter,system-ui,sans-serif; }
 main { background:var(--preset-background); }
@@ -398,7 +397,20 @@ small, .muted, footer { color:var(--muted); }
 .run-record span { color:var(--muted); }
 #calendar-card.is-dragging { cursor:grabbing; user-select:none; }
 
-main { padding-top:2px; }
+html { overflow:hidden; }
+body { background:var(--preset-background); }
+main { min-height:0; padding-top:2px; padding-bottom:16px; }
+#dashboard-nav, #progress > .task-filters, #picker .picker-toolbar {
+  position:relative;
+  top:0;
+  transform:translateY(var(--dashboard-pin,0px));
+}
+#task-editor {
+  position:fixed; inset:auto; top:calc(var(--dashboard-scroll, 0px) + 12px);
+  left:50%; transform:translateX(-50%); margin:0;
+  max-height:calc(var(--dashboard-viewport, 540px) - 24px);
+}
+
 #dashboard-save-status:not([hidden]) { position:sticky; bottom:0; z-index:5; border:1px solid var(--preset-border); background:var(--surface); padding:12px; border-radius:12px; }
 </style>
 <main><nav id="dashboard-nav" aria-label="Дашборд">
@@ -480,6 +492,18 @@ window.addEventListener('message', function initialize(event) {
   window.removeEventListener('message', initialize);
   const channel = event.ports[0];
   const source = event.data.snapshot;
+  const setTheme = dark => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; };
+  setTheme(event.data.dark);
+  const dashboardMain = document.querySelector('main');
+  const dialog = document.getElementById('task-editor');
+  const notifySize = () => {
+    const contentHeight = dashboardMain.getBoundingClientRect().height;
+    const dialogBottom = dialog.open ? dialog.getBoundingClientRect().bottom + 12 : 0;
+    channel.postMessage({type:'resize', height:Math.max(contentHeight, dialogBottom)});
+  };
+  const observer = new ResizeObserver(notifySize);
+  observer.observe(dashboardMain);
+  observer.observe(dialog);
 const moscowDay = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Moscow'});
 const dayCutoff = 7 * 60 * 60 * 1000;
 const dashboardDay = now => moscowDay.format(new Date(now.getTime() - dayCutoff));
@@ -1167,7 +1191,8 @@ function navigate(id) {
   document.querySelectorAll('nav a').forEach(anchor => {
     anchor.setAttribute('aria-current', anchor.getAttribute('href') === '#' + (id === 'progress' ? 'progress' : 'home') ? 'true' : 'false');
   });
-  window.scrollTo(0,0);
+  pinControls(0);
+  channel.postMessage({type:'scroll-to-top'});
 }
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]');
@@ -1176,7 +1201,24 @@ document.addEventListener('click', event => {
   navigate(link.getAttribute('href').slice(1));
 });
 $('dashboard-save-retry').addEventListener('click', () => channel.postMessage({type:'retry'}));
+function pinControls(offset) {
+  const tabs = $('dashboard-nav');
+  const period = document.querySelector('#progress > .task-filters');
+  const toolbar = document.querySelector('#picker .picker-toolbar');
+  for (const [control, inset] of [[tabs,0],[period,58],[toolbar,50]]) {
+    if (!control.offsetHeight) continue;
+    control.style.setProperty('--dashboard-pin', Math.max(0, offset + inset - control.offsetTop) + 'px');
+  }
+}
 channel.onmessage = ({data}) => {
+  if (data.type === 'viewport') {
+    document.documentElement.style.setProperty('--dashboard-scroll', data.offset + 'px');
+    document.documentElement.style.setProperty('--dashboard-viewport', data.height + 'px');
+    pinControls(data.offset);
+    if (dialog.open) notifySize();
+    return;
+  }
+  if (data.type === 'theme') { setTheme(data.dark); return; }
   if (data.type !== 'save-status') return;
   const notice = $('dashboard-save-status');
   $('dashboard-save-message').textContent = data.message;
