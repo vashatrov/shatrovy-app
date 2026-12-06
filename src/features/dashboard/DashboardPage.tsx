@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { FullError, FullLoading } from '../../components/Feedback'
+import { href } from '../../lib/router'
 import { supabase } from '../../lib/supabase'
 import { NotFoundPage } from '../section/NotFoundPage'
 import template from './dashboard.html?raw'
@@ -14,10 +15,11 @@ type Result = DashboardData | 'denied' | 'error' | undefined
 const saveError = 'Не удалось сохранить. Нажми «Повторить» или продолжи редактирование.'
 const conflictError = 'Дашборд изменился в другом окне. Обнови страницу, чтобы загрузить актуальные данные.'
 
-export function DashboardPage({ userId, name }: { userId: string; name: string }) {
+export function DashboardPage({ userId, name, dark }: { userId: string; name: string; dark: boolean }) {
   const iframe = useRef<HTMLIFrameElement>(null)
   const [result, setResult] = useState<Result>()
   const [attempt, setAttempt] = useState(0)
+  const [frameHeight, setFrameHeight] = useState(0)
   const port = useRef<MessagePort | null>(null)
   const pending = useRef<Record<string, unknown> | null>(null)
   const saving = useRef(false)
@@ -36,6 +38,36 @@ export function DashboardPage({ userId, name }: { userId: string; name: string }
   }, [attempt, userId])
 
   useEffect(() => () => { port.current?.close(); port.current = null }, [])
+
+  function syncViewport() {
+    const frame = iframe.current
+    const scrollport = frame?.closest('.sh-main')
+    if (!frame || !scrollport) return
+    const bounds = scrollport.getBoundingClientRect()
+    const frameTop = frame.getBoundingClientRect().top
+    const nav = scrollport.parentElement?.querySelector('.sh-tabbar')?.getBoundingClientRect()
+    const bottom = nav?.height ? Math.min(bounds.bottom, nav.top) : bounds.bottom
+    port.current?.postMessage({
+      type: 'viewport',
+      offset: Math.max(0, bounds.top - frameTop),
+      height: Math.max(200, bottom - Math.max(bounds.top, frameTop)),
+    })
+  }
+
+  useEffect(() => {
+    const scrollport = iframe.current?.closest('.sh-main')
+    if (!scrollport) return
+    scrollport.addEventListener('scroll', syncViewport, { passive: true })
+    window.addEventListener('resize', syncViewport)
+    return () => {
+      scrollport.removeEventListener('scroll', syncViewport)
+      window.removeEventListener('resize', syncViewport)
+    }
+  }, [result])
+
+  useEffect(() => {
+    port.current?.postMessage({ type: 'theme', dark })
+  }, [dark])
 
   async function flush() {
     if (saving.current || conflict.current || !pending.current) return
@@ -66,6 +98,15 @@ export function DashboardPage({ userId, name }: { userId: string; name: string }
     port.current = channel.port1
     revision.current = data.revision
     channel.port1.onmessage = ({ data: message }) => {
+      if (message?.type === 'resize') {
+        if (Number.isFinite(message.height) && message.height > 0) setFrameHeight(Math.ceil(message.height))
+        return
+      }
+      if (message?.type === 'scroll-to-top') {
+        iframe.current?.closest('.sh-main')?.scrollTo(0, 0)
+        syncViewport()
+        return
+      }
       if (message?.type === 'save' && message.state && typeof message.state === 'object' && !Array.isArray(message.state)) {
         pending.current = message.state
       } else if (message?.type !== 'retry') {
@@ -74,7 +115,8 @@ export function DashboardPage({ userId, name }: { userId: string; name: string }
       void flush()
     }
     // A sandboxed srcdoc has an opaque origin. Transfer only to this frame's window.
-    target.postMessage({ type: 'dashboard:init', snapshot: data.snapshot, state: data.state, name }, '*', [channel.port2])
+    target.postMessage({ type: 'dashboard:init', snapshot: data.snapshot, state: data.state, name, dark }, '*', [channel.port2])
+    syncViewport()
   }
 
   if (!result) return <FullLoading />
@@ -84,13 +126,20 @@ export function DashboardPage({ userId, name }: { userId: string; name: string }
     setAttempt(value => value + 1)
   }} />
   return (
-    <iframe
-      ref={iframe}
-      title="Мой дашборд"
-      sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
-      srcDoc={template}
-      onLoad={() => initialize(result)}
-      style={{ display: 'block', width: '100%', height: '100%', border: 0 }}
-    />
+    <div className="sh-dashboard-page">
+      <header className="sh-dashboard-header">
+        <a className="sh-dashboard-back" href={href('/')}>← Разделы</a>
+        <h1 className="sh-page-title">Мой дашборд</h1>
+      </header>
+      <iframe
+        ref={iframe}
+        title="Мой дашборд"
+        sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+        srcDoc={template}
+        onLoad={() => initialize(result)}
+        height={frameHeight}
+        className="sh-dashboard-frame"
+      />
+    </div>
   )
 }

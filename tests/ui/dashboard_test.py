@@ -72,22 +72,54 @@ def main():
     stored = {'state': {}, 'revision': 0}
     try:
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(executable_path=os.environ.get('CHROME') or None)
-            owner = browser.new_page(viewport={'width': 402, 'height': 874}, is_mobile=True, has_touch=True)
+            engine = os.environ.get('DASHBOARD_BROWSER', 'chromium')
+            options = {'executable_path': os.environ['CHROME']} if engine == 'chromium' and os.environ.get('CHROME') else {}
+            browser = getattr(playwright, engine).launch(**options)
+            owner = browser.new_page(viewport={'width': 402, 'height': 874}, is_mobile=True, has_touch=True, color_scheme='dark')
             errors = []
             owner.on('pageerror', lambda error: errors.append(str(error)))
             mock(owner, OWNER, stored)
             login(owner, url)
             owner.get_by_role('link', name='Мой дашборд').click()
             frame = owner.frame_locator('iframe[title="Мой дашборд"]')
-            expect(frame.get_by_role('heading', name='Привет, Владимир!')).to_be_visible()
+            expect(owner.get_by_role('heading', name='Мой дашборд')).to_be_in_viewport()
+            expect(owner.get_by_role('link', name='← Разделы')).to_be_in_viewport()
+            expect(frame.get_by_role('heading', name='Привет, Владимир!')).to_be_in_viewport()
+            main = owner.locator('.sh-main')
+            assert main.evaluate('node => node.scrollTop') == 0
+            frame_locator = owner.locator('iframe[title="Мой дашборд"]')
+            assert abs(frame_locator.bounding_box()['width'] - main.bounding_box()['width']) < 2
+            shell_color = main.evaluate('node => getComputedStyle(node).backgroundColor')
+            frame_color = frame.locator('main').evaluate('node => getComputedStyle(node).backgroundColor')
+            assert shell_color == frame_color, (shell_color, frame_color)
+            assert frame.locator('html').evaluate('node => node.scrollHeight - node.clientHeight') <= 1
+
+            if engine == 'webkit':
+                # Playwright's mobile WebKit has no synthetic wheel input.
+                main.evaluate('(node) => node.scrollTo(0, node.scrollHeight)')
+            else:
+                owner.mouse.move(200, 610)
+                owner.mouse.wheel(0, 1800)
+            expect(frame.get_by_role('heading', name='Здоровье')).to_be_in_viewport()
+            assert main.evaluate('node => node.scrollTop') > 0
+            expect(frame.get_by_role('link', name='Прогресс')).to_be_in_viewport()
+            expect(owner.get_by_role('navigation', name='Навигация')).to_be_in_viewport()
+            assert frame.locator('html').evaluate('node => node.scrollTop') == 0
+            frame.get_by_role('link', name='Прогресс').click()
+            expect(frame.get_by_role('heading', name='Прогресс')).to_be_in_viewport()
+            assert main.evaluate('node => node.scrollTop') == 0
+            frame.get_by_role('link', name='Сегодня').click()
             frame.get_by_role('button', name='Выбрать дело на сегодня').click()
-            expect(frame.get_by_role('heading', name='Задачи')).to_be_visible()
+            expect(frame.get_by_role('heading', name='Задачи')).to_be_in_viewport()
+            frame.get_by_role('button', name='Новая задача').click()
+            expect(frame.get_by_role('dialog')).to_be_in_viewport()
+            expect(frame.get_by_role('button', name='Сохранить')).to_be_in_viewport()
+            frame.get_by_role('button', name='Закрыть').click()
             with owner.expect_response(lambda response: response.request.method == 'PATCH'):
                 frame.get_by_role('button', name='Взять на сегодня').click()
             frame.get_by_role('link', name='← Сегодня').click()
             expect(frame.get_by_role('button', name='Учебная задача')).to_be_visible()
-            owner.screenshot(path='/tmp/shatrovy-dashboard-402.png')
+            owner.screenshot(path=f'/tmp/shatrovy-dashboard-mobile-{engine}-402.png')
             owner.reload()
             expect(frame.get_by_role('button', name='Учебная задача')).to_be_visible()
             assert not errors, errors
@@ -102,7 +134,7 @@ def main():
             browser.close()
     finally:
         server.shutdown()
-    print('PASS: private tile, owner persistence, and direct-link denial for partner')
+    print('PASS: tile entry, unified mobile scrolling, matching theme, navigation, persistence and access')
 
 
 if __name__ == '__main__':

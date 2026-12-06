@@ -669,3 +669,31 @@ html.sh-page-lock body {
 #sh-root .sh-recommender details { padding: 8px 0; }
 #sh-root .sh-recommender summary { cursor: pointer; margin-bottom: 6px; }
 #sh-root .sh-recommender-card { padding: 6px 12px; border: 1px solid currentColor; border-radius: 12px; overflow-wrap: anywhere; }
+
+
+/* The dashboard uses the shell's scrollport, including its bottom navigation clearance. */
+#sh-root .sh-main:has(> .sh-dashboard-page) {
+  background: #fff;
+  padding-top: var(--safe-top);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+#sh-root[data-theme="dark"] .sh-main:has(> .sh-dashboard-page) {
+  background: #0a0a0a;
+}
+#sh-root .sh-dashboard-header {
+  width: min(100%, 540px);
+  margin: 0 auto;
+  padding: 8px clamp(16px, 5vw, 25px) 2px;
+}
+#sh-root .sh-dashboard-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-text-secondary);
+}
+#sh-root .sh-dashboard-frame {
+  display: block;
+  width: 100%;
+  border: 0;
+}
