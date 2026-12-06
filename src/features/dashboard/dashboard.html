@@ -489,7 +489,7 @@ main { min-height:0; padding-top:2px; padding-bottom:16px; }
 </div>
 <p class="period-range" id="period-range"></p>
 <section><h2>Привычки</h2><p class="habit-legend"><span>■ Отмечено</span><span>□ Нет отметки</span></p><div id="habit-stats"></div></section>
-<section><h2>Настроение</h2><div id="counts"></div></section><div id="plots"></div></div><footer>Календарь показан по исходному снимку. Изменения дел и отметок сохраняются в «Шатровых».</footer><div id="dashboard-save-status" hidden><span id="dashboard-save-message" role="status"></span> <button type="button" id="dashboard-save-retry" hidden>Повторить</button></div></main>
+<section><h2>Настроение</h2><div id="counts"></div></section><div id="plots"></div></div><footer>Изменения дел и отметок сохраняются в «Шатровых».</footer><div id="dashboard-save-status" hidden><span id="dashboard-save-message" role="status"></span> <button type="button" id="dashboard-save-retry" hidden>Повторить</button></div></main>
 <script>
 window.addEventListener('message', function initialize(event) {
   if (event.source !== parent || event.data?.type !== 'dashboard:init' || !event.ports[0]) return;
@@ -777,6 +777,7 @@ document.onclick = event => {
     $('task-editor').close();
   } else if (addEvent !== undefined) {
     const event = todayEvents()[Number(addEvent)];
+    if (!event) return;
     const id = eventTaskId(event);
     if (!tasks.some(task => task[0] === id)) {
       const row = [id, event.title, stages[2]];
@@ -886,12 +887,20 @@ const calendarTime = new Intl.DateTimeFormat('ru', {...moscow, hour: '2-digit', 
 const headingTime = new Intl.DateTimeFormat('ru', {
   ...moscow, weekday: 'long', day: 'numeric', month: 'long',
 });
-const todayEvents = () => source.events.filter(event => event.start.slice(0,10) === day)
-  .sort((a,b) => a.start.localeCompare(b.start));
-const eventTaskId = event => 'calendar-' + String(event.id || event.start + '-' + event.title).replace(/[^a-zA-Z0-9_-]/g, '_');
+const calendarMidnight = value => Date.parse(value + 'T00:00:00+03:00');
+const calendarInstant = value => value.length === 10 ? calendarMidnight(value) : Date.parse(value);
+let calendarResult;
+function eventsFor(value) {
+  if (calendarResult?.day !== day) return [];
+  const start = calendarMidnight(value);
+  const end = calendarMidnight(shiftDay(value,1));
+  return calendarResult.events.filter(event => calendarInstant(event.start) < end && calendarInstant(event.end) > start)
+    .sort((a,b) => calendarInstant(a.start) - calendarInstant(b.start));
+}
+const todayEvents = () => eventsFor(day);
+const eventTaskId = event => 'calendar-' + String(event.id).replace(/[^a-zA-Z0-9_-]/g, '_');
 let calendarOffset = 0;
-const shownEvents = () => calendarOffset ? source.events.filter(event => event.start.slice(0,10) === shiftDay(day,1))
-  .sort((a,b) => a.start.localeCompare(b.start)) : todayEvents();
+const shownEvents = () => eventsFor(shiftDay(day,calendarOffset));
 function showCalendarDay(offset) {
   calendarOffset = offset;
   renderEvents();
@@ -904,9 +913,14 @@ function calendarDetail(text) {
 }
 function eventRow(event, index) {
   const allDay = event.start.length === 10;
-  const start = allDay ? 'Весь день' : calendarTime.format(new Date(event.start));
-  const end = event.end && !allDay ? '–' + calendarTime.format(new Date(event.end)) : '';
-  const endAt = event.end?.length === 10 ? event.end + 'T00:00:00+03:00' : event.end;
+  const shownDay = shiftDay(day,calendarOffset);
+  const startsBefore = calendarInstant(event.start) < calendarMidnight(shownDay);
+  const endsAfter = calendarInstant(event.end) >= calendarMidnight(shiftDay(shownDay,1));
+  const start = allDay ? '' : calendarTime.format(new Date(event.start));
+  const end = allDay ? '' : calendarTime.format(new Date(event.end));
+  const timeLabel = allDay || (startsBefore && endsAfter) ? 'Весь день' :
+    startsBefore ? 'До ' + end : endsAfter ? 'С ' + start : start + '–' + end;
+  const endAt = new Date(calendarInstant(event.end)).toISOString();
   const title = esc(event.title);
   const link = /^https:\/\/calendar\.google\.com\//.test(event.url)
     ? '<a href="' + esc(event.url) + '" target="_blank" rel="noopener noreferrer">' + title + '<span class="event-link-icon" aria-hidden="true">↗</span></a>'
@@ -915,16 +929,14 @@ function eventRow(event, index) {
     '<p class="event-detail">' + esc(text) + '</p>'
   ).join('');
   return '<article class="event" data-end="' + esc(endAt) + '"><div class="line event-heading"><b>' +
-    start + end + '</b>' + link + '</div>' + details +
+    timeLabel + '</b>' + link + '</div>' + details +
     (calendarOffset ? '' : entry.plan.includes(eventTaskId(event)) ? '<small>В плане на сегодня</small>' :
       '<button class="event-add" type="button" data-add-event="' + index + '">Добавить в план</button>') + '</article>';
 }
 function renderEvents() {
-  const shownDay = shiftDay(day, calendarOffset);
   $('events').innerHTML = shownEvents().map(eventRow).join('') ||
-    (source.calendarThrough && shownDay > source.calendarThrough
-      ? 'Снимок календаря до ' + date(source.calendarThrough) + '. Данные за этот день ещё не загружены.'
-      : 'Нет событий в снимке на этот день.');
+    (calendarResult === undefined ? 'Обновляем календарь…' :
+      calendarResult?.day !== day ? 'Google Календарь временно недоступен.' : 'На этот день событий нет.');
   $('calendar-label').textContent = calendarOffset ? 'Завтра' : 'Сегодня';
   $('calendar-dot-today').classList.toggle('active', !calendarOffset);
   $('calendar-dot-tomorrow').classList.toggle('active', Boolean(calendarOffset));
@@ -1008,6 +1020,8 @@ function updateClock(now = new Date()) {
     day = nextDay;
     openDay();
     calendarOffset = 0;
+    calendarResult = undefined;
+    channel.postMessage({type:'refresh-calendar'});
     openTask = null;
     render();
     renderPlots();
@@ -1254,6 +1268,12 @@ channel.onmessage = ({data}) => {
   }
   if (data.type === 'theme') { setTheme(data.dark); return; }
   if (data.type === 'health') { updateHealth(data.metrics); return; }
+  if (data.type === 'calendar') {
+    calendarResult = Array.isArray(data.result?.events) ? data.result : null;
+    renderEvents();
+    renderHealth();
+    return;
+  }
   if (data.type !== 'save-status') return;
   const notice = $('dashboard-save-status');
   $('dashboard-save-message').textContent = data.message;

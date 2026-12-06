@@ -97,7 +97,25 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
     const channel = new MessageChannel()
     port.current = channel.port1
     revision.current = data.revision
+    let loadingCalendar = false
+    async function loadCalendar() {
+      if (loadingCalendar) return
+      loadingCalendar = true
+      try {
+        const { data, error } = await supabase.functions.invoke('dashboard-calendar')
+        if (port.current === channel.port1) channel.port1.postMessage({ type: 'calendar', result: error ? null : data })
+      } catch {
+        if (port.current === channel.port1) channel.port1.postMessage({ type: 'calendar', result: null })
+      } finally {
+        loadingCalendar = false
+      }
+    }
+
     channel.port1.onmessage = ({ data: message }) => {
+      if (message?.type === 'refresh-calendar') {
+        void loadCalendar()
+        return
+      }
       if (message?.type === 'resize') {
         if (Number.isFinite(message.height) && message.height > 0) setFrameHeight(Math.ceil(message.height))
         return
@@ -114,10 +132,11 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
       }
       void flush()
     }
-    const snapshot = { ...data.snapshot, sleep: [], weight: [], run: [] }
+    const snapshot = { ...data.snapshot, sleep: [], weight: [], run: [], events: [] }
     // A sandboxed srcdoc has an opaque origin. Transfer only to this frame's window.
     target.postMessage({ type: 'dashboard:init', snapshot, state: data.state, name, dark }, '*', [channel.port2])
     syncViewport()
+    void loadCalendar()
     void supabase.functions.invoke('dashboard-health').then(({ data, error }) => {
       if (port.current === channel.port1) channel.port1.postMessage({ type: 'health', metrics: error ? null : data })
     }, () => {
