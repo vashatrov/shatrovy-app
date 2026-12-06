@@ -5,6 +5,7 @@ import { useTheme } from '../lib/theme'
 import { LoginPage } from '../features/auth/LoginPage'
 import { FullError, FullLoading, NoAccess } from '../components/Feedback'
 import { Shell } from '../components/Shell'
+import { DashboardPage } from '../features/dashboard/DashboardPage'
 import { HomePage } from '../features/home/HomePage'
 import { SectionPage } from '../features/section/SectionPage'
 import { NotFoundPage } from '../features/section/NotFoundPage'
@@ -37,11 +38,13 @@ export function App({ root }: { root: HTMLElement }) {
   const { family } = state
   let page
   switch (route.name) {
-    case 'home': page = <HomePage householdName={family.householdName} myName={family.me.displayName} />; break
+    case 'home': page = <HomePage householdName={family.householdName} myName={family.me.displayName} userId={family.me.userId} />; break
     case 'search': page = <SearchPage />; break
     case 'profile': page = <ProfilePage family={family} theme={theme.choice} onTheme={theme.setChoice} />; break
     case 'section':
-      if (route.key === 'products') {
+      if (route.key === 'dashboard' && !route.sub) {
+        page = <DashboardPage key={family.me.userId} userId={family.me.userId} name={family.me.displayName} />
+      } else if (route.key === 'products') {
         page = <ProductsPage family={family} sub={route.sub} />
       } else if (route.key === 'storage' && (!route.sub || route.sub === 'places' || route.sub === 'archive')) {
         page = <StoragePage key={family.householdId + family.me.userId} family={family} sub={route.sub} />

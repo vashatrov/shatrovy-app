@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | Вход | `src/features/auth/LoginPage.tsx` | `src/app/useFamily.ts`, `src/components/Feedback.tsx` |
 | Главная и разделы | `src/features/home/HomePage.tsx` | `src/components/Shell.tsx` |
+| Мой дашборд | `src/features/dashboard/DashboardPage.tsx` | `dashboard.html`, `src/features/home/HomePage.tsx`, RLS `private_dashboards` |
 | Продукты | `src/features/products/ProductsPage.tsx` | В том же каталоге `ListTab.tsx`, `CatalogTab.tsx`, `HistoryTab.tsx`, `useProducts.ts`, `useActions.tsx`, `model.ts` |
 | Фильмы, просмотренное, архив | `src/features/films/FilmsPage.tsx` | `src/features/films/api.ts`, общие `Sheet` и `Tabs`, [утверждённые правила](films-design.md) |
 | Хранение | `src/features/storage/StoragePage.tsx` | `src/features/storage/api.ts`, [спецификация](storage-design.md), [брендбук](design/brandbook.md) |
