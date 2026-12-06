@@ -14,7 +14,7 @@ FAMILY = '33333333-3333-3333-3333-333333333333'
 SNAPSHOT = {
     'tasks': [['fixture-task', 'Учебная задача', 'Взять в работу']],
     'taskDetails': {}, 'priorities': [], 'kinds': [], 'events': [],
-    'sleep': [], 'weight': [], 'run': [], 'upcomingShootings': [],
+    'sleep': [], 'weight': [{'d': '2026-11-18', 'v': 777}], 'run': [], 'upcomingShootings': [],
 }
 
 
@@ -39,6 +39,16 @@ def mock(page, user_id, stored):
             respond([{'user_id': uid, 'revoked_at': None} for uid in (OWNER, PARTNER)])
         elif path == '/rest/v1/profiles':
             respond([{'user_id': OWNER, 'display_name': 'Владимир'}, {'user_id': PARTNER, 'display_name': 'Алёна'}])
+        elif path == '/functions/v1/dashboard-health':
+            assert user_id == OWNER, 'The browser must not invoke health for the partner'
+            assert route.request.method == 'POST'
+            respond({
+                'weight': {'status': 'unavailable'},
+                'sleep': {'status': 'ok', 'updatedAt': '2026-12-07T04:00:00Z',
+                          'readings': [{'d': '2026-11-18', 'v': 7.25}]},
+                'run': {'status': 'ok', 'updatedAt': '2026-12-07T04:00:00Z',
+                        'readings': [{'d': '2026-11-18', 'km': 4, 'seconds': 1075, 'paceSeconds': 269}]},
+            })
         elif path == '/rest/v1/private_dashboards':
             if user_id != OWNER:
                 respond([])
@@ -101,6 +111,10 @@ def main():
                 owner.mouse.move(200, 610)
                 owner.mouse.wheel(0, 1800)
             expect(frame.get_by_role('heading', name='Здоровье')).to_be_in_viewport()
+            expect(frame.get_by_text('17:55 мин', exact=True)).to_be_visible()
+            expect(frame.get_by_text('4:29 мин/км', exact=True)).to_be_visible()
+            expect(frame.locator('#latest').get_by_text('Источник временно недоступен', exact=True)).to_be_visible()
+            expect(frame.get_by_text('777 кг', exact=True)).to_have_count(0)
             assert main.evaluate('node => node.scrollTop') > 0
             expect(frame.get_by_role('link', name='Прогресс')).to_be_in_viewport()
             expect(owner.get_by_role('navigation', name='Навигация')).to_be_in_viewport()
@@ -125,12 +139,15 @@ def main():
             assert not errors, errors
 
             partner = browser.new_page(viewport={'width': 402, 'height': 874}, is_mobile=True, has_touch=True)
+            requests = []
+            partner.on('request', lambda request: requests.append(request.url))
             mock(partner, PARTNER, stored)
             login(partner, url)
             expect(partner.get_by_role('link', name='Мой дашборд')).to_have_count(0)
             partner.goto(url + '#/s/dashboard')
             expect(partner.get_by_text('Такой страницы нет')).to_be_visible()
             expect(partner.locator('iframe')).to_have_count(0)
+            assert not any('/functions/v1/dashboard-health' in url for url in requests)
             browser.close()
     finally:
         server.shutdown()

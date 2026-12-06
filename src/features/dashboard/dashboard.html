@@ -412,6 +412,10 @@ main { min-height:0; padding-top:2px; padding-bottom:16px; }
 }
 
 #dashboard-save-status:not([hidden]) { position:sticky; bottom:0; z-index:5; border:1px solid var(--preset-border); background:var(--surface); padding:12px; border-radius:12px; }
+
+.metric-source { display:block; margin:4px 0; color:var(--muted); font-size:12px; }
+#latest .metric-source { grid-column:1 / -1; margin:0; }
+#plots .metric-source { margin-bottom:12px; }
 </style>
 <main><nav id="dashboard-nav" aria-label="Дашборд">
   <a href="#home">Сегодня</a><a href="#progress">Прогресс</a>
@@ -436,7 +440,7 @@ main { min-height:0; padding-top:2px; padding-bottom:16px; }
 <section id="calendar-card" tabindex="0" aria-label="Календарь. Свайп или стрелки влево и вправо">
   <div class="calendar-heading"><h2>Календарь</h2><small id="calendar-label"></small></div>
   <div id="events" aria-live="polite"></div><div class="calendar-dots" aria-hidden="true"><span id="calendar-dot-today"></span><span id="calendar-dot-tomorrow"></span></div>
-</section><section id="shooting-section" hidden><h2>Съёмки</h2><div id="shootings"></div></section><section><h2>Здоровье</h2><div class="health" id="latest"></div><small>Notion · Здоровье</small></section></div>
+</section><section id="shooting-section" hidden><h2>Съёмки</h2><div id="shootings"></div></section><section><h2>Здоровье</h2><div class="health" id="latest"></div><small>Источник показателей · Notion</small></section></div>
 <div id="picker" hidden>
   <div class="picker-toolbar"><a class="habits-back" href="#home">← Сегодня</a></div><div class="picker-heading"><h1>Задачи</h1><button class="add-task" type="button" data-new-task aria-label="Новая задача"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
   <div class="task-filters board-filters" role="group" aria-label="Статус задач">
@@ -485,7 +489,7 @@ main { min-height:0; padding-top:2px; padding-bottom:16px; }
 </div>
 <p class="period-range" id="period-range"></p>
 <section><h2>Привычки</h2><p class="habit-legend"><span>■ Отмечено</span><span>□ Нет отметки</span></p><div id="habit-stats"></div></section>
-<section><h2>Настроение</h2><div id="counts"></div></section><div id="plots"></div></div><footer>Задачи, календарь и здоровье загружены из исходного снимка. Изменения дел и отметок сохраняются в «Шатровых».</footer><div id="dashboard-save-status" hidden><span id="dashboard-save-message" role="status"></span> <button type="button" id="dashboard-save-retry" hidden>Повторить</button></div></main>
+<section><h2>Настроение</h2><div id="counts"></div></section><div id="plots"></div></div><footer>Календарь показан по исходному снимку. Изменения дел и отметок сохраняются в «Шатровых».</footer><div id="dashboard-save-status" hidden><span id="dashboard-save-message" role="status"></span> <button type="button" id="dashboard-save-retry" hidden>Повторить</button></div></main>
 <script>
 window.addEventListener('message', function initialize(event) {
   if (event.source !== parent || event.data?.type !== 'dashboard:init' || !event.ports[0]) return;
@@ -1023,16 +1027,36 @@ const shootRows = rows => rows.map(({d, title, status}) =>
 ).join('');
 $('shooting-section').hidden = !source.upcomingShootings.length;
 $('shootings').innerHTML = shootRows(source.upcomingShootings);
-const series=[['Сон','час',source.sleep,r=>r.v,r=>time(r.bed)+' → '+time(r.wake)+' · '+time(r.v)+' · '+(r.state||'')],['Вес','кг',source.weight,r=>r.v,r=>r.v.toLocaleString('ru')+' кг'],['Бег','км',source.run,r=>r.km,r=>r.km.toLocaleString('ru')+' км · '+(r.v==null?'—':r.v.toLocaleString('ru'))+' мин']];
-const [sleep] = source.sleep;
-const [weight] = source.weight;
-const [run] = source.run;
 const measurement = (value, unit) => value.toLocaleString('ru') + ' ' + unit;
 const sleepDuration = value => Math.floor(value) + ' ч ' + Math.round((value % 1) * 100) + ' мин';
-const sleepDetails = sleep ? [
-  sleep.bed != null && sleep.wake != null ? time(sleep.bed) + '–' + time(sleep.wake) : '',
-  sleep.state,
-] : [];
+const runMinutes = seconds => Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+const runDetails = row => [
+  row.seconds == null ? '' : runMinutes(row.seconds) + ' мин',
+  row.paceSeconds == null ? '' : runMinutes(row.paceSeconds) + ' мин/км',
+].filter(Boolean);
+const series = [
+  ['Сон','час',source.sleep,r=>r.v,r=>[sleepDuration(r.v),r.state].filter(Boolean).join(' · '),'sleep'],
+  ['Вес','кг',source.weight,r=>r.v,r=>measurement(r.v, 'кг'),'weight'],
+  ['Бег','км',source.run,r=>r.km,r=>[measurement(r.km, 'км'),...runDetails(r)].join(' · '),'run'],
+];
+const healthStatus = {sleep:'loading', weight:'loading', run:'loading'};
+const healthTime = new Intl.DateTimeFormat('ru', {...moscow, day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'});
+function healthStatusText(metric) {
+  const status = healthStatus[metric];
+  if (status === 'loading') return 'Обновляем из Notion…';
+  if (status === 'unavailable') return 'Источник временно недоступен';
+  return 'Обновлено ' + healthTime.format(new Date(status));
+}
+function updateHealth(metrics) {
+  for (const key of ['sleep', 'weight', 'run']) {
+    const current = metrics?.[key];
+    const valid = current?.status === 'ok' && Number.isFinite(Date.parse(current.updatedAt)) && Array.isArray(current.readings);
+    healthStatus[key] = valid ? current.updatedAt : 'unavailable';
+    source[key].splice(0, source[key].length, ...(valid ? current.readings : []));
+  }
+  renderHealth();
+  renderPlots();
+}
 function weightFeedback(current, previous) {
   if (!current) return '';
   if (!previous) return 'Следующая запись покажет, как изменился вес.';
@@ -1084,20 +1108,28 @@ function sleepFeedback(rows) {
 }
 
 function renderHealth() {
-const healthCards = [
-  ['Сон', sleep, sleep && sleepDuration(sleep.v), sleepDetails, source.sleep,
-    row => Math.floor(row.v) * 60 + Math.round(row.v % 1 * 100), sleepFeedback(source.sleep)],
-  ['Вес', weight, weight && measurement(weight.v, 'кг'), [], source.weight, row => row.v,
-    weightFeedback(weight, source.weight[1])],
-  ['Бег', run, run && measurement(run.km, 'км'), run?.v == null ? [] : [measurement(run.v, 'мин')],
-    source.run, row => row.km, runFeedback(run)],
-];
-$('latest').innerHTML = healthCards.map(([title, record, value, details, rows, measure, note]) =>
-  '<article>' + sparkline(rows, measure) + '<h3>' + title + '</h3><b>' + esc(value || 'Нет данных') + '</b>' +
-  details.filter(Boolean).map(detail => '<span class="metric-detail">' + esc(detail) + '</span>').join('') +
-  (record ? '<time datetime="' + esc(record.d) + '">' + date(record.d) + '</time>' : '') +
-  (note ? '<p class="metric-note">' + esc(note) + '</p>' : '') + '</article>'
-).join('');
+  const [sleep] = source.sleep;
+  const [weight] = source.weight;
+  const [run] = source.run;
+  const sleepDetails = sleep ? [
+    sleep.bed != null && sleep.wake != null ? time(sleep.bed) + '–' + time(sleep.wake) : '',
+    sleep.state,
+  ] : [];
+  const healthCards = [
+    ['Сон', sleep, sleep && sleepDuration(sleep.v), sleepDetails, source.sleep,
+      row => Math.floor(row.v) * 60 + Math.round(row.v % 1 * 100), sleepFeedback(source.sleep), 'sleep'],
+    ['Вес', weight, weight && measurement(weight.v, 'кг'), [], source.weight, row => row.v,
+      weightFeedback(weight, source.weight[1]), 'weight'],
+    ['Бег', run, run && measurement(run.km, 'км'), run ? runDetails(run) : [],
+      source.run, row => row.km, run ? runFeedback(run) : '', 'run'],
+  ];
+  $('latest').innerHTML = healthCards.map(([title, record, value, details, rows, measure, note, metric]) =>
+    '<article>' + sparkline(rows, measure) + '<h3>' + title + '</h3><b>' + esc(value || '—') + '</b>' +
+    details.filter(Boolean).map(detail => '<span class="metric-detail">' + esc(detail) + '</span>').join('') +
+    (record ? '<time datetime="' + esc(record.d) + '">' + date(record.d) + '</time>' : '') +
+    (note ? '<p class="metric-note">' + esc(note) + '</p>' : '') +
+    '<p class="metric-source">' + esc(healthStatusText(metric)) + '</p></article>'
+  ).join('');
 }
 renderHealth();
 function chartSummary(name, unit, values) {
@@ -1133,10 +1165,12 @@ function renderPlots(){
 const start = new Date(Date.parse(day) - (periodDays - 1) * 86400000).toISOString();
 $('period-range').textContent = date(start) + ' — ' + date(day);
 
-$('plots').innerHTML = series.map(([name, unit, rows, measure, format]) => {
+$('plots').innerHTML = series.map(([name, unit, rows, measure, format, metric]) => {
   const filtered = rows.filter(row => inPeriod(row.d));
   const ascending = [...filtered].reverse();
-  if (!ascending.length) return '<section><h2>' + name + ' · ' + unit + '</h2><p>Нет записей за период.</p></section>';
+  const status = '<small class="metric-source">' + esc(healthStatusText(metric)) + '</small>';
+  if (!ascending.length) return '<section><h2>' + name + ' · ' + unit + '</h2>' + status +
+    (['loading', 'unavailable'].includes(healthStatus[metric]) ? '' : '<p>Нет записей за период.</p>') + '</section>';
   const values = ascending.map(row => name === 'Сон'
     ? Math.floor(measure(row)) + Math.round(measure(row) % 1 * 100) / 60 : measure(row));
   const min = Math.min(...values);
@@ -1168,7 +1202,7 @@ $('plots').innerHTML = series.map(([name, unit, rows, measure, format]) => {
       date(row.d) + ' · ' + esc(format(row)) + '</title></circle><text x="' + x +
       '" y="99" text-anchor="middle">' + date(row.d).slice(0,5) + '</text>';
   }).join('');
-  return '<section><h2>' + name + ' · ' + unit + '</h2>' + chartSummary(name, unit, values) +
+  return '<section><h2>' + name + ' · ' + unit + '</h2>' + status + chartSummary(name, unit, values) +
     '<div class="chart-frame"><svg class="chart-axis" viewBox="0 0 36 108" aria-hidden="true">' +
     tickLabels + '</svg><div class="chart-scroll" tabindex="0"><svg style="width:max(100%,' +
     width + 'px)" role="img" aria-label="' + name +
@@ -1177,7 +1211,7 @@ $('plots').innerHTML = series.map(([name, unit, rows, measure, format]) => {
     '</svg></div></div><details><summary>Записи · ' + filtered.length + '</summary>' + filtered.map(row =>
       name === 'Бег'
         ? '<div class="run-record"><time datetime="' + esc(row.d) + '">' + date(row.d) + '</time><strong>' +
-          esc(measurement(row.km, 'км')) + '</strong><span>' + (row.v == null ? '—' : esc(measurement(row.v, 'мин'))) + '</span></div>'
+          esc(measurement(row.km, 'км')) + '</strong><span>' + (row.seconds == null ? '—' : esc(runMinutes(row.seconds) + ' мин')) + '</span></div>'
         : '<div class="line">' + date(row.d) + '<b>' + esc(format(row)) + '</b></div>'
     ).join('') + '</details></section>';
 }).join('');
@@ -1219,6 +1253,7 @@ channel.onmessage = ({data}) => {
     return;
   }
   if (data.type === 'theme') { setTheme(data.dark); return; }
+  if (data.type === 'health') { updateHealth(data.metrics); return; }
   if (data.type !== 'save-status') return;
   const notice = $('dashboard-save-status');
   $('dashboard-save-message').textContent = data.message;

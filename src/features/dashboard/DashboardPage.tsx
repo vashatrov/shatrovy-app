@@ -114,9 +114,16 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
       }
       void flush()
     }
+    const snapshot = { ...data.snapshot, sleep: [], weight: [], run: [] }
     // A sandboxed srcdoc has an opaque origin. Transfer only to this frame's window.
-    target.postMessage({ type: 'dashboard:init', snapshot: data.snapshot, state: data.state, name, dark }, '*', [channel.port2])
+    target.postMessage({ type: 'dashboard:init', snapshot, state: data.state, name, dark }, '*', [channel.port2])
     syncViewport()
+    void supabase.functions.invoke('dashboard-health').then(({ data, error }) => {
+      if (port.current === channel.port1) channel.port1.postMessage({ type: 'health', metrics: error ? null : data })
+    }, () => {
+      if (port.current === channel.port1) channel.port1.postMessage({ type: 'health', metrics: null })
+    })
+
   }
 
   if (!result) return <FullLoading />
