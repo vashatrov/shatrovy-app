@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | Вход | `src/features/auth/LoginPage.tsx` | `src/app/useFamily.ts`, `src/components/Feedback.tsx` |
 | Главная и разделы | `src/features/home/HomePage.tsx` | `src/components/Shell.tsx` |
+| Дела · приватный пилот | `src/features/deeds/Pilot.tsx` | `deeds.html`, `merge.ts`, RLS `private_deeds_pilots`; не копирует старые задачи и Notion |
 | Мой дашборд | `src/features/dashboard/DashboardPage.tsx` | `dashboard.html`, `src/features/home/HomePage.tsx`, RLS `private_dashboards`, `supabase/functions/dashboard-health`, `supabase/functions/dashboard-calendar` |
 | Продукты | `src/features/products/ProductsPage.tsx` | В том же каталоге `ListTab.tsx`, `CatalogTab.tsx`, `HistoryTab.tsx`, `useProducts.ts`, `useActions.tsx`, `model.ts` |
 | Фильмы, просмотренное, архив | `src/features/films/FilmsPage.tsx` | `src/features/films/api.ts`, общие `Sheet` и `Tabs`, [утверждённые правила](films-design.md) |

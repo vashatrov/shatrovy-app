@@ -1,3 +1,4 @@
+import { Pilot } from '../deeds/Pilot'
 import { useEffect, useRef, useState } from 'react'
 import { FullError, FullLoading } from '../../components/Feedback'
 import { href } from '../../lib/router'
@@ -157,6 +158,7 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
         <a className="sh-dashboard-back" href={href('/')}>← Разделы</a>
         <h1 className="sh-page-title">Мой дашборд</h1>
       </header>
+      <Pilot userId={userId} dark={dark} mode="dashboard" />
       <iframe
         ref={iframe}
         title="Мой дашборд"
