@@ -1,5 +1,7 @@
 """Private dashboard entry points and persistence with synthetic account data."""
 import base64
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 import functools
 import http.server
 import json
@@ -13,7 +15,8 @@ PARTNER = '22222222-2222-2222-2222-222222222222'
 FAMILY = '33333333-3333-3333-3333-333333333333'
 SNAPSHOT = {
     'tasks': [['fixture-task', 'Учебная задача', 'Взять в работу']],
-    'taskDetails': {}, 'priorities': [], 'kinds': [], 'events': [],
+    'taskDetails': {}, 'priorities': [], 'kinds': [],
+    'events': [{'id': 'old', 'title': 'Старый снимок календаря', 'start': '2000-01-01', 'end': '2099-01-01'}],
     'sleep': [], 'weight': [{'d': '2026-11-18', 'v': 777}], 'run': [], 'upcomingShootings': [],
 }
 
@@ -39,6 +42,23 @@ def mock(page, user_id, stored):
             respond([{'user_id': uid, 'revoked_at': None} for uid in (OWNER, PARTNER)])
         elif path == '/rest/v1/profiles':
             respond([{'user_id': OWNER, 'display_name': 'Владимир'}, {'user_id': PARTNER, 'display_name': 'Алёна'}])
+        elif path == '/functions/v1/dashboard-calendar':
+            assert user_id == OWNER, 'The browser must not invoke calendar for the partner'
+            assert route.request.method == 'POST'
+            if stored.get('calendar_unavailable'):
+                route.fulfill(status=503, json={'error': 'unavailable'})
+                return
+            day = (datetime.now(ZoneInfo('Europe/Moscow')) - timedelta(hours=7)).date()
+            respond({
+                'day': day.isoformat(),
+                'updatedAt': datetime.now(ZoneInfo('UTC')).isoformat(),
+                'events': [
+                    {'id': 'all-day', 'title': 'Тестовое событие на весь день',
+                     'start': day.isoformat(), 'end': (day + timedelta(days=2)).isoformat()},
+                    {'id': 'timed', 'title': 'Тестовое утреннее событие',
+                     'start': f'{day.isoformat()}T07:00:00Z', 'end': f'{day.isoformat()}T08:00:00Z'},
+                ],
+            })
         elif path == '/functions/v1/dashboard-health':
             assert user_id == OWNER, 'The browser must not invoke health for the partner'
             assert route.request.method == 'POST'
@@ -59,7 +79,7 @@ def mock(page, user_id, stored):
             elif 'select=owner_id' in route.request.url:
                 respond([{'owner_id': OWNER}])
             else:
-                respond([{'snapshot': SNAPSHOT, **stored}])
+                respond([{'snapshot': SNAPSHOT, 'state': stored['state'], 'revision': stored['revision']}])
         else:
             route.abort()
 
@@ -111,6 +131,15 @@ def main():
                 owner.mouse.move(200, 610)
                 owner.mouse.wheel(0, 1800)
             expect(frame.get_by_role('heading', name='Здоровье')).to_be_in_viewport()
+            calendar = frame.locator('#calendar-card')
+            expect(calendar.get_by_text('Весь день', exact=True)).to_be_visible()
+            expect(calendar.get_by_text('10:00–11:00', exact=True)).to_be_visible()
+            calendar.press('ArrowRight')
+            expect(calendar.get_by_text('Завтра', exact=True)).to_be_visible()
+            expect(calendar.get_by_text('Тестовое событие на весь день', exact=True)).to_be_visible()
+            expect(calendar.get_by_text('Тестовое утреннее событие', exact=True)).to_have_count(0)
+            expect(calendar.get_by_text('Старый снимок календаря', exact=True)).to_have_count(0)
+
             expect(frame.get_by_text('17:55 мин', exact=True)).to_be_visible()
             expect(frame.get_by_text('4:29 мин/км', exact=True)).to_be_visible()
             expect(frame.locator('#latest').get_by_text('Источник временно недоступен', exact=True)).to_be_visible()
@@ -138,6 +167,11 @@ def main():
             expect(frame.get_by_role('button', name='Учебная задача')).to_be_visible()
             assert not errors, errors
 
+            stored['calendar_unavailable'] = True
+            owner.reload()
+            expect(frame.locator('#events')).to_have_text('Google Календарь временно недоступен.')
+            expect(frame.get_by_text('Старый снимок календаря', exact=True)).to_have_count(0)
+
             partner = browser.new_page(viewport={'width': 402, 'height': 874}, is_mobile=True, has_touch=True)
             requests = []
             partner.on('request', lambda request: requests.append(request.url))
@@ -147,7 +181,7 @@ def main():
             partner.goto(url + '#/s/dashboard')
             expect(partner.get_by_text('Такой страницы нет')).to_be_visible()
             expect(partner.locator('iframe')).to_have_count(0)
-            assert not any('/functions/v1/dashboard-health' in url for url in requests)
+            assert not any('/functions/v1/dashboard-' in url for url in requests)
             browser.close()
     finally:
         server.shutdown()
