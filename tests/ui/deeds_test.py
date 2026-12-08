@@ -25,6 +25,40 @@ def pilot_mock(page, user, pilot):
             route.fallback()
     page.route('**/*.supabase.co/**',handle)
 
+def custom_fields_survive_reload(phone, url):
+    names = ['Первое поле', 'Второе поле', 'Третье поле']
+    values = ['Один', 'Два', 'Три']
+    state = {'state': {}, 'revision': 0}
+    pilot_mock(phone, OWNER, state)
+    login(phone, url)
+    phone.get_by_role('link', name='Дела', exact=True).tap()
+    board = phone.frame_locator('iframe[title="Дела"]')
+    card = board.locator('[data-drag-task="1"]')
+    saved = []
+    for name, value in zip(names, values):
+        board.locator('#view-more').tap()
+        board.locator('#view-options [data-act="fields"]').tap()
+        board.locator('[data-panel-act="addfield"]').tap()
+        board.locator('#panel [name="name"]').fill(name)
+        with phone.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
+            board.locator('#panel button[type="submit"]').tap()
+        key = next(k for k, field in state['state']['fields'].items() if field['name'] == name)
+        board.get_by_role('button', name='Закрыть', exact=True).tap()
+        card.locator('.card').tap()
+        board.locator(f'#panel [data-task-field="{key}"]').tap()
+        with phone.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
+            board.locator(f'#panel [name="{key}"]').fill(value)
+        board.get_by_role('button', name='Назад к карточке').tap()
+        board.get_by_role('button', name='Закрыть', exact=True).tap()
+        saved.append((key, name, value))
+        phone.reload()
+        expect(card).to_be_visible()
+        for saved_key, saved_name, saved_value in saved:
+            chip = card.locator(f'.props [data-property="{saved_key}"]')
+            expect(chip).to_have_attribute('title', saved_name)
+            expect(chip).to_have_text(saved_value)
+
+
 def main():
     server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(SimpleHTTPRequestHandler,directory='site'))
     threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -35,6 +69,10 @@ def main():
             engine=os.getenv('DEEDS_BROWSER','chromium')
             args={'executable_path':os.environ['CHROME']} if engine=='chromium' and os.getenv('CHROME') else {}
             browser=getattr(p,engine).launch(**args)
+            if os.getenv('DEEDS_FIELDS_ONLY'):
+                custom_fields_survive_reload(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
+                print('Custom fields survive reloads: PASS')
+                return
             mac=browser.new_page(viewport={'width':1100,'height':920})
             phone=browser.new_page(viewport={'width':402,'height':874},is_mobile=True,has_touch=True)
             errors=[]
@@ -113,6 +151,7 @@ def main():
             partner.goto(url+'#/s/deeds')
             expect(partner.locator('iframe[title="Дела"]')).to_have_count(0)
             assert not errors, errors
+            custom_fields_survive_reload(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
             browser.close()
             print('Private deeds pilot UI: PASS')
     finally:

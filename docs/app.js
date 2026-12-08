@@ -330,7 +330,7 @@ let tasks=[
 [9,'Разобрать папку с документами',3,'Дом',-1,'',0,false],
 [10,'Записать идеи на неделю',3,'Личное',-2,'',0,false],
 ].map(([id,title,status,tag,d,priority,parent,today],i)=>({id,title,status,tag,due:d==null?'':relDate(d),priority,parent,today,created:relDate(-14+i),notes:''}));
-let next=11,view=0,phone=false, views=[
+let view=0,phone=false, views=[
 {name:'Канбан',layout:'board',group:'status',sort:'',filter:'',visible:['tag','due']},
 {name:'Таблица',layout:'table',group:'',sort:'',filter:'',visible:['status','tag','due','priority','created']},
 {name:'Сегодня',layout:'table',group:'',sort:'due',filter:'',today:true,visible:['status','tag','due']}
@@ -415,7 +415,7 @@ let template={visible:['tag','due','priority','today','goal','notes'],values:{}}
 let goalsMode=false;
 let moving=null, movingStep=null;
 const storageKey='shatrovy.deeds.mock.v2';
-try{const d=JSON.parse(pilotStorage.getItem(storageKey)||'null');if(Array.isArray(d?.tasks)&&Array.isArray(d.views)){tasks=d.tasks;views=d.views;next=d.next;goals.splice(0,goals.length,...d.goals);Object.assign(fields,d.fields);template=d.template;view=Math.max(0,Math.min(d.view||0,views.length-1))}else{views[0].visible.push('goal','progress');views[1].visible.push('goal','progress')}}catch{}
+try{const d=JSON.parse(pilotStorage.getItem(storageKey)||'null');if(Array.isArray(d?.tasks)&&Array.isArray(d.views)){tasks=d.tasks;views=d.views;goals.splice(0,goals.length,...d.goals);Object.assign(fields,d.fields);template=d.template;view=Math.max(0,Math.min(d.view||0,views.length-1))}else{views[0].visible.push('goal','progress');views[1].visible.push('goal','progress')}}catch{}
 const todayDate=()=>relDate();
 const initialTabOrder=()=>['goals',...views.map((_,i)=>'v'+i)];
 let orderedTabs=initialTabOrder(),screen=mode,goalBucket='active',boardOrigin='0';
@@ -446,7 +446,7 @@ function persist(){
     remote.set(t.id,normalizeTask(mix));
   }
   absorb([...remote.values()]);trackBase();
-  const data=JSON.stringify({tasks,views,fields,next:Math.max(next,side?.next||0),goals,template,view,tabOrder:orderedTabs,navOptions,goalStepsClosed:[...goalStepsClosed],dashVisible,dashCompact,dashTodayMode,dashStepsClosed:[...dashStepsClosed],dashFinishedOpen:completedOpen});
+  const data=JSON.stringify({tasks,views,fields,goals,template,view,tabOrder:orderedTabs,navOptions,goalStepsClosed:[...goalStepsClosed],dashVisible,dashCompact,dashTodayMode,dashStepsClosed:[...dashStepsClosed],dashFinishedOpen:completedOpen});
   if(data!==pilotStorage.getItem(storageKey))pilotStorage.setItem(storageKey,data);
  }catch{}
 }
@@ -895,7 +895,11 @@ function editField(k){const f=fields[k],custom=k?.startsWith('custom'),fresh=!f;
  if(Object.entries(fields).some(([id,item])=>id!==k&&item.name.toLowerCase()===n.toLowerCase())){say('Поле с таким названием уже есть');return false}
  const type=d.get('type')||f.type;
  if(custom&&type!==f.type&&[...tasks,template.values].some(t=>t[k]!==undefined&&t[k]!==null&&t[k]!==''&&t[k]!==false)){say('Сначала очисти значения поля');return false}
- if(fresh){const id='custom'+next++;fields[id]={name:n,type,icon:d.get('icon')||''};vs().visible.push(id)}else fields[k]={name:n,type,icon:d.get('icon')||''};
+ if(fresh){
+  // A field key is part of every card and view storing it. Never reuse an existing key.
+  let id;do{id='custom'+nextId()}while(Object.hasOwn(fields,id));
+  fields[id]={name:n,type,icon:d.get('icon')||''};vs().visible.push(id);
+ }else fields[k]={name:n,type,icon:d.get('icon')||''};
  persist();render();fieldPanel();return false;
  });}
 function deleteField(k){if(!k?.startsWith('custom')||!fields[k])return;show('Удалить «'+fields[k].name+'»?','Поле и его значения исчезнут из всех карточек и видов макета.','','Удалить',()=>{
@@ -1355,7 +1359,7 @@ let tasks=[
 [9,'Разобрать папку с документами',3,'Дом',-1,'',0,false],
 [10,'Записать идеи на неделю',3,'Личное',-2,'',0,false],
 ].map(([id,title,status,tag,d,priority,parent,today],i)=>({id,title,status,tag,due:d==null?'':relDate(d),priority,parent,today,created:relDate(-14+i),notes:''}));
-let next=11,view=0,phone=false, views=[
+let view=0,phone=false, views=[
 {name:'Канбан',layout:'board',group:'status',sort:'',filter:'',visible:['tag','due']},
 {name:'Таблица',layout:'table',group:'',sort:'',filter:'',visible:['status','tag','due','priority','created']},
 {name:'Сегодня',layout:'table',group:'',sort:'due',filter:'',today:true,visible:['status','tag','due']}
@@ -1440,7 +1444,7 @@ let template={visible:['tag','due','priority','today','goal','notes'],values:{}}
 let goalsMode=false;
 let moving=null, movingStep=null;
 const storageKey='shatrovy.deeds.mock.v2';
-try{const d=JSON.parse(pilotStorage.getItem(storageKey)||'null');if(Array.isArray(d?.tasks)&&Array.isArray(d.views)){tasks=d.tasks;views=d.views;next=d.next;goals.splice(0,goals.length,...d.goals);Object.assign(fields,d.fields);template=d.template;view=Math.max(0,Math.min(d.view||0,views.length-1))}else{views[0].visible.push('goal','progress');views[1].visible.push('goal','progress')}}catch{}
+try{const d=JSON.parse(pilotStorage.getItem(storageKey)||'null');if(Array.isArray(d?.tasks)&&Array.isArray(d.views)){tasks=d.tasks;views=d.views;goals.splice(0,goals.length,...d.goals);Object.assign(fields,d.fields);template=d.template;view=Math.max(0,Math.min(d.view||0,views.length-1))}else{views[0].visible.push('goal','progress');views[1].visible.push('goal','progress')}}catch{}
 const todayDate=()=>relDate();
 const initialTabOrder=()=>['goals',...views.map((_,i)=>'v'+i)];
 let orderedTabs=initialTabOrder(),screen=mode,goalBucket='active',boardOrigin='0';
@@ -1471,7 +1475,7 @@ function persist(){
     remote.set(t.id,normalizeTask(mix));
   }
   absorb([...remote.values()]);trackBase();
-  const data=JSON.stringify({tasks,views,fields,next:Math.max(next,side?.next||0),goals,template,view,tabOrder:orderedTabs,navOptions,goalStepsClosed:[...goalStepsClosed],dashVisible,dashCompact,dashTodayMode,dashStepsClosed:[...dashStepsClosed],dashFinishedOpen:completedOpen});
+  const data=JSON.stringify({tasks,views,fields,goals,template,view,tabOrder:orderedTabs,navOptions,goalStepsClosed:[...goalStepsClosed],dashVisible,dashCompact,dashTodayMode,dashStepsClosed:[...dashStepsClosed],dashFinishedOpen:completedOpen});
   if(data!==pilotStorage.getItem(storageKey))pilotStorage.setItem(storageKey,data);
  }catch{}
 }
@@ -1920,7 +1924,11 @@ function editField(k){const f=fields[k],custom=k?.startsWith('custom'),fresh=!f;
  if(Object.entries(fields).some(([id,item])=>id!==k&&item.name.toLowerCase()===n.toLowerCase())){say('Поле с таким названием уже есть');return false}
  const type=d.get('type')||f.type;
  if(custom&&type!==f.type&&[...tasks,template.values].some(t=>t[k]!==undefined&&t[k]!==null&&t[k]!==''&&t[k]!==false)){say('Сначала очисти значения поля');return false}
- if(fresh){const id='custom'+next++;fields[id]={name:n,type,icon:d.get('icon')||''};vs().visible.push(id)}else fields[k]={name:n,type,icon:d.get('icon')||''};
+ if(fresh){
+  // A field key is part of every card and view storing it. Never reuse an existing key.
+  let id;do{id='custom'+nextId()}while(Object.hasOwn(fields,id));
+  fields[id]={name:n,type,icon:d.get('icon')||''};vs().visible.push(id);
+ }else fields[k]={name:n,type,icon:d.get('icon')||''};
  persist();render();fieldPanel();return false;
  });}
 function deleteField(k){if(!k?.startsWith('custom')||!fields[k])return;show('Удалить «'+fields[k].name+'»?','Поле и его значения исчезнут из всех карточек и видов макета.','','Удалить',()=>{
