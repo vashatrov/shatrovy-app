@@ -7,6 +7,7 @@ import { FullError, FullLoading, NoAccess } from '../components/Feedback'
 import { Shell } from '../components/Shell'
 import { Pilot } from '../features/deeds/Pilot'
 import { DashboardPage } from '../features/dashboard/DashboardPage'
+import { HealthPage } from '../features/health/HealthPage'
 import { HomePage } from '../features/home/HomePage'
 import { SectionPage } from '../features/section/SectionPage'
 import { NotFoundPage } from '../features/section/NotFoundPage'
@@ -45,6 +46,8 @@ export function App({ root }: { root: HTMLElement }) {
     case 'section':
       if (route.key === 'dashboard' && !route.sub) {
         page = <DashboardPage key={family.me.userId} userId={family.me.userId} name={family.me.displayName} dark={theme.dark} />
+      } else if (route.key === 'health' && !route.sub) {
+        page = <HealthPage key={family.me.userId} userId={family.me.userId} />
       } else if (route.key === 'deeds' && !route.sub) {
         page = <Pilot key={family.me.userId} userId={family.me.userId} dark={theme.dark} mode="deeds" />
       } else if (route.key === 'products') {

@@ -444,7 +444,7 @@ main { min-height:0; padding-top:2px; padding-bottom:16px; }
 <section id="calendar-card" tabindex="0" aria-label="Календарь. Свайп или стрелки влево и вправо">
   <div class="calendar-heading"><h2>Календарь</h2><small id="calendar-label"></small></div>
   <div id="events" aria-live="polite"></div><div class="calendar-dots" aria-hidden="true"><span id="calendar-dot-today"></span><span id="calendar-dot-tomorrow"></span></div>
-</section><section id="shooting-section" hidden><h2>Съёмки</h2><div id="shootings"></div></section><section><h2>Здоровье</h2><div class="health" id="latest"></div><small>Источник показателей · Notion</small></section></div>
+</section><section id="shooting-section" hidden><h2>Съёмки</h2><div id="shootings"></div></section><section><div class="card-heading"><h2>Здоровье</h2><button class="settings-icon" type="button" id="open-health-preview" aria-label="Открыть дневники здоровья" title="Открыть дневники здоровья">↗</button></div><div class="health" id="latest"></div><small>Источник показателей · Notion</small></section></div>
 <div id="picker" hidden>
   <div class="picker-toolbar"><a class="habits-back" href="#home">← Сегодня</a></div><div class="picker-heading"><h1>Задачи</h1><button class="add-task" type="button" data-new-task aria-label="Новая задача"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
   <div class="task-filters board-filters" role="group" aria-label="Статус задач">
@@ -499,6 +499,7 @@ window.addEventListener('message', function initialize(event) {
   if (event.source !== parent || event.data?.type !== 'dashboard:init' || !event.ports[0]) return;
   window.removeEventListener('message', initialize);
   const channel = event.ports[0];
+  document.getElementById('open-health-preview').onclick = () => channel.postMessage({type:'open-health-preview'});
   const source = event.data.snapshot;
   const setTheme = dark => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; };
   setTheme(event.data.dark);
