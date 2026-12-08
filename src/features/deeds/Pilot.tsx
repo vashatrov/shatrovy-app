@@ -31,7 +31,8 @@ function pretty(k: string, value: unknown): string {
   if (typeof value==='boolean') return value?'Да':'Нет'
   return value == null?'Пусто':JSON.stringify(value,null,2)
 }
-export function Pilot({userId,dark,mode}: {userId:string;dark:boolean;mode:Mode}) {
+type EmbeddedDashboard = { mount: (html: string, init: object, port: MessagePort) => void; height: (height: number) => void }
+export function Pilot({userId,dark,mode,embedded}: {userId:string;dark:boolean;mode:Mode;embedded?:EmbeddedDashboard}) {
   const [row,setRow] = useState<Row|null|undefined>()
   const [attempt,setAttempt] = useState(0)
   const [height,setHeight] = useState(630)
@@ -50,7 +51,7 @@ export function Pilot({userId,dark,mode}: {userId:string;dark:boolean;mode:Mode}
 
   const tell=(text:string)=>port.current?.postMessage({type:'deeds:message',text})
   const receive=(doc:Row)=> {
-    if(!active.current||doc.revision<revision.current)return
+    if(!active.current||doc.revision<=revision.current)return
     revision.current=doc.revision
     port.current?.postMessage({type:'deeds:state',state:doc.state})
   }
@@ -131,27 +132,34 @@ export function Pilot({userId,dark,mode}: {userId:string;dark:boolean;mode:Mode}
   }
   const initialize=()=>{
     const target=frame.current?.contentWindow
-    if(!target||!row)return
+    if((!target&&!embedded)||!row)return
     port.current?.close()
     const channel=new MessageChannel()
     port.current=channel.port1
     channel.port1.onmessage=({data})=>{
       if(!data||typeof data!=='object')return
-      if(data.type==='deeds:height'&&Number.isFinite(data.height))setHeight(Math.max(320,Math.min(8000,data.height+8)))
+      if(data.type==='deeds:height'&&Number.isFinite(data.height)){
+        const measured=Math.max(280,Math.min(20000,data.height+8))
+        if(embedded)embedded.height(measured);else setHeight(measured)
+      }
       if(data.type==='deeds:save')enqueue(asDocument(data.base),asDocument(data.next))
     }
-    target.postMessage({type:'shatrovy:deeds:init',state:row.state,mode,dark:darkRef.current},'*',[channel.port2])
+    const init={type:'shatrovy:deeds:init',state:row.state,mode,dark:darkRef.current}
+    if(embedded)embedded.mount(template,init,channel.port2)
+    else target?.postMessage(init,'*',[channel.port2])
   }
+
+  useEffect(()=>{if(embedded&&row)initialize()},[row,embedded])
 
   if(error)return mode==='deeds'?<FullError message="Не удалось загрузить приватный пилот." onRetry={()=>{setError(false);setRow(undefined);setAttempt(v=>v+1)}}/>:null
   if(row===undefined)return mode==='deeds'?<FullLoading/>:null
   if(row===null)return mode==='deeds'?<NotFoundPage/>:null
-  return <section className="sh-dashboard-page" aria-label="Приватный пилот задач">
-    {mode==='deeds'
+  return <section className={embedded?undefined:"sh-dashboard-page"} aria-label="Приватный пилот задач">
+    {!embedded&&(mode==='deeds'
       ? <header className="sh-dashboard-header"><a className="sh-dashboard-back" href={href('/')}>← Разделы</a><a href={href('/s/dashboard')}>Мой дашборд →</a></header>
-      : <header className="sh-dashboard-header"><p className="sh-muted">Приватный пилот · тестовые задачи</p><a href={href('/s/deeds')}>Открыть доску →</a></header>}
+      : <header className="sh-dashboard-header"><p className="sh-muted">Приватный пилот · тестовые задачи</p><a href={href('/s/deeds')}>Открыть доску →</a></header>)}
     {retry&&<p role="alert">Изменения ещё не сохранены. <button type="button" onClick={retry}>Повторить сохранение</button></p>}
-    <iframe ref={frame} className="sh-dashboard-frame" width="100%" height={height} sandbox="allow-scripts allow-forms" srcDoc={template} title={mode==='deeds'?'Дела':'Сделать сегодня · пилот'} onLoad={initialize}/>
+    {!embedded&&<iframe ref={frame} className="sh-dashboard-frame" width="100%" height={height} sandbox="allow-scripts allow-forms" srcDoc={template} title={mode==='deeds'?'Дела':'Сделать сегодня · пилот'} onLoad={initialize}/>}
     {dialog&&<dialog ref={dialogRef} onCancel={e=>{e.preventDefault();if(!resolving){setResolving(true);dialog.resolve(new Set())}}} style={{maxWidth:'min(94vw,560px)',maxHeight:'85dvh',overflow:'auto'}}>
       <form onSubmit={e=>{e.preventDefault();if(resolving)return;const d=new FormData(e.currentTarget);setResolving(true);dialog.resolve(new Set(dialog.conflicts.flatMap((_,i)=>d.get('keep_'+i)==='mine'?[i]:[])))}}>
         <h2>Есть две версии</h2><p>Пока карточка была открыта, эти поля изменились. Выбери, что сохранить.</p>

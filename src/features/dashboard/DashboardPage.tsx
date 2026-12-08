@@ -1,5 +1,5 @@
 import { Pilot } from '../deeds/Pilot'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { FullError, FullLoading } from '../../components/Feedback'
 import { href } from '../../lib/router'
 import { supabase } from '../../lib/supabase'
@@ -21,6 +21,12 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
   const [result, setResult] = useState<Result>()
   const [attempt, setAttempt] = useState(0)
   const [frameHeight, setFrameHeight] = useState(0)
+  const [dashboardPort, setDashboardPort] = useState<MessagePort>()
+  const embedded = useMemo(() => dashboardPort && ({
+    mount: (html: string, init: object, inner: MessagePort) =>
+      dashboardPort.postMessage({type: 'mount-deeds', html, init}, [inner]),
+    height: (height: number) => dashboardPort.postMessage({type: 'deeds-height', height}),
+  }), [dashboardPort])
   const port = useRef<MessagePort | null>(null)
   const pending = useRef<Record<string, unknown> | null>(null)
   const saving = useRef(false)
@@ -136,6 +142,7 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
     const snapshot = { ...data.snapshot, sleep: [], weight: [], run: [], events: [] }
     // A sandboxed srcdoc has an opaque origin. Transfer only to this frame's window.
     target.postMessage({ type: 'dashboard:init', snapshot, state: data.state, name, dark }, '*', [channel.port2])
+    setDashboardPort(channel.port1)
     syncViewport()
     void loadCalendar()
     void supabase.functions.invoke('dashboard-health').then(({ data, error }) => {
@@ -158,11 +165,11 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
         <a className="sh-dashboard-back" href={href('/')}>← Разделы</a>
         <h1 className="sh-page-title">Мой дашборд</h1>
       </header>
-      <Pilot userId={userId} dark={dark} mode="dashboard" />
+      {embedded && <Pilot userId={userId} dark={dark} mode="dashboard" embedded={embedded} />}
       <iframe
         ref={iframe}
         title="Мой дашборд"
-        sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+        sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"
         srcDoc={template}
         onLoad={() => initialize(result)}
         height={frameHeight}

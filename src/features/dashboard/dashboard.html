@@ -416,12 +416,16 @@ main { min-height:0; padding-top:2px; padding-bottom:16px; }
 .metric-source { display:block; margin:4px 0; color:var(--muted); font-size:12px; }
 #latest .metric-source { grid-column:1 / -1; margin:0; }
 #plots .metric-source { margin-bottom:12px; }
+#deeds-slot iframe { width:100%; display:block; border:0; }
+#deeds-legacy:not([hidden]) { display:inline-block; margin:4px 0 15px; }
 </style>
 <main><nav id="dashboard-nav" aria-label="Дашборд">
   <a href="#home">Сегодня</a><a href="#progress">Прогресс</a>
 </nav><div id="home"><div class="day-heading">
   <div><p class="today-clock"><time id="today-clock"></time></p><h1 id="dashboard-greeting">Привет!</h1><p class="day-quote" id="day-quote"></p></div>
 </div>
+<div id="deeds-slot" hidden></div>
+<a id="deeds-legacy" class="habits-back" href="#picker" hidden>Старый список задач</a>
 <section class="day-summary" aria-labelledby="summary-title">
   <div><h2 id="summary-title">План на день</h2><p id="plan-summary" aria-live="polite"></p><p id="plan-success" class="plan-celebration" hidden>✓ Всё сделано!</p></div>
   <div class="progress-ring" id="plan-ring" aria-hidden="true"><b id="plan-percent"></b></div>
@@ -505,6 +509,38 @@ window.addEventListener('message', function initialize(event) {
     const dialogBottom = dialog.open ? dialog.getBoundingClientRect().bottom + 12 : 0;
     channel.postMessage({type:'resize', height:Math.max(contentHeight, dialogBottom)});
   };
+  let deedsFrame, viewport={offset:0,height:500}, deedsHeight=0;
+  const syncDeeds=()=>{
+    if(!deedsFrame||!deedsHeight||!deedsFrame.getClientRects().length)return;
+    const rect=deedsFrame.getBoundingClientRect();
+    const top=Math.max(rect.top,viewport.offset);
+    const bottom=Math.min(rect.bottom,viewport.offset+viewport.height);
+    deedsFrame.contentWindow?.postMessage({type:'deeds:host-viewport',top:Math.max(0,top-rect.top),height:Math.max(0,bottom-top)},'*');
+  };
+  function mountDeeds(message,inner){
+    if(!inner||typeof message.html!=='string')return;
+    const slot=document.getElementById('deeds-slot');
+    const frame=document.createElement('iframe');
+    frame.title='Дела на сегодня';
+    frame.setAttribute('sandbox','allow-scripts allow-forms');
+    frame.height=deedsHeight||360;
+    frame.addEventListener('load',()=>{
+      frame.contentWindow.postMessage(message.init,'*',[inner]);
+    },{once:true});
+    frame.srcdoc=message.html;
+    slot.replaceChildren(frame);
+    deedsFrame=frame;
+  }
+  function sizeDeeds(height){
+    if(!deedsFrame||!Number.isFinite(height))return;
+    deedsHeight=height;
+    deedsFrame.height=height;
+    document.getElementById('deeds-slot').hidden=false;
+    document.getElementById('deeds-legacy').hidden=false;
+    document.querySelector('.day-summary').hidden=true;
+    document.querySelector('.day-plan').hidden=true;
+    syncDeeds();
+  }
   const observer = new ResizeObserver(notifySize);
   observer.observe(dashboardMain);
   observer.observe(dialog);
@@ -1258,8 +1294,11 @@ function pinControls(offset) {
     control.style.setProperty('--dashboard-pin', Math.max(0, offset + inset - control.offsetTop) + 'px');
   }
 }
-channel.onmessage = ({data}) => {
+channel.onmessage = ({data,ports}) => {
+  if (data.type === 'mount-deeds') { mountDeeds(data,ports[0]); return; }
+  if (data.type === 'deeds-height') { sizeDeeds(data.height); return; }
   if (data.type === 'viewport') {
+    viewport=data; syncDeeds();
     document.documentElement.style.setProperty('--dashboard-scroll', data.offset + 'px');
     document.documentElement.style.setProperty('--dashboard-viewport', data.height + 'px');
     pinControls(data.offset);
