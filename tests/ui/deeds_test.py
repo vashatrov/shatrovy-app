@@ -171,6 +171,78 @@ def calendar_flows_into_deeds(phone, url):
     assert legacy['revision']==0
 
 
+def quick_today(page, url):
+    state = {'state': {}, 'revision': 0}
+    pilot_mock(page, OWNER, state)
+    login(page, url)
+    page.get_by_role('link', name='Мой дашборд', exact=True).click()
+    dash = page.frame_locator('iframe[title="Мой дашборд"]').frame_locator('iframe[title="Дела на сегодня"]')
+    plus = dash.get_by_role('button', name='Добавить дело на сегодня', exact=True)
+    expect(plus).to_be_visible()
+    page.locator('.sh-main').evaluate('(m, y) => m.scrollTop += y - 220', plus.bounding_box()['y'])
+    plus.click()
+    chooser = dash.locator('#dash-add-choices')
+    expect(chooser).to_be_visible()
+    assert abs(chooser.bounding_box()['y'] - (plus.bounding_box()['y'] + plus.bounding_box()['height'])) < 12
+    dash.get_by_role('button', name='Создать новое', exact=True).click()
+    form = dash.get_by_role('form', name='Новое дело на сегодня')
+    expect(form.get_by_label('Название')).to_be_focused()
+    expect(dash.locator('#panel[open]')).to_have_count(0)
+    expect(form.locator('[name=tag]')).to_be_hidden()
+    form.get_by_label('Название').fill('Быстрое тестовое дело')
+    with page.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
+        form.get_by_role('button', name='Добавить на сегодня', exact=True).click()
+    quick = next(t for t in state['state']['tasks'] if t['title'] == 'Быстрое тестовое дело')
+    assert quick['status'] == 0 and not quick['due'] and quick['planned'] == quick['created']
+
+    plus.click()
+    dash.get_by_role('button', name='Создать новое', exact=True).click()
+    form.get_by_label('Название').fill('Тестовое дело с параметрами')
+    form.locator('summary').click()
+    form.locator('[name=status]').select_option('2')
+    form.locator('[name=tag]').select_option(index=1)
+    tag = form.locator('[name=tag]').input_value()
+    form.locator('[name=priority]').select_option('Высокий')
+    form.locator('[name=due]').fill('2026-12-10')
+    form.locator('[name=notes]').fill('Проверить титры и звук')
+    for theme in ['dark', 'light']:
+        contrasts = form.evaluate("""(f, theme) => {
+          f.ownerDocument.documentElement.dataset.theme = theme;
+          const lum = c => c.match(/\\d+/g).slice(0,3).map(n=>Number(n)/255).reduce((a,v,i)=>a+[.213,.715,.072][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4),0);
+          return [...f.querySelectorAll('select,option,textarea,button.primary')].map(e=>{
+            const s=getComputedStyle(e),a=lum(s.color),b=lum(s.backgroundColor);
+            return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+          });
+        }""", theme)
+        assert min(contrasts)>=4.5, (theme, contrasts)
+    path=os.getenv('DEEDS_QUICK_SCREENSHOT')
+    if path:
+        form.evaluate("el => el.ownerDocument.documentElement.dataset.theme='dark'")
+        page.locator('.sh-main').evaluate('(m, y) => m.scrollTop += y - 115', form.bounding_box()['y'])
+        page.screenshot(path=path)
+    with page.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
+        form.get_by_role('button', name='Добавить на сегодня', exact=True).click()
+    rich = next(t for t in state['state']['tasks'] if t['title'] == 'Тестовое дело с параметрами')
+    assert (rich['status'],rich['tag'],rich['priority'],rich['due'],rich['notes']) == (2,tag,'Высокий','2026-12-10','Проверить титры и звук')
+    assert rich['planned'] == rich['created']
+
+    page.locator('.sh-main').evaluate('(m, y) => m.scrollTop += y - 220', plus.bounding_box()['y'])
+    plus.click()
+    dash.get_by_role('button', name='Выбрать из канбана', exact=True).click()
+    dialog = dash.get_by_role('dialog', name='Добавить в план')
+    expect(dialog).to_be_visible()
+    with page.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
+        dialog.locator('#pickrows input').first.check()
+        dialog.get_by_role('button', name='Добавить на сегодня', exact=True).click()
+    page.goto(url+'#/s/deeds')
+    board = page.frame_locator('iframe[title="Дела"]')
+    expect(board.locator('[data-drag-task="%s"]' % quick['id'])).to_have_count(1)
+    expect(board.locator('[data-drag-task="%s"]' % rich['id'])).to_have_count(1)
+    page.goto(url+'#/s/dashboard')
+    expect(dash.get_by_text('Тестовое дело с параметрами', exact=True)).to_have_count(1)
+    print('Quick Today: both paths, optional data, contrast and single persisted card: PASS')
+
+
 def main():
     server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(SimpleHTTPRequestHandler,directory='site'))
     threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -181,6 +253,9 @@ def main():
             engine=os.getenv('DEEDS_BROWSER','chromium')
             args={'executable_path':os.environ['CHROME']} if engine=='chromium' and os.getenv('CHROME') else {}
             browser=getattr(p,engine).launch(**args)
+            if os.getenv('DEEDS_QUICK_ONLY'):
+                quick_today(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
+                return
             if os.getenv('DEEDS_CALENDAR_ONLY'):
                 calendar_flows_into_deeds(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
                 print('Calendar task links and deduplication: PASS')
@@ -270,6 +345,7 @@ def main():
             partner.goto(url+'#/s/deeds')
             expect(partner.locator('iframe[title="Дела"]')).to_have_count(0)
             assert not errors, errors
+            quick_today(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
             calendar_flows_into_deeds(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
             custom_fields_survive_reload(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
             archive_and_cancellation_are_distinct(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)

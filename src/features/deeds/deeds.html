@@ -334,6 +334,45 @@ html[data-integrated=dashboard][data-theme=light] :is(body,.stage){background:tr
 [data-theme=light] .dash-mini-ring::after{background:var(--light-warm)}
 [data-theme=light] :is(.dash-steps-head,.dash-value-choice) .dash-mini-ring::after{background:var(--white)}
 [data-theme=light] .dash-value-choice[aria-pressed=true] .dash-mini-ring::after{background:var(--green)}
+.dash-add-anchor{position:relative;flex:none}
+.dash-add-choices{position:absolute;z-index:12;right:0;top:calc(100% + 6px);display:grid;gap:4px;width:min(224px,calc(100vw - 42px));padding:5px;border:1px solid #454545;border-radius:13px;background:#202020;box-shadow:0 8px 26px #0007}
+.dash-add-choices[hidden]{display:none}
+.dash-add-choices.above{top:auto;bottom:calc(100% + 6px)}
+.dash-add-choices .tool{width:100%;min-height:44px;text-align:left;padding:8px 11px;font-size:14px}
+[data-theme=light] .dash-add-choices{background:#fffcf8;border-color:#dbcfc3;box-shadow:0 8px 26px #6351422b}
+.dash-quick-form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:6px 0 12px;padding:12px;border:1px solid #414141;border-radius:13px;background:#1b1b1b;scroll-margin-block:14px}
+.dash-quick-form[hidden]{display:none}
+.dash-quick-form label{font-size:13px;font-weight:650}
+.dash-quick-form input{width:100%;min-height:44px;background:#232323;color:inherit;font-size:16px;border:1px solid #505050;border-radius:9px;padding:8px 11px}
+.dash-quick-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.dash-quick-actions button{min-height:44px}
+[data-theme=light] .dash-quick-form{background:#fffcf8;border-color:#dbcfc3}
+[data-theme=light] .dash-quick-form input{background:#fffaf4;border-color:#cfc0b1}
+.dash-quick-options{border-top:1px solid #414141;padding:3px 0}
+.dash-quick-options summary{min-height:44px;padding:12px 1px;cursor:pointer;font-size:14px;font-weight:650}
+.dash-quick-options summary span{margin-inline-start:5px;font-weight:400;opacity:.72}
+.dash-quick-properties{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px 10px}
+.dash-quick-properties .field{margin:0;min-width:0}
+.dash-quick-properties :is(select,textarea){width:100%;min-height:44px;font-size:16px}
+.dash-quick-properties input[type=checkbox]{width:auto;min-height:0}
+.dash-quick-properties .field:has(textarea){grid-column:1/-1}
+[data-theme=light] .dash-quick-options{border-color:#dbcfc3}
+.dash-quick-form{
+ color-scheme:dark;--quick-field:#232323;--quick-text:#f6f6f6;--quick-border:#555;--quick-muted:#aaa;
+ --quick-action:#ededed;--quick-action-text:#171717;color:var(--quick-text)
+}
+[data-theme=light] .dash-quick-form{
+ color-scheme:light;--quick-field:#fffaf4;--quick-text:#272220;--quick-border:#a89586;--quick-muted:#665d56;
+ --quick-action:#272220;--quick-action-text:#fffaf4
+}
+.dash-today .dash-quick-form :is(input:not([type=checkbox]),select,textarea){
+ color:var(--quick-text);background:var(--quick-field);border-color:var(--quick-border)
+}
+.dash-today .dash-quick-form :is(input,textarea)::placeholder{color:var(--quick-muted);opacity:1}
+.dash-today .dash-quick-form select option{color:var(--quick-text);background:var(--quick-field)}
+.dash-today .dash-quick-actions button.primary{color:var(--quick-action-text);background:var(--quick-action)}
+.dash-today .dash-add-anchor button.primary{color:#181818}
+[data-theme=light] .dash-today .dash-add-anchor button.primary{color:#fff}
 </style>
 <div id="stage" class="stage">
 <header class="top"><div class="topin"><span class="brand"><i>Ш</i> Шатровы <span class="trail">/ Личное</span></span><nav class="screens" aria-label="Экраны макета"><button class="chip" id="nav-deeds" aria-pressed="true">Дела</button><button class="chip" id="nav-dash" aria-pressed="false">Дашборд</button></nav><button class="device" id="device" aria-pressed="false">▯ Вид с телефона</button></div></header>
@@ -344,9 +383,10 @@ html[data-integrated=dashboard][data-theme=light] :is(body,.stage){background:tr
 <div id="content"></div><footer class="foot">Приватный пилот. Без импорта из Notion.</footer></main></div>
 <dialog id="panel" aria-labelledby="paneltitle"></dialog><div class="toast" id="toast" role="status" hidden></div>
 <script>
-let bridge,deedsNotify;
+let bridge,deedsNotify,editorViewport;
 function setEditorViewport(data){
  if(!Number.isFinite(data.top)||!(data.height>0))return;
+ editorViewport={top:data.top,height:data.height};
  document.documentElement.style.setProperty('--editor-top',Math.round(data.top+8)+'px');
  document.documentElement.style.setProperty('--editor-height',Math.max(100,Math.round(data.height-18))+'px');
 }
@@ -446,7 +486,10 @@ function render(save=true){const boardX=$('.board')?.scrollLeft;document.documen
  const addLabel=goalsMode?'Новая цель':'Новая задача';action.innerHTML=navIcon('plus');action.title=addLabel;action.setAttribute('aria-label',addLabel);
  if(screen==='dashboard'){
   $('#summary').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});$('#controls').innerHTML='';$('#caption').textContent='';$('#hint').textContent='';
-  $('.tools').hidden=true;action.hidden=true;$('#content').innerHTML=dashboardMarkup();const f=$('#finished-day');if(f)f.ontoggle=e=>{if(completedOpen!==e.currentTarget.open){completedOpen=e.currentTarget.open;persist()}};return
+  $('.tools').hidden=true;action.hidden=true;const draft=$('#dash-quick-form');
+  const keepDraft=draft&&!draft.hidden,focused=keepDraft&&draft.contains(document.activeElement)?document.activeElement:null;
+  $('#content').innerHTML=dashboardMarkup();
+  if(keepDraft){$('#dash-quick-form').replaceWith(draft);focused?.focus({preventScroll:true})}const f=$('#finished-day');if(f)f.ontoggle=e=>{if(completedOpen!==e.currentTarget.open){completedOpen=e.currentTarget.open;persist()}};return
  }
  $('.tools').hidden=false;action.hidden=false;
  const config=goalsMode?'':[['filter',v.filter],['sort',v.sort],['group',v.group],['fields',false]].map(([k,on])=>navButton(k,k,null,null,!!on,true)).join('')+'<hr>';
@@ -770,15 +813,67 @@ function dashboardMarkup(){
  const day=todayDate(),active=tasks.filter(isActive),inDay=active.filter(t=>t.planned===day);
  const done=tasks.filter(t=>!t.archived&&t.status===3&&(t.completed?t.completed===day:t.planned===day)),planned=inDay.filter(t=>t.status!==3),total=done.length+planned.length,ratio=total?Math.round(done.length/total*100):0;
  const attention=active.filter(t=>t.planned!==day&&((t.due&&t.due<=day)||(t.planned&&t.planned<day))).sort((a,b)=>(a.due&&a.due<=day?a.due:'9999').localeCompare(b.due&&b.due<=day?b.due:'9999'));
- const ready=active.filter(t=>t.status===1&&t.planned!==day).length;
  const rows=(arr,kind,empty)=>arr.length?'<div class="dash-card-list">'+arr.map(t=>dashTask(t,kind,kind==='attention'?(t.due&&t.due<day?'Просрочено':t.due===day?'Срок сегодня':'Не сделано в прошлый день'):'')).join('')+'</div>':'<p class="dash-dim">'+empty+'</p>';
  return '<div class="dashboard-main">'+
  '<section class="dash-section dash-meter" aria-labelledby="dash-meter-title"><div><h2 id="dash-meter-title">План на день</h2><p aria-live="polite">Выполнено <strong>'+done.length+' из '+total+'</strong></p></div><div class="dash-ring" style="--percent:'+ratio+'%" aria-hidden="true"><span>'+ratio+'%</span></div></section>'+
- '<section class="dash-section dash-today" aria-labelledby="main-plan-heading"><div class="dash-heading"><h2 id="main-plan-heading">Дела на сегодня <span class="pill">'+planned.length+'</span></h2><div class="dash-toolbar"><button class="tool" data-act="dashfields" title="Поля карточек дашборда" aria-label="Поля карточек дашборда">⚙</button><button class="primary" data-act="picker" title="Взять в работу: '+ready+'" aria-label="Взять в работу"><span aria-hidden="true">+</span></button></div></div>'+
- rows(planned,'plan','Пока нет задач в плане. Выбери, что взять в работу.')+
+ '<section class="dash-section dash-today" aria-labelledby="main-plan-heading"><div class="dash-heading"><h2 id="main-plan-heading">Дела на сегодня <span class="pill">'+planned.length+'</span></h2><div class="dash-toolbar"><button class="tool" data-act="dashfields" title="Поля карточек дашборда" aria-label="Поля карточек дашборда">⚙</button><div class="dash-add-anchor"><button class="primary" type="button" data-act="addTodayMenu" title="Добавить дело на сегодня" aria-label="Добавить дело на сегодня" aria-expanded="false" aria-controls="dash-add-choices"><span aria-hidden="true">+</span></button><div class="dash-add-choices" id="dash-add-choices" role="group" aria-label="Добавить дело на сегодня" hidden><button type="button" class="tool" data-act="newToday">Создать новое</button><button type="button" class="tool" data-act="todayFromBoard">Выбрать из канбана</button></div></div></div></div>'+
+ '<form id="dash-quick-form" class="dash-quick-form" aria-label="Новое дело на сегодня" hidden><label for="dash-quick-title">Название</label><input id="dash-quick-title" name="title" type="text" required maxlength="100" placeholder="Например, разобрать фото"><details class="dash-quick-options"><summary>Параметры <span>необязательно</span></summary><div id="dash-quick-properties" class="dash-quick-properties"></div></details><div class="dash-quick-actions"><button type="button" class="tool" data-act="cancelNewToday">Отмена</button><button type="submit" class="primary">Добавить на сегодня</button></div></form>'+
+ rows(planned,'plan','Пока нет дел на сегодня.')+
  (done.length?'<details class="dash-finished" id="finished-day" '+(completedOpen?'open':'')+'><summary>Выполнено · '+done.length+'</summary>'+rows(done,'done','')+'</details>':'')+'</section>'+
  '<section class="dash-section dash-attention" aria-labelledby="dash-attention-title"><div class="dash-heading"><div><h2 id="dash-attention-title">Требуют внимания <span class="pill">'+attention.length+'</span></h2><p class="summary">Вне плана: срок сегодня или уже прошёл, либо дело не закрыто в ранее запланированный день.</p></div></div>'+rows(attention,'attention','На сегодня ничего не требует внимания.')+'</section>'+
  '</div>';
+}
+function closeTodayMenu(restore=false){
+ const menu=$('#dash-add-choices'),toggle=$('[data-act=addTodayMenu]');
+ if(!menu||menu.hidden)return;
+ menu.hidden=true;toggle.setAttribute('aria-expanded','false');
+ if(restore)toggle.focus({preventScroll:true});
+}
+function addTodayMenu(){
+ const menu=$('#dash-add-choices'),toggle=$('[data-act=addTodayMenu]');
+ if(!menu.hidden){closeTodayMenu(true);return}
+ menu.hidden=false;toggle.setAttribute('aria-expanded','true');
+ const r=toggle.getBoundingClientRect(),v=window.visualViewport;
+ const boundBottom=editorViewport?editorViewport.top+editorViewport.height:(v?v.offsetTop+v.height:innerHeight);
+ const boundTop=editorViewport?.top??v?.offsetTop??0;
+ menu.classList.toggle('above',boundBottom-r.bottom<menu.offsetHeight+12&&r.top-boundTop>boundBottom-r.bottom);
+ menu.querySelector('button').focus({preventScroll:true});
+}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.dash-add-anchor'))closeTodayMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dash-add-choices')?.hidden===false){closeTodayMenu(true)}});
+function closeNewToday(){
+ const form=$('#dash-quick-form');if(!form||form.hidden)return;
+ form.hidden=true;form.reset();$('[data-act=addTodayMenu]')?.focus({preventScroll:true});
+}
+function newToday(){
+ const form=$('#dash-quick-form'),input=$('#dash-quick-title');
+ if(!form||!input)return;
+ if(!form.hidden){input.focus({preventScroll:true});return}
+ const options=form.querySelector('details');
+ const properties=$('#dash-quick-properties');
+ const keys=['tag','due','priority','goal',...Object.keys(fields).filter(k=>k.startsWith('custom')),'notes'];
+ const activeStatuses=[0,1,2];
+ properties.innerHTML=field('Статус',sel('status',activeStatuses.map(n=>[n,S[n]]),0))+
+   keys.map(k=>fieldInput(k,{})).join('');
+ options.open=false;
+ form.hidden=false;
+ input.focus({preventScroll:true});
+ form.scrollIntoView({block:'nearest'});
+ form.onsubmit=e=>{
+  e.preventDefault();
+  const title=input.value.trim();
+  if(!title){input.setCustomValidity('Введи название задачи');input.reportValidity();return}
+  const d=new FormData(form),requestedStatus=Number(d.get('status'));
+  const props=Object.fromEntries(keys.map(k=>[k,k==='goal'?Number(d.get(k)):fields[k]?.type==='boolean'?d.has(k):String(d.get(k)||'').trim()]));
+  tasks.push({...props,id:nextId(),title,status:activeStatuses.includes(requestedStatus)?requestedStatus:0,
+    planned:todayDate(),today:true,parent:0,created:relDate(),steps:[]});
+  form.hidden=true;
+  persist();render(false);say('Добавлено на сегодня');
+  $('[data-act=addTodayMenu]')?.focus({preventScroll:true});
+ };
+ input.oninput=()=>input.setCustomValidity('');
+ form.onreset=()=>{input.setCustomValidity('');options.open=false};
+ form.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();closeNewToday()}};
 }
 function picker(){
  let stage=1;const chosen=new Set(),day=todayDate();
@@ -1143,7 +1238,10 @@ function act(k,id,key){const v=vs(); if(k==='view'){goalsMode=false;view=id;rend
  if(['taborder','addview','filter','sort','group','fields','history'].includes(k))setViewOptions(false,true);
  if(k==='taborder'){tabOrderDialog();return}
  if(k==='goalactive'||k==='goalclosed'){goalBucket=k==='goalclosed'?'closed':'active';render();return}
- if(k==='picker'){picker();return}
+ if(k==='addTodayMenu'){addTodayMenu();return}
+ if(k==='newToday'){closeTodayMenu();newToday();return}
+ if(k==='cancelNewToday'){closeNewToday();return}
+ if(k==='picker'||k==='todayFromBoard'){closeTodayMenu(true);picker();return}
  if(k==='dashfields'){dashSettings();return}
  if(k==='dashprop'){dashEditProp(id,key);return}
  if(k==='dashsteps'){if(dashStepsClosed.has(id))dashStepsClosed.delete(id);else dashStepsClosed.add(id);persist();render(false);document.querySelector('[data-dash-card="'+id+'"] .dash-steps-toggle')?.focus({preventScroll:true});return}
