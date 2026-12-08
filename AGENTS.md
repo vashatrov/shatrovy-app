@@ -11,8 +11,8 @@
 | Вход | `src/features/auth/LoginPage.tsx` | `src/app/useFamily.ts`, `src/components/Feedback.tsx` |
 | Главная и разделы | `src/features/home/HomePage.tsx` | `src/components/Shell.tsx` |
 | Дела · приватный пилот | `src/features/deeds/Pilot.tsx` | `deeds.html`, `merge.ts`, RLS `private_deeds_pilots`; не копирует старые задачи и Notion |
-| Мой дашборд | `src/features/dashboard/DashboardPage.tsx` | `dashboard.html`, `src/features/home/HomePage.tsx`, RLS `private_dashboards`, `supabase/functions/dashboard-health`, `supabase/functions/dashboard-calendar` |
-| Здоровье · пробная версия | `src/features/health/HealthPage.tsx` | `health.html`, тестовые данные без записи в базу; доступ владельцу личного дашборда |
+| Мой дашборд | `src/features/dashboard/DashboardPage.tsx` | `dashboard.html`, `src/features/home/HomePage.tsx`, RLS `private_dashboards`, `src/features/health/journal.ts`, `supabase/functions/dashboard-calendar` |
+| Здоровье | `src/features/health/HealthPage.tsx` | `health.html`, `src/features/health/journal.ts`, RLS `private_health_entries`; запись в личный журнал, дашборд читает его без Notion |
 | Продукты | `src/features/products/ProductsPage.tsx` | В том же каталоге `ListTab.tsx`, `CatalogTab.tsx`, `HistoryTab.tsx`, `useProducts.ts`, `useActions.tsx`, `model.ts` |
 | Фильмы, просмотренное, архив | `src/features/films/FilmsPage.tsx` | `src/features/films/api.ts`, общие `Sheet` и `Tabs`, [утверждённые правила](films-design.md) |
 | Хранение | `src/features/storage/StoragePage.tsx` | `src/features/storage/api.ts`, [спецификация](storage-design.md), [брендбук](design/brandbook.md) |
