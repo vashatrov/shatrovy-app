@@ -47,7 +47,6 @@ html.sh-page-lock body {
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
-  --tabbar-h: 60px;
 
   position: fixed;
   inset: 0;
@@ -133,38 +132,61 @@ html.sh-page-lock body {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   padding: calc(var(--safe-top) + var(--space-6)) calc(var(--safe-right) + var(--space-4))
-    calc(var(--safe-bottom) + var(--tabbar-h) + var(--space-8)) calc(var(--safe-left) + var(--space-4));
+    calc(var(--safe-bottom) + var(--space-8)) calc(var(--safe-left) + var(--space-4));
 }
 #sh-root .sh-page { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-6); }
 #sh-root .sh-page-header { display: flex; flex-direction: column; gap: var(--space-1); }
 
 #sh-root .sh-sidebar { display: none; }
 
-#sh-root .sh-tabbar {
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
-  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
-  border-top: 1px solid var(--color-border);
+#sh-root .sh-mobile-toolbar, #sh-root .sh-swipe-edge { display: none; }
+@media (max-width: 899px) {
+  #sh-root .sh-shell { flex-direction: column; }
+  #sh-root .sh-main { height: auto; min-height: 0; padding-top: var(--space-1); }
+  #sh-root .sh-main .sh-back,
+  #sh-root .sh-main .sh-dashboard-back,
+  #sh-root .sh-main .sh-film-eyebrow { display: none; }
+  #sh-root .sh-shell:has(.sh-main[data-frame-overlay="true"]) .sh-mobile-menu-toggle { visibility: hidden; }
+  #sh-root .sh-shell:has(.sh-dashboard-page) .sh-mobile-toolbar { background: #fff; }
+  #sh-root[data-theme="dark"] .sh-shell:has(.sh-dashboard-page) .sh-mobile-toolbar { background: #0a0a0a; }
+  #sh-root .sh-mobile-toolbar {
+    display: flex; justify-content: flex-end; flex-shrink: 0; align-items: center;
+    min-height: calc(var(--safe-top) + 52px); padding: var(--safe-top) calc(var(--safe-right) + 16px) 0;
+  }
+  #sh-root .sh-mobile-menu-toggle {
+    position: relative; z-index: 18; display: grid; place-items: center; padding: 0;
+    width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+    border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text);
+  }
+  #sh-root .sh-mobile-menu-scrim { position: absolute; inset: 0; z-index: 16; }
+  #sh-root .sh-mobile-menu {
+    position: absolute; z-index: 19; top: calc(var(--safe-top) + 52px); right: calc(var(--safe-right) + 16px);
+    display: grid; min-width: 180px; padding: 6px; border-radius: var(--radius-md);
+    background: var(--color-surface-raised); border: 1px solid var(--color-border); box-shadow: var(--shadow-menu);
+  }
+  #sh-root .sh-tab {
+    border: 0; background: transparent; text-align: left; cursor: pointer;
+    min-height: 44px; padding: 0 12px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; gap: 10px; color: var(--color-text);
+  }
+  #sh-root .sh-tab[aria-current] { background: var(--color-surface-muted); font-weight: 600; }
 }
-#sh-root .sh-tab {
-  min-height: var(--tabbar-h);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  font-size: 12px; line-height: 16px; font-weight: 550;
-  color: var(--color-text-secondary);
+@media (max-width: 899px) and (pointer: coarse) {
+  /* Narrow gutter captures the edge gesture even next to sandboxed frames.
+     Swipes within the board and vertical scrolling keep their own behavior. */
+  #sh-root .sh-swipe-edge {
+    display: block; position: absolute; z-index: 10;
+    top: calc(var(--safe-top) + 52px); bottom: var(--safe-bottom);
+    left: 0; width: max(14px, var(--safe-left)); touch-action: pan-y;
+  }
+  #sh-root .sh-shell:has(.sh-main[data-frame-overlay="true"]) .sh-swipe-edge { display: none; }
 }
-#sh-root .sh-tab[aria-current] { color: var(--color-accent); }
 
 @media (min-width: 430px) {
   #sh-root .sh-main { padding-left: calc(var(--safe-left) + var(--space-5)); padding-right: calc(var(--safe-right) + var(--space-5)); }
 }
 
 @media (min-width: 900px) {
-  #sh-root .sh-tabbar { display: none; }
   #sh-root .sh-sidebar {
     display: flex; flex-direction: column; gap: var(--space-4);
     width: 264px; height: 100%; overflow-y: auto;
@@ -455,7 +477,7 @@ html.sh-page-lock body {
 /* Уведомление */
 #sh-root .sh-toast-zone {
   position: absolute; left: 0; right: 0; z-index: 15; pointer-events: none;
-  bottom: calc(var(--safe-bottom) + var(--tabbar-h) + var(--space-3));
+  bottom: calc(var(--safe-bottom) + var(--space-3));
   display: flex; justify-content: center; padding: 0 var(--space-4);
 }
 @media (min-width: 900px) { #sh-root .sh-toast-zone { bottom: var(--space-6); left: 264px; } }
@@ -671,7 +693,7 @@ html.sh-page-lock body {
 #sh-root .sh-recommender-card { padding: 6px 12px; border: 1px solid currentColor; border-radius: 12px; overflow-wrap: anywhere; }
 
 
-/* The dashboard uses the shell's scrollport, including its bottom navigation clearance. */
+/* The dashboard uses the shell's scrollport. */
 #sh-root .sh-main:has(> .sh-dashboard-page) {
   background: #fff;
   padding-top: var(--safe-top);
@@ -697,3 +719,7 @@ html.sh-page-lock body {
   width: 100%;
   border: 0;
 }
+#sh-root .sh-deeds-header { display: flex; align-items: center; gap: 12px; }
+#sh-root .sh-deeds-header > a:last-child { margin-inline-start: auto; padding: 6px 0; }
+
+@media (max-width: 899px) { #sh-root .sh-main:has(> .sh-dashboard-page) { padding-top: 0; } }

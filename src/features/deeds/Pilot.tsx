@@ -31,10 +31,11 @@ function pretty(k: string, value: unknown): string {
   if (typeof value==='boolean') return value?'Да':'Нет'
   return value == null?'Пусто':JSON.stringify(value,null,2)
 }
-type EmbeddedDashboard = { mount: (html: string, init: object, port: MessagePort) => void; height: (height: number) => void; access: (status: 'enabled' | 'off' | 'error') => void }
+type EmbeddedDashboard = { mount: (html: string, init: object, port: MessagePort) => void; height: (height: number) => void; overlay: (open: boolean) => void; access: (status: 'enabled' | 'off' | 'error') => void }
 export function Pilot({userId,dark,mode,embedded}: {userId:string;dark:boolean;mode:Mode;embedded?:EmbeddedDashboard}) {
   const [row,setRow] = useState<Row|null|undefined>()
   const [attempt,setAttempt] = useState(0)
+  const [overlay,setOverlay] = useState(false)
   const [height,setHeight] = useState(630)
   const [error,setError] = useState(false)
   const [resolving,setResolving] = useState(false)
@@ -73,6 +74,16 @@ export function Pilot({userId,dark,mode,embedded}: {userId:string;dark:boolean;m
     window.addEventListener('focus',focus)
     return ()=>{disposed=true;active.current=false;clearInterval(timer);window.removeEventListener('focus',focus);port.current?.close();port.current=null}
   },[userId,attempt])
+  useEffect(()=>{
+    if(embedded){
+      embedded.overlay(overlay)
+      return ()=>embedded.overlay(false)
+    }
+    const main=frame.current?.closest('.sh-main')
+    if(!main||!overlay)return
+    main.setAttribute('data-frame-overlay','true')
+    return ()=>main.removeAttribute('data-frame-overlay')
+  },[overlay,embedded])
   useEffect(()=>{port.current?.postMessage({type:'deeds:theme',dark})},[dark])
   useEffect(()=>{if(dialog&&!dialogRef.current?.open)dialogRef.current?.showModal()},[dialog])
 
@@ -85,10 +96,9 @@ export function Pilot({userId,dark,mode,embedded}: {userId:string;dark:boolean;m
         if(!el||!port.current)return
         const rect=el.getBoundingClientRect()
         const main=el.closest('.sh-main')?.getBoundingClientRect()
-        const tab=el.closest('#sh-root')?.querySelector('.sh-tabbar')?.getBoundingClientRect()
         const vv=window.visualViewport
         const top=Math.max(rect.top,main?.top??0,vv?.offsetTop??0)
-        const bottom=Math.min(rect.bottom,main?.bottom??window.innerHeight,tab?.height?tab.top:window.innerHeight,(vv?.offsetTop??0)+(vv?.height??window.innerHeight))
+        const bottom=Math.min(rect.bottom,main?.bottom??window.innerHeight,(vv?.offsetTop??0)+(vv?.height??window.innerHeight))
         port.current.postMessage({type:'deeds:viewport',top:Math.max(0,top-rect.top),height:Math.max(0,bottom-top)})
       })
     }
@@ -142,8 +152,10 @@ export function Pilot({userId,dark,mode,embedded}: {userId:string;dark:boolean;m
         const measured=Math.max(280,Math.min(20000,data.height+8))
         if(embedded)embedded.height(measured);else setHeight(measured)
       }
+      if(data.type==='deeds:overlay')setOverlay(data.open===true)
       if(data.type==='deeds:save')enqueue(asDocument(data.base),asDocument(data.next))
     }
+    setOverlay(false)
     const init={type:'shatrovy:deeds:init',state:row.state,mode,dark:darkRef.current}
     if(embedded)embedded.mount(template,init,channel.port2)
     else target?.postMessage(init,'*',[channel.port2])
@@ -162,7 +174,7 @@ export function Pilot({userId,dark,mode,embedded}: {userId:string;dark:boolean;m
   if(row===null)return mode==='deeds'?<NotFoundPage/>:null
   return <section className={embedded?undefined:"sh-dashboard-page"} aria-label="Приватный пилот задач">
     {!embedded&&(mode==='deeds'
-      ? <header className="sh-dashboard-header"><a className="sh-dashboard-back" href={href('/')}>← Разделы</a><a href={href('/s/dashboard')}>Мой дашборд →</a></header>
+      ? <header className="sh-dashboard-header sh-deeds-header"><a className="sh-dashboard-back" href={href('/')}>← Разделы</a><a href={href('/s/dashboard')}>Мой дашборд →</a></header>
       : <header className="sh-dashboard-header"><p className="sh-muted">Приватный пилот · тестовые задачи</p><a href={href('/s/deeds')}>Открыть доску →</a></header>)}
     {retry&&<p role="alert">Изменения ещё не сохранены. <button type="button" onClick={retry}>Повторить сохранение</button></p>}
     {!embedded&&<iframe ref={frame} className="sh-dashboard-frame" width="100%" height={height} sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" srcDoc={template} title={mode==='deeds'?'Дела':'Сделать сегодня · пилот'} onLoad={initialize}/>}

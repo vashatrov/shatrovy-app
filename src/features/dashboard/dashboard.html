@@ -504,6 +504,8 @@ window.addEventListener('message', function initialize(event) {
   setTheme(event.data.dark);
   const dashboardMain = document.querySelector('main');
   const dialog = document.getElementById('task-editor');
+  new MutationObserver(() => channel.postMessage({type:'overlay', open:dialog.open}))
+    .observe(dialog, {attributes:true, attributeFilter:['open']});
   const notifySize = () => {
     const contentHeight = dashboardMain.getBoundingClientRect().height;
     const dialogBottom = dialog.open ? dialog.getBoundingClientRect().bottom + 12 : 0;

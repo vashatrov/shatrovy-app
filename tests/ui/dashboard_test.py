@@ -113,7 +113,8 @@ def main():
             owner.get_by_role('link', name='Мой дашборд').click()
             frame = owner.frame_locator('iframe[title="Мой дашборд"]')
             expect(owner.get_by_role('heading', name='Мой дашборд')).to_be_in_viewport()
-            expect(owner.get_by_role('link', name='← Разделы')).to_be_in_viewport()
+            expect(owner.get_by_role('button', name='Меню')).to_be_in_viewport()
+            expect(owner.get_by_role('link', name='← Разделы', include_hidden=True)).to_be_hidden()
             expect(frame.get_by_role('heading', name='Привет, Владимир!')).to_be_in_viewport()
             main = owner.locator('.sh-main')
             assert main.evaluate('node => node.scrollTop') == 0
@@ -146,7 +147,7 @@ def main():
             expect(frame.get_by_text('777 кг', exact=True)).to_have_count(0)
             assert main.evaluate('node => node.scrollTop') > 0
             expect(frame.get_by_role('link', name='Прогресс')).to_be_in_viewport()
-            expect(owner.get_by_role('navigation', name='Навигация')).to_be_in_viewport()
+            expect(owner.get_by_role('button', name='Меню')).to_be_in_viewport()
             assert frame.locator('html').evaluate('node => node.scrollTop') == 0
             frame.get_by_role('link', name='Прогресс').click()
             expect(frame.get_by_role('heading', name='Прогресс')).to_be_in_viewport()
