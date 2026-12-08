@@ -129,6 +129,7 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
     }
 
     channel.port1.onmessage = ({ data: message }) => {
+      if (message?.type === 'open-health-preview') { window.location.hash = href('/s/health'); return }
       if (message?.type === 'refresh-calendar') {
         void loadCalendar()
         return

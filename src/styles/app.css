@@ -723,3 +723,7 @@ html.sh-page-lock body {
 #sh-root .sh-deeds-header > a:last-child { margin-inline-start: auto; padding: 6px 0; }
 
 @media (max-width: 899px) { #sh-root .sh-main:has(> .sh-dashboard-page) { padding-top: 0; } }
+
+#sh-root .sh-health-frame { min-height: 480px; height: calc(100dvh - 60px); }
+#sh-root .sh-health-page .sh-dashboard-header:empty { display: none; }
+@media (max-width: 899px) { #sh-root .sh-health-page .sh-dashboard-header { display: none; } }
