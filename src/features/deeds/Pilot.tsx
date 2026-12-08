@@ -24,7 +24,7 @@ export function usePilotAccess(userId: string): boolean {
   return owner===userId
 }
 const labels: Record<string,string> = { notes:'Заметка',due:'Срок',title:'Название',status:'Статус',steps:'Шаги',completed:'Дата завершения',planned:'План на день',views:'Виды',fields:'Поля',goals:'Цели',template:'Шаблон',tabOrder:'Порядок вкладок' }
-const statuses = ['Бэклог','Взять в работу','В процессе','Сделано']
+const statuses = ['Бэклог','Взять в работу','В процессе','Сделано','Отменено']
 function pretty(k: string, value: unknown): string {
   if (k==='status'&&typeof value==='number') return statuses[value]||'—'
   if (typeof value==='string') return value||'Пусто'
@@ -149,7 +149,7 @@ export function Pilot({userId,dark,mode,embedded}: {userId:string;dark:boolean;m
     channel.port1.onmessage=({data})=>{
       if(!data||typeof data!=='object')return
       if(data.type==='deeds:height'&&Number.isFinite(data.height)){
-        const measured=Math.max(280,Math.min(20000,data.height+8))
+        const measured=Math.max(280,Math.min(65000,data.height+8))
         if(embedded)embedded.height(measured);else setHeight(measured)
       }
       if(data.type==='deeds:overlay')setOverlay(data.open===true)

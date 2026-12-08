@@ -516,7 +516,7 @@ window.addEventListener('message', function initialize(event) {
     if(!deedsFrame||e.source!==deedsFrame.contentWindow||e.data?.type!=='deeds:calendar-state'||!Array.isArray(e.data.tasks))return;
     const next=new Map(e.data.tasks.map(t=>[t.eventId,t]));
     if(deedsCalendar&&deedsCalendar.size===next.size&&[...next].every(([id,t])=>{
-      const old=deedsCalendar.get(id);return old?.planned===t.planned&&old?.done===t.done;
+      const old=deedsCalendar.get(id);return old?.planned===t.planned&&old?.done===t.done&&old?.inactive===t.inactive;
     }))return;
     deedsCalendar=next;
     renderEvents();
@@ -990,7 +990,7 @@ function eventRow(event, index) {
   if (!calendarOffset) {
     if (deedsAccess==='off') action=entry.plan.includes(eventTaskId(event)) ? '<small>В плане на сегодня</small>' : button('Добавить в план');
     else if(deedsAccess==='error') action='<small>Дела временно недоступны.</small>';
-    else if(deedsAccess==='enabled'&&deedsCalendar) action=linked?.done ? '<small>Задача выполнена.</small>'+button('Открыть задачу') :
+    else if(deedsAccess==='enabled'&&deedsCalendar) action=linked?.inactive ? '<small>'+(linked.inactive==='archived'?'Задача в архиве.':'Задача отменена.')+'</small>'+button('Открыть задачу') : linked?.done ? '<small>Задача выполнена.</small>'+button('Открыть задачу') :
       linked?.planned ? '<small>В плане на сегодня</small>'+button('Открыть задачу') : button('Добавить в план');
   }
   return '<article class="event" data-end="' + esc(endAt) + '"><div class="line event-heading"><b>' +
