@@ -59,6 +59,71 @@ def custom_fields_survive_reload(phone, url):
             expect(chip).to_have_text(saved_value)
 
 
+def archive_and_cancellation_are_distinct(phone, url):
+    state = {'state': {}, 'revision': 0}
+    pilot_mock(phone, OWNER, state)
+    login(phone, url)
+    phone.get_by_role('link', name='Дела', exact=True).tap()
+    board = phone.frame_locator('iframe[title="Дела"]')
+    task = board.locator('[data-drag-task="7"]')
+    task.locator('[data-act=plan]').tap()
+    task.locator('[data-act=task]').tap()
+    board.locator('[data-task-field=status]').tap()
+    board.get_by_role('button', name='Отменено', exact=True).tap()
+    board.get_by_role('button', name='Закрыть', exact=True).tap()
+    expect(board.locator('[data-lane="4"]').locator('[data-drag-task="7"]')).to_be_visible()
+    expect(task.locator('[data-toggle-step="101"]')).to_be_checked()
+    expect(task.locator('[data-toggle-step="103"]')).not_to_be_checked()
+    expect(task.locator('[data-act=plan], [data-act=unplan]')).to_have_count(0)
+    phone.goto(url+'#/s/dashboard')
+    today = phone.frame_locator('iframe[title="Мой дашборд"]').frame_locator('iframe[title="Дела на сегодня"]')
+    expect(today.get_by_role('heading', name='Дела на сегодня', exact=False)).to_be_visible()
+    expect(today.locator('[data-dash-card="7"]')).to_have_count(0)
+    phone.goto(url+'#/s/deeds')
+    task.locator('[data-act=task]').tap()
+    board.get_by_role('button', name='В архив', exact=True).tap()
+    with phone.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
+        board.get_by_role('button', name='В архив', exact=True).tap()
+    expect(task).to_have_count(0)
+    phone.reload()
+    def history():
+        board.get_by_role('button', name='Настройки вида').tap()
+        board.get_by_role('button', name='Архив задач').tap()
+    history()
+    expect(board.get_by_role('button', name='Собрать первый урок', exact=True)).to_be_visible()
+    with phone.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
+        board.get_by_role('button', name='Вернуть', exact=True).tap()
+    board.get_by_role('button', name='Закрыть', exact=True).first.tap()
+    expect(board.locator('[data-lane="4"]').locator('[data-drag-task="7"]')).to_be_visible()
+
+    # Real migration shape on the same entry point, but only invented data.
+    stored=state['state']
+    stored['tasks'].extend([
+        {'id':2**52+8,'notionId':'a'*32,'title':'История без исходного статуса','sourceStage':'Архив','archived':True,'status':0,'tag':'Исходная категория','planned':'','steps':[]},
+        {'id':2**52+9,'notionId':'b'*32,'title':'Импортированная активная','status':0,'tag':'Исходная категория','planned':'','steps':[]}
+    ])
+    for i in range(264):
+        stored['tasks'].append({'id':2**52+20+i,'title':f'Пробная запись {i}','status':3 if i<166 else 0,'planned':'','steps':[]})
+    phone.reload()
+    first=board.get_by_role('button', name='Импортированная активная', exact=False)
+    expect(first).to_be_visible()
+    board.get_by_role('button', name='Настройки вида').tap()
+    board.locator('[data-act=filter]').tap()
+    board.locator('#panel [name=filter]').select_option(label='Исходная категория')
+    board.get_by_role('button', name='Применить', exact=True).tap()
+    expect(first).to_be_visible()
+    expect(board.get_by_role('button', name='Пробная запись 1',exact=True)).to_have_count(0)
+    history()
+    board.get_by_role('button', name='История без исходного статуса', exact=True).tap()
+    expect(board.get_by_role('link', name='Открыть исходник в Notion', exact=False)).to_have_attribute('href', 'https://app.notion.com/p/'+'a'*32)
+    board.get_by_role('button', name='Вернуть из архива', exact=True).tap()
+    board.locator('#panel [name=status]').select_option(label='Взять в работу')
+    with phone.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
+        board.get_by_role('button', name='Вернуть', exact=True).tap()
+    expect(board.locator('[data-lane="1"]').get_by_role('button', name='История без исходного статуса', exact=False)).to_be_visible()
+    print('Archived, canceled, restored status and large imported board: PASS')
+
+
 def calendar_flows_into_deeds(phone, url):
     state = {'state':{},'revision':0}
     legacy = {'state':{},'revision':0}
@@ -119,6 +184,9 @@ def main():
             if os.getenv('DEEDS_CALENDAR_ONLY'):
                 calendar_flows_into_deeds(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
                 print('Calendar task links and deduplication: PASS')
+                return
+            if os.getenv('DEEDS_HISTORY_ONLY'):
+                archive_and_cancellation_are_distinct(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
                 return
             if os.getenv('DEEDS_FIELDS_ONLY'):
                 custom_fields_survive_reload(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
@@ -204,6 +272,7 @@ def main():
             assert not errors, errors
             calendar_flows_into_deeds(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
             custom_fields_survive_reload(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
+            archive_and_cancellation_are_distinct(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
             browser.close()
             print('Private deeds pilot UI: PASS')
     finally:

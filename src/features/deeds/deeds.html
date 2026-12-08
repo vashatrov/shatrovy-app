@@ -2,6 +2,11 @@
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Дела · Шатровы</title>
 <style>
+.history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #8886}
+.history-row .rowopen{min-height:44px;min-width:0;overflow-wrap:anywhere}
+.history-card-action{margin-top:10px;justify-self:start;min-height:44px}
+.tone4{background:#a56050!important}
+
 :root{color-scheme:light;--bg:#f3f5f0;--ink:#1f2c24;--muted:#58665c;--edge:#e2e8de;--green:#2d573b;--white:#fff;--shade:#e9ebe5;--r:16px}
 *{box-sizing:border-box}body{margin:0;background:#e8e9e3;color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #377f62;outline-offset:3px}button{border:0}.stage{min-height:100dvh;background:var(--bg);margin:auto;container-type:inline-size}.stage.phone{max-width:402px;box-shadow:0 0 35px #0e29201e}.top{border-bottom:1px solid var(--edge);background:#faf9f5}.topin,.page{max-width:1392px;margin:auto;padding:0 38px}.topin{height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:9px;font-weight:650}.brand i{font-style:normal;background:#dce7dc;color:#284f40;border-radius:9px;padding:4px 8px}.trail{color:var(--muted);font-weight:400}.device{background:transparent;color:var(--green);font-size:13px;font-weight:650;padding:9px 10px;border-radius:10px;border:1px solid var(--edge)}
 .page{padding-top:36px;padding-bottom:38px}.eyebrow{letter-spacing:.11em;text-transform:uppercase;font-size:10px;font-weight:750;color:#507260;display:flex;gap:7px;align-items:center}.eyebrow:before{content:"";width:6px;height:6px;background:#629579;border-radius:50%}h1{font-size:52px;line-height:1;letter-spacing:-.07em;margin:10px 0 9px}.summary{margin:0;color:var(--muted);font-size:14px}.hero{display:flex;align-items:end;justify-content:space-between;gap:12px}.primary{background:var(--green);color:white;border-radius:11px;padding:10px 15px;font-weight:650;white-space:nowrap;min-height:42px}
@@ -376,7 +381,11 @@ const pilotStorage=(()=>{
 function runDeeds(mode){
 
 const $=s=>document.querySelector(s), panel=$('#panel');
-const S=['Бэклог','Взять в работу','В процессе','Сделано'],tags=['Дом','Работа','Покупки','Личное'];
+const canceledStatus=4;
+const S=['Бэклог','Взять в работу','В процессе','Сделано','Отменено'];
+const isActive=t=>!t.archived&&t.status!==3&&t.status!==canceledStatus;
+const baseTags=['Дом','Работа','Покупки','Личное'];
+const tagOptions=()=>[...new Set([...baseTags,...tasks.map(t=>t.tag).filter(v=>typeof v==='string'&&v.trim())])].map(n=>[n,n]);
 const fields={
  status:{name:'Статус',type:'status'},tag:{name:'Тег',type:'tag'},due:{name:'Срок',type:'date'},priority:{name:'Приоритет',type:'priority'},created:{name:'Создано',type:'date'},today:{name:'На сегодня',type:'boolean'}
 };
@@ -402,7 +411,7 @@ let view=0,phone=false, views=[
 const esc=v=>String(v??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
 const get=(t,k)=>k==='goal'?(goals.find(g=>g.id===t.goal)?.title||''):k==='progress'?(steps(t).length?doneCount(t)+'/'+steps(t).length:''):k==='status'?S[t.status]:k==='parent'?(tasks.find(p=>p.id===t.parent)?.title||''):k==='today'||fields[k]?.type==='boolean'?(t[k]?'Да':''):t[k]??'';
 const vs=()=>views[view];
-function list(){let v=vs(),a=tasks.filter(t=>(!v.filter||v.filter===t.tag)&&(!v.today||(t.status!==3&&(t.today||(t.due&&t.due<=relDate())))));if(v.sort)a.sort((x,y)=>{const a=get(x,v.sort),b=get(y,v.sort);if(a===''||b==='')return a===''?(b===''?0:1):-1;const n=v.sort==='priority'?['Низкий','Средний','Высокий'].indexOf(b)-['Низкий','Средний','Высокий'].indexOf(a):String(a).localeCompare(String(b),'ru',{numeric:true});return v.desc?-n:n});return a}
+function list(){let v=vs(),a=tasks.filter(t=>!t.archived&&(!v.filter||v.filter===t.tag)&&(!v.today||(isActive(t)&&(t.today||(t.due&&t.due<=relDate())))));if(v.sort)a.sort((x,y)=>{const a=get(x,v.sort),b=get(y,v.sort);if(a===''||b==='')return a===''?(b===''?0:1):-1;const n=v.sort==='priority'?['Низкий','Средний','Высокий'].indexOf(b)-['Низкий','Средний','Высокий'].indexOf(a):String(a).localeCompare(String(b),'ru',{numeric:true});return v.desc?-n:n});return a}
 function groups(a){const k=vs().group;if(!k)return [['Все дела',a,null]];
 if(k==='status')return S.map((s,i)=>[s,a.filter(t=>t.status===i),i]);
 const keys=[...new Set(a.map(t=>get(t,k)||'Без значения'))];return (keys.length?keys:['Без значения']).map(s=>[s,a.filter(t=>(get(t,k)||'Без значения')===s),null]);}
@@ -426,7 +435,7 @@ function glyph(k,icon=propertyIcon(k)){if(!Object.hasOwn(icons,icon))icon='text'
 function pill(t,k){const v=get(t,k), f=fields[k];if(v==='')return '';if(k==='status')return '<span class="pill" data-property="status" title="'+esc(f.name)+'"><i class="dot tone'+t.status+'"></i>'+esc(v)+'</span>';const str=f.type==='date'?fmt(v):f.type==='boolean'?f.name:v;return '<span data-property="'+k+'" title="'+esc(f.name)+'" class="pill '+(k==='tag'?'tag':k==='goal'?'goal-pill':k==='due'&&v<relDate()&&t.status!==3?'late':'')+'">'+glyph(k)+esc(str)+'</span>'}
 function render(save=true){const boardX=$('.board')?.scrollLeft;document.documentElement.classList.toggle('dash-theme',screen==='dashboard');document.documentElement.classList.toggle('deeds-theme',screen==='deeds');if(save)persist();const a=list(),v=vs();
  if(screen==='dashboard')reportCalendarTasks();
- $('#summary').textContent=tasks.filter(t=>t.status!==3).length+' открытых · '+tasks.filter(t=>t.status===2).length+' в процессе';
+ $('#summary').textContent=tasks.filter(isActive).length+' открытых · '+tasks.filter(t=>isActive(t)&&t.status===2).length+' в процессе';
  setViewOptions(false);$('#controls').hidden=true;$('#view-more').innerHTML=navIcon('plus');
  $('#views').innerHTML=tabMarkup();$('#views').hidden=screen==='dashboard';
  $('#nav-dash').setAttribute('aria-pressed',String(screen==='dashboard'));
@@ -441,7 +450,7 @@ function render(save=true){const boardX=$('.board')?.scrollLeft;document.documen
  }
  $('.tools').hidden=false;action.hidden=false;
  const config=goalsMode?'':[['filter',v.filter],['sort',v.sort],['group',v.group],['fields',false]].map(([k,on])=>navButton(k,k,null,null,!!on,true)).join('')+'<hr>';
- $('#view-options').innerHTML=config+viewMenuButton('addview','plus','Новое представление')+viewMenuButton('taborder','order','Порядок вкладок');
+ $('#view-options').innerHTML=config+viewMenuButton('addview','plus','Новое представление')+viewMenuButton('taborder','order','Порядок вкладок')+(goalsMode?'':viewMenuButton('history','group','Архив задач'));
  $('#caption').textContent='Задач: '+a.length+(v.today?' · Сегодня и просроченные':'');$('#hint').textContent=v.layout==='board'?'Листай колонки →':'Листай таблицу →';
  if(goalsMode){
  $('#summary').textContent='Фокус и прогресс по задачам';
@@ -538,7 +547,7 @@ function calendarCardId(value){
 }
 function reportCalendarTasks(){
  parent.postMessage({type:'deeds:calendar-state',tasks:tasks.filter(t=>t.calendarEventId).map(t=>({
-  eventId:t.calendarEventId,planned:t.planned===todayDate(),done:t.status===3
+  eventId:t.calendarEventId,planned:!t.archived&&t.status!==canceledStatus&&t.planned===todayDate(),done:t.status===3,inactive:t.archived?'archived':t.status===canceledStatus?'canceled':''
  }))},'*');
 }
 if(mode==='dashboard')addEventListener('message',e=>{
@@ -550,7 +559,7 @@ if(mode==='dashboard')addEventListener('message',e=>{
  const old=(readLatestTasks().find(t=>t.calendarEventId===event.id)||tasks.find(t=>t.calendarEventId===event.id));
  if(old){
   const task=materialize(old.id);
-  if(task.status!==3&&task.planned!==todayDate())setPlan(task,true);
+  if(isActive(task)&&task.planned!==todayDate())setPlan(task,true);
   else taskDetails(task);
   return;
  }
@@ -560,7 +569,7 @@ if(mode==='dashboard')addEventListener('message',e=>{
   calendarTime:typeof event.time==='string'?event.time.slice(0,80):'',calendarUrl:calendarLink(event.url)});
  persist();render(false);say('Событие добавлено в план и на доску');
 });
-function setPlan(t,v){t.planned=v?todayDate():'';t.today=!!v;persist();render(false);say(v?'В плане на сегодня. Статус и срок не изменились.':'Убрано из плана. Задача осталась на доске.')}
+function setPlan(t,v){if(v&&!isActive(t))return;t.planned=v?todayDate():'';t.today=!!v;persist();render(false);say(v?'В плане на сегодня. Статус и срок не изменились.':'Убрано из плана. Задача осталась на доске.')}
 function updateDone(t,before){if(t.status===3&&before!==3)t.completed=todayDate();else if(t.status!==3)t.completed=''}
 function fieldValue(k,t){return k==='today'?t.planned===todayDate():fields[k]?.type==='boolean'?!!t[k]:k==='goal'?+t[k]||0:(t[k]??'')}
 function applyEdit(id,patch,base){const latest=liveTask(id);if(!latest)return;
@@ -573,7 +582,7 @@ function applyEdit(id,patch,base){const latest=liveTask(id);if(!latest)return;
   });return false
  }
  const t=materialize(id), out={...patch};
- if('today'in out){out.planned=out.today?todayDate():''}
+ if('today'in out){if(out.today&&!isActive(t))return false;out.planned=out.today?todayDate():''}
  if('status'in out){const status=out.status;delete out.status;if(status!==t.status)return statusMove(t,status,out)}
  Object.assign(t,out);persist();say('Задача обновлена');
 }
@@ -736,7 +745,7 @@ function dashSettings(){
 function dashEditProp(id,k){
  const t=materialize(id);if(!t||!dashFieldKeys().includes(k)||['progress','created'].includes(k))return;
  const base=clone(t),cur=fieldValue(k,t),f=fields[k];
- const choices=k==='status'?S.map((n,i)=>[i,n]):k==='tag'?[...tags.map(n=>[n,n]),['','Без тега']]:k==='priority'?[...['Высокий','Средний','Низкий'].map(n=>[n,n]),['','Без приоритета']]:k==='goal'?[...goals.map(g=>[g.id,g.title]),[0,'Без цели']]:k==='today'||f?.type==='boolean'?[[true,'Да'],[false,'Нет']]:null;
+ const choices=k==='status'?S.map((n,i)=>[i,n]):k==='tag'?[...tagOptions(),['','Без тега']]:k==='priority'?[...['Высокий','Средний','Низкий'].map(n=>[n,n]),['','Без приоритета']]:k==='goal'?[...goals.map(g=>[g.id,g.title]),[0,'Без цели']]:k==='today'||f?.type==='boolean'?[[true,'Да'],[false,'Нет']]:null;
  function commit(v){
   if(!same(v,cur)&&applyEdit(id,{[k]:v},base)===false)return false;
   return true;
@@ -758,8 +767,8 @@ function dashAddStep(id){
  });
 }
 function dashboardMarkup(){
- const day=todayDate(),active=tasks.filter(t=>t.status!==3),inDay=tasks.filter(t=>t.planned===day);
- const done=tasks.filter(t=>t.status===3&&(t.completed?t.completed===day:t.planned===day)),planned=inDay.filter(t=>t.status!==3),total=done.length+planned.length,ratio=total?Math.round(done.length/total*100):0;
+ const day=todayDate(),active=tasks.filter(isActive),inDay=active.filter(t=>t.planned===day);
+ const done=tasks.filter(t=>!t.archived&&t.status===3&&(t.completed?t.completed===day:t.planned===day)),planned=inDay.filter(t=>t.status!==3),total=done.length+planned.length,ratio=total?Math.round(done.length/total*100):0;
  const attention=active.filter(t=>t.planned!==day&&((t.due&&t.due<=day)||(t.planned&&t.planned<day))).sort((a,b)=>(a.due&&a.due<=day?a.due:'9999').localeCompare(b.due&&b.due<=day?b.due:'9999'));
  const ready=active.filter(t=>t.status===1&&t.planned!==day).length;
  const rows=(arr,kind,empty)=>arr.length?'<div class="dash-card-list">'+arr.map(t=>dashTask(t,kind,kind==='attention'?(t.due&&t.due<day?'Просрочено':t.due===day?'Срок сегодня':'Не сделано в прошлый день'):'')).join('')+'</div>':'<p class="dash-dim">'+empty+'</p>';
@@ -774,22 +783,22 @@ function dashboardMarkup(){
 function picker(){
  let stage=1;const chosen=new Set(),day=todayDate();
  const fill=()=>{const q=panel.querySelector('[name=q]').value.trim().toLocaleLowerCase('ru');panel.querySelectorAll('[data-pick-stage]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.pickStage===stage)));
- panel.querySelector('#pickrows').innerHTML=tasks.filter(t=>t.status!==3&&t.planned!==day&&(stage===-1||t.status===stage)&&t.title.toLocaleLowerCase('ru').includes(q)).map(t=>'<label class="pickrow"><input type="checkbox" value="'+t.id+'" '+(chosen.has(t.id)?'checked':'')+'><span>'+esc(t.title)+'<small>'+S[t.status]+'</small></span></label>').join('')||'<p class="panelnote">В этой колонке нет подходящих задач вне плана.</p>';
+ panel.querySelector('#pickrows').innerHTML=tasks.filter(t=>isActive(t)&&t.planned!==day&&(stage===-1||t.status===stage)&&t.title.toLocaleLowerCase('ru').includes(q)).map(t=>'<label class="pickrow"><input type="checkbox" value="'+t.id+'" '+(chosen.has(t.id)?'checked':'')+'><span>'+esc(t.title)+'<small>'+S[t.status]+'</small></span></label>').join('')||'<p class="panelnote">В этой колонке нет подходящих задач вне плана.</p>';
  panel.querySelector('#pickselected').textContent=chosen.size?'Выбрано: '+chosen.size:'';};
  show('Добавить в план','Сначала показываю «Взять в работу». Добавление не меняет ни статус, ни срок.',
  '<div class="dash-picker-tabs" role="group" aria-label="Колонки доски">'+[1,2,0,-1].map(n=>'<button type="button" class="chip" data-pick-stage="'+n+'" aria-pressed="'+(stage===n)+'">'+(n===-1?'Все открытые':S[n])+'</button>').join('')+'</div>'+
- field('Найти в выбранной колонке',inputs('q','','search','placeholder="Название задачи"'))+'<div id="pickrows"></div><p class="dash-dim" id="pickselected" aria-live="polite"></p>','Добавить на сегодня',()=>{if(!chosen.size){say('Выбери хотя бы одну задачу');return false}chosen.forEach(id=>{const t=materialize(id);if(t&&t.status!==3){t.planned=todayDate();t.today=true}});persist();say('Задачи добавлены в план')});
+ field('Найти в выбранной колонке',inputs('q','','search','placeholder="Название задачи"'))+'<div id="pickrows"></div><p class="dash-dim" id="pickselected" aria-live="polite"></p>','Добавить на сегодня',()=>{if(!chosen.size){say('Выбери хотя бы одну задачу');return false}chosen.forEach(id=>{const t=materialize(id);if(t&&isActive(t)){t.planned=todayDate();t.today=true}});persist();say('Задачи добавлены в план')});
  fill();panel.querySelector('[name=q]').oninput=fill;panel.querySelectorAll('[data-pick-stage]').forEach(b=>b.onclick=()=>{stage=+b.dataset.pickStage;fill()});
  panel.querySelector('#pickrows').onchange=e=>{const id=+e.target.value;if(e.target.checked)chosen.add(id);else chosen.delete(id);panel.querySelector('#pickselected').textContent=chosen.size?'Выбрано: '+chosen.size:''};
 }
 function byId(id){return tasks.find(t=>t.id===id)}
 function steps(t){return t.steps||[]}
 function doneCount(t){return steps(t).filter(s=>s.done).length}
-function propagate(t){const before=t.status;if(!steps(t).length)return;if(doneCount(t)===steps(t).length)t.status=3;else if(t.status===3)t.status=2;updateDone(t,before)}
+function propagate(t){const before=t.status;if(!steps(t).length||t.archived||t.status===canceledStatus)return;if(doneCount(t)===steps(t).length)t.status=3;else if(t.status===3)t.status=2;updateDone(t,before)}
 function statusMove(t,status,other=null){if(!t)return;t=materialize(t.id);
- const commit=()=>{t=materialize(t.id);const before=t.status;if(other)Object.assign(t,other);t.status=status;updateDone(t,before);if(status===3)steps(t).forEach(s=>s.done=true);else if(steps(t).length&&doneCount(t)===steps(t).length)steps(t).at(-1).done=false;persist();render();say('Задача перемещена: '+S[status])};
+ const commit=()=>{t=materialize(t.id);const before=t.status;if(other)Object.assign(t,other);t.status=status;if(status===canceledStatus){t.planned='';t.today=false;}updateDone(t,before);if(status===3)steps(t).forEach(s=>s.done=true);else if(status!==canceledStatus&&steps(t).length&&doneCount(t)===steps(t).length)steps(t).at(-1).done=false;persist();render();say('Задача перемещена: '+S[status])};
  if(status===3&&steps(t).some(s=>!s.done)){show('Завершить задачу?','Осталось шагов: '+(steps(t).length-doneCount(t))+'. Можно отметить их все и закрыть задачу или отменить перенос.','','Завершить шаги и задачу',commit);return false}
- if(status!==3&&t.status===3&&steps(t).length){show('Вернуть задачу?','Чтобы открыть завершённую задачу, сниму галочку с последнего шага. Остальные отметки останутся.','','Вернуть задачу',commit);return false}
+ if(status!==3&&status!==canceledStatus&&t.status===3&&steps(t).length){show('Вернуть задачу?','Чтобы открыть завершённую задачу, сниму галочку с последнего шага. Остальные отметки останутся.','','Вернуть задачу',commit);return false}
  commit();return true
 }
 function stepList(t, mode='board'){const edit=mode==='detail';return '<div class="step-list">'+steps(t).map((s,i)=>'<div class="step-row" data-step="'+s.id+'" data-task="'+t.id+'" draggable="true"><label><input type="checkbox" data-task="'+t.id+'" data-toggle-step="'+s.id+'" '+(s.done?'checked':'')+'><span>'+esc(s.title)+'</span></label>'+(edit?'<button type="button" class="mini" data-panel-act="up" data-task="'+t.id+'" data-step-id="'+s.id+'" aria-label="Поднять шаг" '+(i===0?'disabled':'')+'>↑</button><button type="button" class="mini" data-panel-act="down" data-task="'+t.id+'" data-step-id="'+s.id+'" aria-label="Опустить шаг" '+(i===steps(t).length-1?'disabled':'')+'>↓</button>':'')+'</div>').join('')+(steps(t).length?'':'<p class="panelnote">Пока нет шагов.</p>')+(edit?'<button type="button" class="tool" data-panel-act="addstep" data-task="'+t.id+'">＋ Добавить шаг</button>':'')+'</div>'}
@@ -809,7 +818,7 @@ function cardMarkup(t,v){
  const buttons=kanbanFieldOrder(v).filter(k=>v.visible.includes(k)).map(k=>pill(t,k)).join(''),planned=t.planned===todayDate(),total=steps(t).length,hasProgress=v.boardShowSteps!==false&&total>0,expanded=hasProgress&&boardStepsOpen(v,t.id);
  const note=v.boardShowNotes!==false?taskNotePreview(t):'';
  const planLabel=planned?'Убрать из плана на сегодня':'В план на сегодня';
- const planIcon=t.status===3?'':'<button type="button" class="kanban-plan-icon '+(planned?'is-planned':'')+'" data-act="'+(planned?'unplan':'plan')+'" data-id="'+t.id+'" aria-pressed="'+planned+'" title="'+planLabel+'" aria-label="'+planLabel+'">'+glyph(planned?'today':'due')+'</button>';
+ const planIcon=!isActive(t)?'':'<button type="button" class="kanban-plan-icon '+(planned?'is-planned':'')+'" data-act="'+(planned?'unplan':'plan')+'" data-id="'+t.id+'" aria-pressed="'+planned+'" title="'+planLabel+'" aria-label="'+planLabel+'">'+glyph(planned?'today':'due')+'</button>';
  const stepToggle=hasProgress?'<button type="button" class="mini kanban-step-toggle" data-act="expandsteps" data-id="'+t.id+'" aria-expanded="'+expanded+'" aria-controls="kanban-steps-'+t.id+'" aria-label="'+(expanded?'Скрыть шаги: ':'Показать шаги: ')+esc(t.title)+' ('+doneCount(t)+' из '+total+')"><span>Шаги</span>'+dashIndicator(boardStepMode(v),doneCount(t),total,true)+'<span class="kanban-chevron" aria-hidden="true"></span></button>':'';
  return '<article class="card-shell" data-drag-task="'+t.id+'" '+(v.group==='status'?'draggable="true"':'')+'><button type="button" class="card" data-act="task" data-id="'+t.id+'"><span class="title">'+esc(t.title)+'</span>'+(buttons?'<span class="props">'+buttons+'</span>':'')+'</button>'+
  ((planIcon||stepToggle)?'<div class="cardbar">'+(stepToggle||'<span></span>')+'<div class="card-actions">'+planIcon+'</div></div>':'')+
@@ -826,10 +835,10 @@ function goalTaskMarkup(t){
 }
 function goalMarkup(){
  const shown=goals.filter(g=>g.closed===(goalBucket==='closed'));if(!shown.length)return '<p class="empty">'+(goalBucket==='closed'?'Пока нет завершённых целей.':'Нет активных целей.')+'</p>';
- return '<div class="goal-grid">'+shown.map(g=>{const ts=tasks.filter(t=>t.goal===g.id);return '<section class="goal-card"><button class="rowopen viewtitle" data-act="opengoal" data-id="'+g.id+'">'+glyph('goal')+' '+esc(g.title)+'</button><p class="summary">'+ts.filter(t=>t.status===3).length+' из '+ts.length+' задач'+(g.closed?' · Завершена':' · Открыта')+'</p>'+ts.map(goalTaskMarkup).join('')+'<button class="laneadd" data-act="goalnewtask" data-id="'+g.id+'">＋ Задача к цели</button></section>'}).join('')+'</div>';
+ return '<div class="goal-grid">'+shown.map(g=>{const ts=tasks.filter(t=>!t.archived&&t.status!==canceledStatus&&t.goal===g.id);return '<section class="goal-card"><button class="rowopen viewtitle" data-act="opengoal" data-id="'+g.id+'">'+glyph('goal')+' '+esc(g.title)+'</button><p class="summary">'+ts.filter(t=>t.status===3).length+' из '+ts.length+' задач'+(g.closed?' · Завершена':' · Открыта')+'</p>'+ts.map(goalTaskMarkup).join('')+'<button class="laneadd" data-act="goalnewtask" data-id="'+g.id+'">＋ Задача к цели</button></section>'}).join('')+'</div>';
 }
 function fieldInput(k,t){const f=fields[k];if(k==='goal')return field(fields.goal.name,sel('goal',[[0,'Без цели'],...goals.map(g=>[g.id,g.title])],t.goal||0));
- if(k==='tag')return field(fields.tag.name,sel('tag',[['','Без тега'],...tags.map(n=>[n,n])],t.tag));
+ if(k==='tag')return field(fields.tag.name,sel('tag',[['','Без тега'],...tagOptions()],t.tag));
  if(k==='priority')return field(fields.priority.name,sel('priority',[['','Без приоритета'],...['Высокий','Средний','Низкий'].map(n=>[n,n])],t.priority));
  if(k==='today'||f?.type==='boolean')return check(k,f?.name||'На сегодня',t[k]);
  if(k==='notes')return field('Заметка','<textarea name="notes" rows="3" placeholder="Добавь детали">'+esc(t[k])+'</textarea>');
@@ -850,21 +859,23 @@ function taskValueLabel(k,t){
 }
 function taskDetails(t){
  if(!t)return;t=materialize(t.id);editorDraft=null;
- const keys=['status',...baseFieldKeys,...Object.keys(fields).filter(k=>k.startsWith('custom')),'created'];
+ const keys=['status',...baseFieldKeys.filter(k=>k!=='today'||isActive(t)),...Object.keys(fields).filter(k=>k.startsWith('custom')),'created'];
  const row=k=>{
   const label=esc(taskValueName(k)),raw=taskValueLabel(k,t),value=esc(raw),icon=k==='status'?'<i class="dot tone'+t.status+'"></i>':glyph(k);
   const body='<span class="task-value-label">'+icon+label+'</span><span class="task-value-text'+(raw==='Не указано'||raw==='Добавить заметку'?' is-empty':'')+'">'+value+'</span>';
   return k==='created'?'<div class="task-value-row task-value-readonly" data-task-field="'+k+'">'+body+'</div>':
   '<button class="task-value-row" type="button" data-panel-act="taskvalue" data-task="'+t.id+'" data-task-field="'+k+'">'+body+'<span aria-hidden="true" class="task-value-arrow">›</span></button>';
  };
- const source=t.calendarEventId?'<p class="panelnote">Из Google Календаря'+(t.calendarTime?' · '+esc(t.calendarTime):'')+
+ const calendarSource=t.calendarEventId?'<p class="panelnote">Из Google Календаря'+(t.calendarTime?' · '+esc(t.calendarTime):'')+
   (calendarLink(t.calendarUrl)?' · <a href="'+esc(t.calendarUrl)+'" target="_blank" rel="noopener noreferrer">Открыть событие ↗</a>':'')+'</p>':'';
- show(t.title,'',source+'<button type="button" class="task-rename" data-panel-act="taskvalue" data-task="'+t.id+'" data-task-field="title">'+glyph('notes')+' Изменить название</button><div class="task-value-list">'+keys.filter(k=>k!=='notes').map(row).join('')+'</div><fieldset class="task-detail-steps"><legend>Шаги · '+doneCount(t)+' из '+steps(t).length+'</legend>'+stepList(t,'detail')+'</fieldset><div class="task-note-value">'+row('notes')+'</div>','Готово',()=>{});
+ const notionSource=/^[a-f0-9]{32}$/i.test(t.notionId||'')?'<p class="panelnote"><a href="https://app.notion.com/p/'+t.notionId+'" target="_blank" rel="noopener noreferrer">Открыть исходник в Notion ↗</a>'+
+  (t.sourceUrgency?' · Срочность: '+esc(t.sourceUrgency):'')+(t.sourceDeadline&&t.sourceDeadline.length>10?' · Исходный срок: '+esc(t.sourceDeadline):'')+'</p>':'';
+ show(t.title,'',calendarSource+notionSource+'<button type="button" class="task-rename" data-panel-act="taskvalue" data-task="'+t.id+'" data-task-field="title">'+glyph('notes')+' Изменить название</button><div class="task-value-list">'+keys.filter(k=>k!=='notes').map(row).join('')+'</div><fieldset class="task-detail-steps"><legend>Шаги · '+doneCount(t)+' из '+steps(t).length+'</legend>'+stepList(t,'detail')+'</fieldset><div class="task-note-value">'+row('notes')+'</div><button type="button" class="tool history-card-action" data-panel-act="'+(t.archived?'restorehistory':'archivehistory')+'" data-task="'+t.id+'">'+(t.archived?'Вернуть из архива':'В архив')+'</button>','Готово',()=>{});
  panel.querySelector('form').classList.add('task-detail');
  panel.querySelector('.panelactions').hidden=true;
 }
 function taskValueChoices(k){
- return k==='status'?S.map((n,i)=>[i,n]):k==='tag'?[...tags.map(n=>[n,n]),['','Без тега']]:k==='priority'?[...['Высокий','Средний','Низкий'].map(n=>[n,n]),['','Без приоритета']]:k==='goal'?[...goals.map(g=>[g.id,g.title]),[0,'Без цели']]:k==='today'||fields[k]?.type==='boolean'?[[true,'Да'],[false,'Нет']]:null;
+ return k==='status'?S.map((n,i)=>[i,n]):k==='tag'?[...tagOptions(),['','Без тега']]:k==='priority'?[...['Высокий','Средний','Низкий'].map(n=>[n,n]),['','Без приоритета']]:k==='goal'?[...goals.map(g=>[g.id,g.title]),[0,'Без цели']]:k==='today'||fields[k]?.type==='boolean'?[[true,'Да'],[false,'Нет']]:null;
 }
 function taskValueEditor(id,k){
  const t=materialize(id);if(!t||!['title','status',...baseFieldKeys,...Object.keys(fields).filter(k=>k.startsWith('custom'))].includes(k))return;
@@ -912,7 +923,7 @@ function task(t){if(!t)return;if(t.id){taskDetails(t);return}newTaskDraft={...t}
   let title=d.get('title').trim();if(!title){say('Введи название задачи');return false}
   const out={...template.values,...t,title};for(const k of shown)out[k]=k==='today'||fields[k]?.type==='boolean'?d.has(k):k==='goal'?+d.get(k):d.get(k);
   const status=fromGoal?+d.get('status'):(t.status??0);delete out._lane;
-  tasks.push({...out,id:nextId(),status,planned:out.today?todayDate():'',completed:status===3?todayDate():'',created:relDate(),steps:[]});persist();say(status===0?'Задача добавлена в бэклог':'Задача добавлена: '+S[status]);
+  tasks.push({...out,id:nextId(),status,planned:out.today&&status!==3&&status!==canceledStatus?todayDate():'',completed:status===3?todayDate():'',created:relDate(),steps:[]});persist();say(status===0?'Задача добавлена в бэклог':'Задача добавлена: '+S[status]);
  });}
 
 
@@ -1021,6 +1032,13 @@ panel.addEventListener('click',e=>{const b=e.target.closest('[data-panel-act]');
  if(k==='addfield'){editField();return}
  if(k==='deletefield'){deleteField(id);return}
  if(!t)return;
+ if(k==='archivehistory'||k==='restorehistory'){
+   if(k==='archivehistory')show('Убрать в архив?',t.title,'<p class="panelnote">Статус и шаги останутся. Вернуть задачу можно из меню вида.</p>','В архив',()=>{
+    const fresh=materialize(t.id);fresh.archived=true;fresh.planned='';fresh.today=false;persist();say('Задача в архиве');
+   });
+   else restoreHistory(t.id);
+   return
+ }
  if(k==='taskvalue'){taskValueEditor(t.id,b.dataset.taskField);return}
  if(k==='up'||k==='down'){const i=steps(t).findIndex(s=>s.id===+b.dataset.stepId);reorderStep(t,i,i+(k==='up'?-1:1));return}
  if(k==='addstep'){const draft=collectDraft();show('Новый шаг','Шаг появится внутри задачи «'+t.title+'».',field('Название',inputs('s','','text','required maxlength="100"')),'Добавить',d=>{
@@ -1101,10 +1119,28 @@ document.addEventListener('dragstart',e=>{if(touchMove){e.preventDefault();retur
 document.addEventListener('dragover',e=>{const s=e.target.closest('[data-step]'),l=e.target.closest('[data-lane]');if(movingStep&&s&&+s.dataset.task===movingStep.task||moving&&l&&l.dataset.lane!==''){e.preventDefault();e.dataTransfer.dropEffect='move'}});
 document.addEventListener('drop',e=>{const s=e.target.closest('[data-step]'),l=e.target.closest('[data-lane]');if(movingStep&&s&&+s.dataset.task===movingStep.task){e.preventDefault();const t=byId(movingStep.task);reorderStep(t,steps(t).findIndex(x=>x.id===movingStep.id),steps(t).findIndex(x=>x.id===+s.dataset.step));}else if(moving&&l&&l.dataset.lane!==''){e.preventDefault();const t=byId(moving);if(t.status!==+l.dataset.lane)statusMove(t,+l.dataset.lane)}moving=null;movingStep=null});
 document.addEventListener('dragend',()=>{moving=null;movingStep=null});
+function restoreHistory(id,returnToArchive=false){
+ const t=materialize(id);if(!t?.archived)return;
+ const commit=status=>{
+  const fresh=materialize(id);if(!fresh?.archived)return;
+  fresh.archived=false;fresh.archiveNeedsStatus=false;fresh.status=status;fresh.planned='';fresh.today=false;persist();render(false);say('Задача возвращена в «'+S[status]+'»');
+ };
+ if(t.archiveNeedsStatus??t.sourceStage==='Архив'){
+  show('Вернуть из архива',t.title,field('В какой столбец',sel('status',S.map((name,i)=>[i,name]),t.status)),'Вернуть',d=>commit(+d.get('status')));
+ }else{commit(t.status);if(returnToArchive)historyDialog();else taskDetails(t)}
+}
+function historyDialog(){
+ const items=tasks.filter(t=>t.archived);
+ show('Архив задач','Карточки скрыты на доске и в плане дня. Здесь можно открыть или вернуть любую из них.',
+  items.length?items.map(t=>'<div class="history-row"><button type="button" class="rowopen" data-history-open="'+t.id+'">'+esc(t.title)+'</button><button type="button" class="tool" data-history-restore="'+t.id+'">Вернуть</button></div>').join(''):'<p class="panelnote">Архив пока пуст.</p>','Закрыть',()=>{});
+ panel.querySelector('.cancel').hidden=true;
+ panel.querySelectorAll('[data-history-open]').forEach(b=>b.onclick=()=>taskDetails(byId(+b.dataset.historyOpen)));
+ panel.querySelectorAll('[data-history-restore]').forEach(b=>b.onclick=()=>restoreHistory(+b.dataset.historyRestore,true));
+}
 function act(k,id,key){const v=vs(); if(k==='view'){goalsMode=false;view=id;render();return}
  if(k==='goals'){goalsMode=true;render();return}
  if(k==='viewmore'){setViewOptions($('#view-options').hidden);return}
- if(['taborder','addview','filter','sort','group','fields'].includes(k))setViewOptions(false,true);
+ if(['taborder','addview','filter','sort','group','fields','history'].includes(k))setViewOptions(false,true);
  if(k==='taborder'){tabOrderDialog();return}
  if(k==='goalactive'||k==='goalclosed'){goalBucket=k==='goalclosed'?'closed':'active';render();return}
  if(k==='picker'){picker();return}
@@ -1113,7 +1149,7 @@ function act(k,id,key){const v=vs(); if(k==='view'){goalsMode=false;view=id;rend
  if(k==='dashsteps'){if(dashStepsClosed.has(id))dashStepsClosed.delete(id);else dashStepsClosed.add(id);persist();render(false);document.querySelector('[data-dash-card="'+id+'"] .dash-steps-toggle')?.focus({preventScroll:true});return}
  if(k==='dashaddstep'){dashAddStep(id);return}
  if(k==='dashexpand'){if(dashOpen.has(id))dashOpen.delete(id);else dashOpen.add(id);render(false);document.querySelector('[data-act=dashexpand][data-id="'+id+'"]')?.focus({preventScroll:true});return}
- if(['plan','unplan','starttoday','donetoday'].includes(k)){const t=materialize(id);if(!t)return;if(k==='plan'||k==='unplan'){setPlan(t,k==='plan');return}if(t.status!==3)statusMove(t,k==='starttoday'?2:3);return}
+ if(['plan','unplan','starttoday','donetoday'].includes(k)){const t=materialize(id);if(!t)return;if(k==='plan'||k==='unplan'){setPlan(t,k==='plan');return}if(isActive(t))statusMove(t,k==='starttoday'?2:3);return}
 
  if(k==='addgoal'){editGoal();return}
  if(k==='opengoal'){editGoal(goals.find(g=>g.id===id));return}
@@ -1131,10 +1167,11 @@ function act(k,id,key){const v=vs(); if(k==='view'){goalsMode=false;view=id;rend
  if(k==='task'){task(tasks.find(t=>t.id===id));return}
  if(k==='new'){task({});return}
  if(k==='lanenew'){const t=laneDrafts[id];if(t)task(t);return}
- if(k==='filter')show('Фильтр','Настройка только для вида «'+v.name+'».',field('Тег',sel('filter',[['','Все теги'],...tags.map(n=>[n,n])],v.filter)),'Применить',d=>{v.filter=d.get('filter')});
+ if(k==='filter')show('Фильтр','Настройка только для вида «'+v.name+'».',field('Тег',sel('filter',[['','Все теги'],...tagOptions()],v.filter)),'Применить',d=>{v.filter=d.get('filter')});
  if(k==='sort')show('Сортировка','Настройка только для вида «'+v.name+'».',field('Сортировать по',sel('sort',[['','Без сортировки'],['title','Название'],...fopts()],v.sort))+check('desc','В обратном порядке',v.desc),'Применить',d=>{v.sort=d.get('sort');v.desc=d.has('desc')});
  if(k==='group')show('Группы','На доске это колонки, в таблице — заголовки групп.',field('Группировать по',sel('group',[['','Без групп'],...fopts()],v.group)),'Применить',d=>{v.group=d.get('group')});
  if(k==='fields'){fieldPanel();return}
+ if(k==='history'){historyDialog();return}
  if(k==='addview')show('Новое представление','Данные те же, настройки сохраняются отдельно.',field('Название',inputs('name','','text','required maxlength="24"'))+field('Вид',sel('layout',[['board','Канбан'],['table','Таблица']],'board')),'Создать',d=>{const name=d.get('name').trim();if(!name){say('Введи название вида');return false}const layout=d.get('layout');views.push({name,layout,group:layout==='board'?'status':'',visible:layout==='board'?['tag','due']:['status','tag','due']});view=views.length-1});
 }
 $('#device').onclick=e=>{phone=!phone;$('#stage').classList.toggle('phone',phone);e.currentTarget.setAttribute('aria-pressed',phone);e.currentTarget.textContent=phone?'▣ Вид с Mac':'▯ Вид с телефона'};
