@@ -26,6 +26,19 @@ trap 'rm -rf "$tmp"' EXIT
 git show "$commit:docs/app.js" > "$tmp/expected.js"
 test -s "$tmp/expected.js"
 
+verify_bundles() {
+  local fresh="$1" path
+  while IFS= read -r path; do
+    case "$path" in
+      docs/app.js|docs/app-*.js)
+        git show "$commit:$path" > "$tmp/expected.js" &&
+          curl -fsSL --max-time 12 -H 'Cache-Control: no-cache' "${bundle%/*}/${path#docs/}?v=$fresh" -o "$tmp/published.js" &&
+          cmp -s "$tmp/expected.js" "$tmp/published.js" || return 1
+        ;;
+    esac
+  done < <(git ls-tree -r --name-only "$commit" docs)
+}
+
 deadline=$((SECONDS + wait_seconds))
 reason='No matching GitHub Pages build yet.'
 while :; do
@@ -85,12 +98,11 @@ if not loader.found:
     sys.exit("The public Tilda page does not reference the expected app.js loader.")
 PY
     then
-      if curl -fsSL --max-time 12 -H 'Cache-Control: no-cache' "$bundle?v=$fresh" -o "$tmp/published.js" &&
-        cmp -s "$tmp/expected.js" "$tmp/published.js"; then
-        printf 'OK: GitHub Pages built %s, Tilda points to the bundle, and app.js matches byte for byte.\n' "$commit"
+      if verify_bundles "$fresh"; then
+        printf 'OK: GitHub Pages built %s, Tilda points to the bundle, and all JavaScript files match byte for byte.\n' "$commit"
         exit 0
       fi
-      reason='Pages built the expected commit, but served app.js is unavailable or still differs.'
+      reason='Pages built the expected commit, but a served JavaScript file is unavailable or still differs.'
     else
       reason='Pages built the expected commit, but the public Tilda loader could not be verified.'
     fi

@@ -3,7 +3,7 @@ import functools
 import http.server
 import os
 import threading
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright, expect
 from dashboard_test import OWNER, PARTNER, login, mock
@@ -15,13 +15,22 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f'http://127.0.0.1:{server.server_port}/tilda-sim.html'
     state = {'state': {}, 'revision': 0}
-    today = datetime.now(ZoneInfo('Europe/Moscow')).date().isoformat()
+    day = datetime.now(ZoneInfo('Europe/Moscow')).date()
+    today = day.isoformat()
+    state['health_rows'] = [
+        {'id': 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'kind': 'run',
+         'entry_day': (day - timedelta(days=1)).isoformat(),
+         'fields': {'km': 2.01, 'dur': '16:13', 'paceSeconds': 482}, 'revision': 0},
+    ]
     try:
         with sync_playwright() as pw:
             engine = os.environ.get('HEALTH_BROWSER', 'chromium')
             options = {'executable_path': os.environ['CHROME']} if engine == 'chromium' and os.environ.get('CHROME') else {}
             browser = getattr(pw, engine).launch(**options)
-            owner = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+            owner = browser.new_page(viewport={'width': 390, 'height': 844},
+                                     screen={'width': 390, 'height': 906}, is_mobile=True, has_touch=True)
+            if os.environ.get('HEALTH_STANDALONE'):
+                owner.add_init_script("Object.defineProperty(navigator, 'standalone', {value: true})")
             errors = []
             owner.on('pageerror', lambda e: errors.append(str(e)))
             mock(owner, OWNER, state)
@@ -30,10 +39,36 @@ def main():
             frame = owner.frame_locator('iframe[title="Здоровье"]')
             expect(frame.get_by_role('heading', name='Здоровье')).to_be_visible()
             expect(frame.locator('#day')).to_have_value(today)
+            # The journal owns vertical scrolling, not the surrounding mobile shell.
+            assert owner.locator('.sh-main').evaluate("""main => {
+              const frame = main.querySelector('.sh-health-frame').getBoundingClientRect();
+              const bounds = main.getBoundingClientRect();
+              const padding = parseFloat(getComputedStyle(main).paddingBottom);
+              return getComputedStyle(main).overflowY === 'hidden' &&
+                Math.abs(frame.bottom - bounds.bottom + padding) <= 1 &&
+                frame.top >= bounds.top && bounds.bottom <= innerHeight + 1 &&
+                main.scrollHeight <= main.clientHeight + 1;
+            }""")
+            assert frame.locator('html').evaluate('el => getComputedStyle(el).overscrollBehaviorY') == 'none'
             # All blocks and tabs use the same persistent source.
             frame.get_by_role('button', name='Все блоки', exact=True).click()
             expect(frame.locator('.tracker')).to_have_count(4)
             expect(frame.locator('#health-tabs')).to_be_hidden()
+            expect(frame.locator('[data-metric="run"] b')).to_have_text('2,01 км')
+            expect(frame.locator('#block-run .chart-foot')).to_contain_text('2,01 км')
+            frame.get_by_role('button', name='За день', exact=True).click()
+            expect(frame.locator('#block-run .log-empty')).to_contain_text('Нет записей за')
+            expect(frame.locator('#block-run table')).to_have_count(0)
+            frame.get_by_role('button', name='История', exact=True).click()
+            expect(frame.locator('#block-run table')).to_have_count(1)
+            assert frame.locator('html').evaluate('''() => {
+              const scroll = document.scrollingElement;
+              const bottom = scroll.scrollHeight - scroll.clientHeight;
+              scroll.scrollTop = bottom;
+              const reachesBottom = bottom > 0 && Math.abs(scroll.scrollTop - bottom) <= 1;
+              scroll.scrollTop = 0;
+              return reachesBottom && scroll.scrollTop === 0;
+            }''')
             frame.get_by_role('button', name='Вкладки', exact=True).click()
             frame.get_by_role('button', name='Питание', exact=True).click()
             expect(frame.locator('.tracker')).to_have_count(1)
@@ -67,6 +102,7 @@ def main():
             dashboard = owner.frame_locator('iframe[title="Мой дашборд"]')
             expect(dashboard.locator('#latest').get_by_text('87,1 кг',exact=True)).to_be_visible()
             expect(dashboard.get_by_text('777 кг',exact=True)).to_have_count(0)
+            expect(dashboard.get_by_text('Источник · журнал «Здоровье»', exact=True)).to_be_visible()
             dashboard.get_by_role('button', name='Открыть дневники здоровья').click()
             expect(frame.locator('#block-weight')).to_be_visible()
             assert state['revision'] == 0 and not errors, errors

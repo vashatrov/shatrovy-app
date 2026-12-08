@@ -13,16 +13,6 @@ const getRow = async (id: string) => {
   if (error) throw error
   return data ? { state: asDocument(data.state), revision: data.revision as number } : null
 }
-export function usePilotAccess(userId: string): boolean {
-  const [owner,setOwner] = useState('')
-  useEffect(() => {
-    let active = true
-    void supabase.from('private_deeds_pilots').select('owner_id').eq('owner_id',userId).maybeSingle()
-      .then(({data})=>{ if(active)setOwner(data?.owner_id||'') })
-    return ()=>{active=false}
-  },[userId])
-  return owner===userId
-}
 const labels: Record<string,string> = { notes:'Заметка',due:'Срок',title:'Название',status:'Статус',steps:'Шаги',completed:'Дата завершения',planned:'План на день',views:'Виды',fields:'Поля',goals:'Цели',template:'Шаблон',tabOrder:'Порядок вкладок' }
 const statuses = ['Бэклог','Взять в работу','В процессе','Сделано','Отменено']
 function pretty(k: string, value: unknown): string {
@@ -170,7 +160,7 @@ export function Pilot({userId,dark,mode,embedded}: {userId:string;dark:boolean;m
   },[row,error,embedded])
 
   if(error)return mode==='deeds'?<FullError message="Не удалось загрузить приватный пилот." onRetry={()=>{setError(false);setRow(undefined);setAttempt(v=>v+1)}}/>:null
-  if(row===undefined)return mode==='deeds'?<FullLoading/>:null
+  if(row===undefined)return mode==='deeds'?<FullLoading layout="board" />:null
   if(row===null)return mode==='deeds'?<NotFoundPage/>:null
   return <section className={embedded?undefined:"sh-dashboard-page"} aria-label="Приватный пилот задач">
     {!embedded&&(mode==='deeds'
