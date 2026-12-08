@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react'
-import { House, LayoutGrid, Search, UserRound } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react'
+import { ChevronLeft, House, LayoutGrid, Menu, Search, UserRound, X } from 'lucide-react'
 import { SECTIONS } from '../lib/sections'
-import { href, type Route } from '../lib/router'
+import { backWithinApp, href, type Route } from '../lib/router'
 
 const NAV = [
   { path: '/', label: 'Разделы', icon: LayoutGrid, match: (r: Route) => r.name === 'home' || r.name === 'section' },
@@ -11,6 +11,44 @@ const NAV = [
 
 export function Shell({ route, householdName, children }: { route: Route; householdName: string; children: ReactNode }) {
   const activeKey = route.name === 'section' ? route.key : null
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
+  const menuPanel = useRef<HTMLElement>(null)
+  const touch = useRef<{ id: number; x: number; y: number; start: number } | null>(null)
+  const closeMenu = () => { setMenuOpen(false); menuButton.current?.focus({ preventScroll: true }) }
+
+  useEffect(() => {
+    if (!menuOpen) return
+    menuPanel.current?.querySelector<HTMLElement>('button, a')?.focus({ preventScroll: true })
+    const key = (event: KeyboardEvent) => { if (event.key === 'Escape') closeMenu() }
+    document.addEventListener('keydown', key)
+    const media = matchMedia('(min-width: 900px)')
+    const resize = () => { if (media.matches) setMenuOpen(false) }
+    media.addEventListener('change', resize)
+    return () => { document.removeEventListener('keydown', key); media.removeEventListener('change', resize) }
+  }, [menuOpen])
+
+  useEffect(() => { setMenuOpen(false); touch.current = null }, [route])
+
+  function trackEdge(event: TouchEvent) {
+    touch.current = null
+    if (event.touches.length !== 1 || menuOpen ||
+      document.querySelector('#sh-root dialog[open], #sh-root [aria-modal="true"]') ||
+      window.innerHeight - (window.visualViewport?.height ?? window.innerHeight) > 140) return
+    const finger = event.touches[0]
+    touch.current = { id: finger.identifier, x: finger.clientX, y: finger.clientY, start: performance.now() }
+  }
+
+  function finishEdge(event: TouchEvent) {
+    const start = touch.current
+    touch.current = null
+    if (!start || event.touches.length || performance.now() - start.start > 850) return
+    const finger = Array.from(event.changedTouches).find(value => value.identifier === start.id)
+    if (!finger) return
+    const dx = finger.clientX - start.x, dy = Math.abs(finger.clientY - start.y)
+    if (dx >= 60 && dx > 1.8 * dy) backWithinApp(route)
+  }
+
   return (
     <div className="sh-shell">
       <aside className="sh-sidebar" aria-label="Разделы">
@@ -34,15 +72,31 @@ export function Shell({ route, householdName, children }: { route: Route; househ
           </a>
         </nav>
       </aside>
-      <main className="sh-main">{children}</main>
-      <nav className="sh-tabbar" aria-label="Навигация">
-        {NAV.map((n) => (
-          <a key={n.path} className="sh-tab" href={href(n.path)} aria-current={n.match(route) ? (route.name === 'section' ? 'location' : 'page') : undefined}>
-            <n.icon aria-hidden="true" size={22} />
-            <span>{n.label}</span>
-          </a>
-        ))}
-      </nav>
+      <div className="sh-mobile-toolbar">
+        <button ref={menuButton} type="button" className="sh-mobile-menu-toggle" aria-label="Меню"
+          aria-expanded={menuOpen} aria-controls={menuOpen ? 'sh-mobile-navigation' : undefined}
+          onClick={() => menuOpen ? closeMenu() : setMenuOpen(true)}>
+          {menuOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
+        </button>
+      </div>
+      <main className="sh-main" inert={menuOpen}>{children}</main>
+      {route.name !== 'home' && <div className="sh-swipe-edge" aria-hidden="true"
+        onTouchStart={trackEdge} onTouchEnd={finishEdge} onTouchCancel={() => { touch.current = null }} />}
+      {menuOpen && <>
+        <div className="sh-mobile-menu-scrim" aria-hidden="true" onClick={closeMenu} />
+        <nav ref={menuPanel} id="sh-mobile-navigation" className="sh-mobile-menu" aria-label="Навигация">
+          {route.name !== 'home' && <button type="button" className="sh-tab" onClick={() => {
+            closeMenu()
+            backWithinApp(route)
+          }}><ChevronLeft aria-hidden="true" size={20} /> <span>Назад</span></button>}
+          {NAV.map((n) => (
+            <a key={n.path} className="sh-tab" href={href(n.path)} onClick={closeMenu} aria-current={n.match(route) ? (route.name === 'section' ? 'location' : 'page') : undefined}>
+              <n.icon aria-hidden="true" size={20} />
+              <span>{n.label}</span>
+            </a>
+          ))}
+        </nav>
+      </>}
     </div>
   )
 }

@@ -7,8 +7,8 @@ from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
 from dashboard_test import OWNER, PARTNER, login, mock
 
-def pilot_mock(page, user, pilot):
-    mock(page,user,{'state':{},'revision':0})
+def pilot_mock(page, user, pilot, dashboard=None):
+    mock(page,user,dashboard if dashboard is not None else {'state':{},'revision':0})
     def handle(route):
         path=urlparse(route.request.url).path
         if path=='/rest/v1/private_deeds_pilots':
@@ -59,6 +59,53 @@ def custom_fields_survive_reload(phone, url):
             expect(chip).to_have_text(saved_value)
 
 
+def calendar_flows_into_deeds(phone, url):
+    state = {'state':{},'revision':0}
+    legacy = {'state':{},'revision':0}
+    pilot_mock(phone,OWNER,state,legacy)
+    login(phone,url)
+    phone.get_by_role('link',name='Мой дашборд',exact=True).tap()
+    home=phone.frame_locator('iframe[title="Мой дашборд"]')
+    dash=home.frame_locator('iframe[title="Дела на сегодня"]')
+    event=home.locator('.event').filter(has_text='Тестовое событие на весь день')
+    title='Тестовое событие на весь день'
+    def tap_visible(locator):
+        expect(locator).to_be_visible(timeout=7000)
+        phone.locator('.sh-main').evaluate('(m,dy)=>m.scrollTop+=dy',locator.bounding_box()['y']-360)
+        locator.tap()
+    add=event.get_by_role('button',name='Добавить в план')
+    with phone.expect_response(lambda r:'/rpc/save_private_deeds_pilot' in r.url and r.ok):
+        tap_visible(add)
+    tasks=[t for t in state['state']['tasks'] if t.get('calendarEventId')=='all-day']
+    assert len(tasks)==1 and tasks[0]['status']==1 and not tasks[0]['due'],tasks
+    task_id=tasks[0]['id']
+    card=dash.locator(f'[data-dash-card="{task_id}"]')
+    expect(card).to_contain_text(title)
+    assert legacy['revision']==0
+    tap_visible(event.get_by_role('button',name='Открыть задачу'))
+    expect(dash.locator('#paneltitle')).to_have_text(title)
+    expect(dash.locator('#panel')).to_contain_text('Из Google Календаря · Весь день')
+    tap_visible(dash.get_by_role('button',name='Закрыть',exact=True))
+    tap_visible(card.locator('[data-act=dashexpand]'))
+    with phone.expect_response(lambda r:'/rpc/save_private_deeds_pilot' in r.url and r.ok):
+        tap_visible(card.locator('[data-act=unplan]'))
+    expect(card).to_have_count(0)
+    with phone.expect_response(lambda r:'/rpc/save_private_deeds_pilot' in r.url and r.ok):
+        tap_visible(add)
+    expect(card).to_be_visible()
+    done=card.locator('[data-dash-done]')
+    with phone.expect_response(lambda r:'/rpc/save_private_deeds_pilot' in r.url and r.ok):
+        tap_visible(done)
+    expect(dash.locator(f'#finished-day [data-dash-card="{task_id}"]')).to_be_visible()
+    phone.reload()
+    expect(event).to_contain_text('Задача выполнена')
+    phone.goto(url+'#/s/deeds')
+    board=phone.frame_locator('iframe[title="Дела"]')
+    expect(board.locator(f'[data-lane="3"] [data-drag-task="{task_id}"]')).to_have_count(1)
+    assert sum(t.get('calendarEventId')=='all-day' for t in state['state']['tasks'])==1
+    assert legacy['revision']==0
+
+
 def main():
     server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(SimpleHTTPRequestHandler,directory='site'))
     threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -69,6 +116,10 @@ def main():
             engine=os.getenv('DEEDS_BROWSER','chromium')
             args={'executable_path':os.environ['CHROME']} if engine=='chromium' and os.getenv('CHROME') else {}
             browser=getattr(p,engine).launch(**args)
+            if os.getenv('DEEDS_CALENDAR_ONLY'):
+                calendar_flows_into_deeds(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
+                print('Calendar task links and deduplication: PASS')
+                return
             if os.getenv('DEEDS_FIELDS_ONLY'):
                 custom_fields_survive_reload(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
                 print('Custom fields survive reloads: PASS')
@@ -151,6 +202,7 @@ def main():
             partner.goto(url+'#/s/deeds')
             expect(partner.locator('iframe[title="Дела"]')).to_have_count(0)
             assert not errors, errors
+            calendar_flows_into_deeds(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
             custom_fields_survive_reload(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
             browser.close()
             print('Private deeds pilot UI: PASS')

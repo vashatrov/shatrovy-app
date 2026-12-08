@@ -32,7 +32,8 @@ def mock(page, signed_in=True, member=True):
     page.route('**/*.supabase.co/**', handle)
 
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path=os.environ.get('CHROME') or None)
+    engine=os.getenv('SHELL_BROWSER','chromium')
+    b=getattr(p,engine).launch(**({'executable_path':os.environ.get('CHROME') or None} if engine=='chromium' else {}))
     errors=[]
     # 1. Вход на телефоне, неверный пароль
     ctx=b.new_context(viewport={'width':375,'height':812}, device_scale_factor=2, is_mobile=True, has_touch=True)
@@ -63,21 +64,47 @@ with sync_playwright() as p:
     check('нет горизонтальной прокрутки на 375', sw)
     pg.screenshot(path='03-home-375.png', full_page=False)
     tabs=pg.get_by_role('navigation', name='Навигация')
+    menu=pg.get_by_role('button', name='Меню')
+    check('на мобильном только иконка меню, без нижней панели', menu.is_visible() and not tabs.count() and not pg.locator('.sh-tabbar').count())
+    menu.tap()
     labels=tabs.get_by_role('link').all_text_contents()
-    check('нижняя панель: Разделы, Поиск, Профиль', labels==['Разделы', 'Поиск', 'Профиль'], labels)
+    check('меню: Разделы, Поиск, Профиль', labels==['Разделы', 'Поиск', 'Профиль'], labels)
     sections_tab=tabs.get_by_role('link', name='Разделы')
     check('на стартовом экране активны Разделы', sections_tab.get_attribute('aria-current')=='page')
-    # переход в раздел и прямая ссылка после перезагрузки
+    pg.keyboard.press('Escape')
+    check('Escape закрывает меню и возвращает фокус', menu.get_attribute('aria-expanded')=='false' and menu.evaluate('el => document.activeElement===el'))
+    # переход в раздел и возврат свайпом только с края
     pg.locator('#sh-root .sh-tile', has_text='Наша квартира').click()
     pg.get_by_role('heading', name='Наша квартира').wait_for()
     check('раздел открывается', '#/s/apartment' in pg.url, pg.url)
+    check('постоянная кнопка назад скрыта', not pg.locator('.sh-back').is_visible())
+    edge=pg.locator('.sh-swipe-edge')
+    assert edge.is_visible()
+    def swipe(x0, y0, x1, y1):
+        if engine=='chromium':
+            cdp=ctx.new_cdp_session(pg)
+            cdp.send('Input.dispatchTouchEvent', {'type':'touchStart','touchPoints':[{'x':x0,'y':y0}]})
+            for i in range(1,6):
+                cdp.send('Input.dispatchTouchEvent', {'type':'touchMove','touchPoints':[{'x':x0+(x1-x0)*i/5,'y':y0+(y1-y0)*i/5}]})
+            cdp.send('Input.dispatchTouchEvent', {'type':'touchEnd','touchPoints':[]})
+            cdp.detach()
+        else:
+            pg.evaluate('([x,y,endX,endY])=>{const target=document.elementFromPoint(x,y);const finger=(clientX,clientY)=>({identifier:1,clientX,clientY});const dispatch=(type,touches,changedTouches)=>{const event=new Event(type,{bubbles:true});Object.assign(event,{touches,changedTouches});target.dispatchEvent(event)};dispatch("touchstart",[finger(x,y)],[]);dispatch("touchend",[],[finger(endX,endY)]);}',[x0,y0,x1,y1])
+    swipe(80,240,240,245)
+    swipe(9,240,70,380)
+    check('свайп внутри экрана и прокрутка у края не возвращают назад', '#/s/apartment' in pg.url)
+    swipe(9,240,130,243)
+    pg.get_by_role('heading', name='Шатровы').wait_for()
+    check('свайп вправо с левого края возвращает назад', pg.url.endswith('#/') or pg.url==BASE)
+    pg.locator('#sh-root .sh-tile', has_text='Наша квартира').click()
     pg.reload(); pg.get_by_role('heading', name='Наша квартира').wait_for(timeout=5000)
     check('после перезагрузки остаётся раздел', True)
     pg.screenshot(path='04-section-375.png')
+    menu.tap()
     check('внутри раздела активны Разделы', sections_tab.get_attribute('aria-current')=='location')
-    sections_tab.click()
+    tabs.get_by_role('button',name='Назад').tap()
     pg.locator('#sh-root .sh-tile').first.wait_for()
-    check('вкладка Разделы открывает сетку', pg.get_by_role('heading', name='Шатровы').is_visible())
+    check('Назад из прямой ссылки остаётся в приложении и открывает разделы', pg.get_by_role('heading', name='Шатровы').is_visible())
     pg.goto(BASE+'#/sections')
     pg.locator('#sh-root .sh-tile').first.wait_for()
     check('старая ссылка открывает ту же сетку', pg.get_by_role('heading', name='Шатровы').is_visible())
@@ -104,8 +131,12 @@ with sync_playwright() as p:
     pg.goto(BASE); pg.get_by_label('Email').fill('v@test.invalid'); pg.get_by_label('Пароль').fill('right'); pg.keyboard.press('Enter')
     pg.locator('#sh-root .sh-tile').first.wait_for(timeout=5000)
     links=pg.locator('#sh-root .sh-side-link').count(); check('боковая панель: 13 разделов + 3', links==16, links)
-    check('нижняя панель скрыта на Mac', not pg.locator('#sh-root .sh-tabbar').is_visible())
-    pg.keyboard.press('Tab'); f=pg.evaluate("document.activeElement.className"); check('фокус клавиатурой работает', 'sh-' in f, f)
+    check('на Mac остаётся боковая панель, без мобильного меню', not pg.get_by_role('button',name='Меню').is_visible())
+    if engine=='chromium':
+        pg.keyboard.press('Tab'); f=pg.evaluate("document.activeElement.className"); check('фокус клавиатурой работает', 'sh-' in f, f)
+    else: # Desktop WebKit's default preference skips links when tabbing.
+        pg.locator('.sh-sidebar-title').focus()
+        check('ссылка боковой панели получает фокус', pg.locator('.sh-sidebar-title').evaluate('el => document.activeElement===el'))
     pg.screenshot(path='07-home-1280.png')
     pg.locator('#sh-root .sh-side-link', has_text='Фильмы').click(); pg.get_by_role('heading', name='Фильмы').wait_for()
     pg.screenshot(path='08-section-1280.png')

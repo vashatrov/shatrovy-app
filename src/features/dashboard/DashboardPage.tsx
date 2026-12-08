@@ -21,11 +21,15 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
   const [result, setResult] = useState<Result>()
   const [attempt, setAttempt] = useState(0)
   const [frameHeight, setFrameHeight] = useState(0)
+  const [frameOverlay, setFrameOverlay] = useState(false)
+  const [deedsOverlay, setDeedsOverlay] = useState(false)
   const [dashboardPort, setDashboardPort] = useState<MessagePort>()
   const embedded = useMemo(() => dashboardPort && ({
     mount: (html: string, init: object, inner: MessagePort) =>
       dashboardPort.postMessage({type: 'mount-deeds', html, init}, [inner]),
+    overlay: setDeedsOverlay,
     height: (height: number) => dashboardPort.postMessage({type: 'deeds-height', height}),
+    access: (status: 'enabled' | 'off' | 'error') => dashboardPort.postMessage({type: 'deeds-access', status}),
   }), [dashboardPort])
   const port = useRef<MessagePort | null>(null)
   const pending = useRef<Record<string, unknown> | null>(null)
@@ -46,14 +50,20 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
 
   useEffect(() => () => { port.current?.close(); port.current = null }, [])
 
+  useEffect(() => {
+    const main = iframe.current?.closest('.sh-main')
+    if (!main || !(frameOverlay || deedsOverlay)) return
+    main.setAttribute('data-frame-overlay', 'true')
+    return () => main.removeAttribute('data-frame-overlay')
+  }, [frameOverlay, deedsOverlay])
+
   function syncViewport() {
     const frame = iframe.current
     const scrollport = frame?.closest('.sh-main')
     if (!frame || !scrollport) return
     const bounds = scrollport.getBoundingClientRect()
     const frameTop = frame.getBoundingClientRect().top
-    const nav = scrollport.parentElement?.querySelector('.sh-tabbar')?.getBoundingClientRect()
-    const bottom = nav?.height ? Math.min(bounds.bottom, nav.top) : bounds.bottom
+    const bottom = bounds.bottom
     port.current?.postMessage({
       type: 'viewport',
       offset: Math.max(0, bounds.top - frameTop),
@@ -123,6 +133,7 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
         void loadCalendar()
         return
       }
+      if (message?.type === 'overlay') { setFrameOverlay(message.open === true); return }
       if (message?.type === 'resize') {
         if (Number.isFinite(message.height) && message.height > 0) setFrameHeight(Math.ceil(message.height))
         return
@@ -142,6 +153,8 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
     const snapshot = { ...data.snapshot, sleep: [], weight: [], run: [], events: [] }
     // A sandboxed srcdoc has an opaque origin. Transfer only to this frame's window.
     target.postMessage({ type: 'dashboard:init', snapshot, state: data.state, name, dark }, '*', [channel.port2])
+    setFrameOverlay(false)
+    setDeedsOverlay(false)
     setDashboardPort(channel.port1)
     syncViewport()
     void loadCalendar()
