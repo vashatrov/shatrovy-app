@@ -14,7 +14,7 @@ const taskList = (d: DocumentState) => Array.isArray(d.tasks) ? d.tasks.filter((
 const own = (o: DocumentState, k: string) => Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined
 export function changes(base: DocumentState, next: DocumentState): Patch[] {
   const ops: Patch[] = []
-  for (const key of ['views','fields','goals','template','tabOrder']) {
+  for (const key of ['views','fields','goals','template','tabOrder','navOptions','goalStepsClosed','dashVisible','dashCompact','dashTodayMode','dashStepsClosed','dashFinishedOpen']) {
     if (!equal(base[key], next[key])) ops.push({ key, before: base[key], after: next[key] })
   }
   const prev = new Map(taskList(base).map(t => [t.id, t]))
