@@ -26,6 +26,8 @@ def mock(page, signed_in=True, member=True):
             return route.fulfill(status=200, content_type='application/json', body=json.dumps([{'user_id':ME,'revoked_at':None},{'user_id':AL,'revoked_at':None}]))
         if '/rest/v1/profiles' in url:
             return route.fulfill(status=200, content_type='application/json', body=json.dumps([{'user_id':ME,'display_name':'Владимир'},{'user_id':AL,'display_name':'Алёна'}]))
+        if '/rest/v1/private_dashboards' in url or '/rest/v1/private_deeds_pilots' in url:
+            return route.fulfill(status=200, json=[])
         if '/auth/v1/logout' in url:
             return route.fulfill(status=204, body='')
         return route.continue_()
@@ -57,8 +59,19 @@ with sync_playwright() as p:
     # 2. Верный пароль -> главная
     pg.get_by_label('Пароль').fill('right'); pg.get_by_role('button', name='Войти').click()
     pg.locator('#sh-root .sh-tile').first.wait_for(timeout=5000)
-    tiles=pg.locator('#sh-root .sh-tile').count()
-    check('на главной 13 разделов', tiles==13, tiles)
+    tiles=pg.locator('#sh-root .sh-tile').all_text_contents()
+    check('на главной видны только рабочие разделы', tiles==['Продукты', 'Фильмы', 'Хранение'], tiles)
+    shows_all=pg.get_by_role('button', name='Все разделы', exact=True)
+    check('остальные разделы скрыты по умолчанию', shows_all.get_attribute('aria-expanded')=='false'
+          and not pg.get_by_role('link', name='Игры', exact=True).count())
+    shows_all.click()
+    other=pg.locator('#sh-other-sections')
+    check('Все разделы раскрывает 10 дополнительных разделов', other.get_by_role('link').count()==10
+          and other.get_by_role('link', name='Запомнить', exact=True).is_visible()
+          and other.get_by_role('link', name='Игры', exact=True).is_visible())
+    pg.get_by_role('button', name='Скрыть остальные разделы', exact=True).click()
+    check('остальные разделы снова скрыты', shows_all.get_attribute('aria-expanded')=='false'
+          and not other.is_visible())
     check('приветствие по имени', pg.get_by_text('Привет, Владимир').is_visible())
     sw=pg.evaluate("document.querySelector('#sh-root .sh-main').scrollWidth <= document.querySelector('#sh-root .sh-main').clientWidth")
     check('нет горизонтальной прокрутки на 375', sw)
@@ -74,7 +87,8 @@ with sync_playwright() as p:
     pg.keyboard.press('Escape')
     check('Escape закрывает меню и возвращает фокус', menu.get_attribute('aria-expanded')=='false' and menu.evaluate('el => document.activeElement===el'))
     # переход в раздел и возврат свайпом только с края
-    pg.locator('#sh-root .sh-tile', has_text='Наша квартира').click()
+    shows_all.click()
+    pg.locator('#sh-other-sections').get_by_role('link', name='Наша квартира', exact=True).click()
     pg.get_by_role('heading', name='Наша квартира').wait_for()
     check('раздел открывается', '#/s/apartment' in pg.url, pg.url)
     check('постоянная кнопка назад скрыта', not pg.locator('.sh-back').is_visible())
@@ -96,7 +110,8 @@ with sync_playwright() as p:
     swipe(9,240,130,243)
     pg.get_by_role('heading', name='Шатровы').wait_for()
     check('свайп вправо с левого края возвращает назад', pg.url.endswith('#/') or pg.url==BASE)
-    pg.locator('#sh-root .sh-tile', has_text='Наша квартира').click()
+    shows_all.click()
+    pg.locator('#sh-other-sections').get_by_role('link', name='Наша квартира', exact=True).click()
     pg.reload(); pg.get_by_role('heading', name='Наша квартира').wait_for(timeout=5000)
     check('после перезагрузки остаётся раздел', True)
     pg.screenshot(path='04-section-375.png')

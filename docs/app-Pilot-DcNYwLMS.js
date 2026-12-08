@@ -1,4 +1,4 @@
-import{f as e,g as t,h as n,m as r,p as i,r as a,v as o}from"./app-core-3Drkf8Cn.js";var s=o(),c=(e,t)=>{if(Object.is(e,t))return!0;if(e===null||t===null||typeof e!=`object`||typeof t!=`object`)return!1;if(Array.isArray(e)||Array.isArray(t))return Array.isArray(e)&&Array.isArray(t)&&e.length===t.length&&e.every((e,n)=>c(e,t[n]));let n=e,r=t;return Object.keys(n).length===Object.keys(r).length&&Object.keys(n).every(e=>Object.prototype.hasOwnProperty.call(r,e)&&c(n[e],r[e]))},l=e=>e&&typeof e==`object`&&!Array.isArray(e)?e:{},u=e=>Array.isArray(e.tasks)?e.tasks.filter(e=>Number.isSafeInteger(l(e).id)):[],d=(e,t)=>Object.prototype.hasOwnProperty.call(e,t)?e[t]:void 0;function f(e,t){let n=[];for(let r of[`views`,`fields`,`goals`,`template`,`tabOrder`,`navOptions`,`goalStepsClosed`,`dashVisible`,`dashCompact`,`dashTodayMode`,`dashStepsClosed`,`dashFinishedOpen`])c(e[r],t[r])||n.push({key:r,before:e[r],after:t[r]});let r=new Map(u(e).map(e=>[e.id,e]));for(let e of u(t)){let t=r.get(e.id);if(!t)n.push({task:e.id,key:`new task`,before:void 0,after:e});else for(let r of new Set([...Object.keys(t),...Object.keys(e)])){if(r===`id`||r===`today`||!/^[a-zA-Z][a-zA-Z0-9_]*$/.test(r)||r===`constructor`||r===`prototype`)continue;let i=d(t,r),a=d(e,r);c(i,a)||n.push({task:e.id,key:r,before:i,after:a})}}return n}function p(e,t){let n=new Map(u(e).map(e=>[e.id,{...e}])),r={...e},i=[];for(let e of t){let t=e.task===void 0?void 0:n.get(e.task),a=e.task===void 0?r:t,o=e.key===`new task`?t:a&&d(a,e.key);c(o,e.after)||(!c(o,e.before)||!a&&e.key!==`new task`?i.push({...e,current:o}):e.key===`new task`&&e.task!==void 0?n.set(e.task,e.after):a&&(e.after===void 0?delete a[e.key]:a[e.key]=e.after))}return r.tasks=[...n.values()],{state:r,conflicts:i}}var m=`<!doctype html>
+import{_ as e,g as t,h as n,m as r,p as i,r as a,y as o}from"./app-core-TKWo14hx.js";var s=o(),c=(e,t)=>{if(Object.is(e,t))return!0;if(e===null||t===null||typeof e!=`object`||typeof t!=`object`)return!1;if(Array.isArray(e)||Array.isArray(t))return Array.isArray(e)&&Array.isArray(t)&&e.length===t.length&&e.every((e,n)=>c(e,t[n]));let n=e,r=t;return Object.keys(n).length===Object.keys(r).length&&Object.keys(n).every(e=>Object.prototype.hasOwnProperty.call(r,e)&&c(n[e],r[e]))},l=e=>e&&typeof e==`object`&&!Array.isArray(e)?e:{},u=e=>Array.isArray(e.tasks)?e.tasks.filter(e=>Number.isSafeInteger(l(e).id)):[],d=(e,t)=>Object.prototype.hasOwnProperty.call(e,t)?e[t]:void 0;function f(e,t){let n=[];for(let r of[`views`,`fields`,`goals`,`template`,`tabOrder`,`navOptions`,`goalStepsClosed`,`dashVisible`,`dashCompact`,`dashTodayMode`,`dashStepsClosed`,`dashFinishedOpen`])c(e[r],t[r])||n.push({key:r,before:e[r],after:t[r]});let r=new Map(u(e).map(e=>[e.id,e]));for(let e of u(t)){let t=r.get(e.id);if(!t)n.push({task:e.id,key:`new task`,before:void 0,after:e});else for(let r of new Set([...Object.keys(t),...Object.keys(e)])){if(r===`id`||r===`today`||!/^[a-zA-Z][a-zA-Z0-9_]*$/.test(r)||r===`constructor`||r===`prototype`)continue;let i=d(t,r),a=d(e,r);c(i,a)||n.push({task:e.id,key:r,before:i,after:a})}}return n}function p(e,t){let n=new Map(u(e).map(e=>[e.id,{...e}])),r={...e},i=[];for(let e of t){let t=e.task===void 0?void 0:n.get(e.task),a=e.task===void 0?r:t,o=e.key===`new task`?t:a&&d(a,e.key);c(o,e.after)||(!c(o,e.before)||!a&&e.key!==`new task`?i.push({...e,current:o}):e.key===`new task`&&e.task!==void 0?n.set(e.task,e.after):a&&(e.after===void 0?delete a[e.key]:a[e.key]=e.after))}return r.tasks=[...n.values()],{state:r,conflicts:i}}var m=`<!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Дела · Шатровы</title>
 <style>
@@ -334,6 +334,45 @@ html[data-integrated=dashboard][data-theme=light] :is(body,.stage){background:tr
 [data-theme=light] .dash-mini-ring::after{background:var(--light-warm)}
 [data-theme=light] :is(.dash-steps-head,.dash-value-choice) .dash-mini-ring::after{background:var(--white)}
 [data-theme=light] .dash-value-choice[aria-pressed=true] .dash-mini-ring::after{background:var(--green)}
+.dash-add-anchor{position:relative;flex:none}
+.dash-add-choices{position:absolute;z-index:12;right:0;top:calc(100% + 6px);display:grid;gap:4px;width:min(224px,calc(100vw - 42px));padding:5px;border:1px solid #454545;border-radius:13px;background:#202020;box-shadow:0 8px 26px #0007}
+.dash-add-choices[hidden]{display:none}
+.dash-add-choices.above{top:auto;bottom:calc(100% + 6px)}
+.dash-add-choices .tool{width:100%;min-height:44px;text-align:left;padding:8px 11px;font-size:14px}
+[data-theme=light] .dash-add-choices{background:#fffcf8;border-color:#dbcfc3;box-shadow:0 8px 26px #6351422b}
+.dash-quick-form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:6px 0 12px;padding:12px;border:1px solid #414141;border-radius:13px;background:#1b1b1b;scroll-margin-block:14px}
+.dash-quick-form[hidden]{display:none}
+.dash-quick-form label{font-size:13px;font-weight:650}
+.dash-quick-form input{width:100%;min-height:44px;background:#232323;color:inherit;font-size:16px;border:1px solid #505050;border-radius:9px;padding:8px 11px}
+.dash-quick-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.dash-quick-actions button{min-height:44px}
+[data-theme=light] .dash-quick-form{background:#fffcf8;border-color:#dbcfc3}
+[data-theme=light] .dash-quick-form input{background:#fffaf4;border-color:#cfc0b1}
+.dash-quick-options{border-top:1px solid #414141;padding:3px 0}
+.dash-quick-options summary{min-height:44px;padding:12px 1px;cursor:pointer;font-size:14px;font-weight:650}
+.dash-quick-options summary span{margin-inline-start:5px;font-weight:400;opacity:.72}
+.dash-quick-properties{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px 10px}
+.dash-quick-properties .field{margin:0;min-width:0}
+.dash-quick-properties :is(select,textarea){width:100%;min-height:44px;font-size:16px}
+.dash-quick-properties input[type=checkbox]{width:auto;min-height:0}
+.dash-quick-properties .field:has(textarea){grid-column:1/-1}
+[data-theme=light] .dash-quick-options{border-color:#dbcfc3}
+.dash-quick-form{
+ color-scheme:dark;--quick-field:#232323;--quick-text:#f6f6f6;--quick-border:#555;--quick-muted:#aaa;
+ --quick-action:#ededed;--quick-action-text:#171717;color:var(--quick-text)
+}
+[data-theme=light] .dash-quick-form{
+ color-scheme:light;--quick-field:#fffaf4;--quick-text:#272220;--quick-border:#a89586;--quick-muted:#665d56;
+ --quick-action:#272220;--quick-action-text:#fffaf4
+}
+.dash-today .dash-quick-form :is(input:not([type=checkbox]),select,textarea){
+ color:var(--quick-text);background:var(--quick-field);border-color:var(--quick-border)
+}
+.dash-today .dash-quick-form :is(input,textarea)::placeholder{color:var(--quick-muted);opacity:1}
+.dash-today .dash-quick-form select option{color:var(--quick-text);background:var(--quick-field)}
+.dash-today .dash-quick-actions button.primary{color:var(--quick-action-text);background:var(--quick-action)}
+.dash-today .dash-add-anchor button.primary{color:#181818}
+[data-theme=light] .dash-today .dash-add-anchor button.primary{color:#fff}
 </style>
 <div id="stage" class="stage">
 <header class="top"><div class="topin"><span class="brand"><i>Ш</i> Шатровы <span class="trail">/ Личное</span></span><nav class="screens" aria-label="Экраны макета"><button class="chip" id="nav-deeds" aria-pressed="true">Дела</button><button class="chip" id="nav-dash" aria-pressed="false">Дашборд</button></nav><button class="device" id="device" aria-pressed="false">▯ Вид с телефона</button></div></header>
@@ -344,9 +383,10 @@ html[data-integrated=dashboard][data-theme=light] :is(body,.stage){background:tr
 <div id="content"></div><footer class="foot">Приватный пилот. Без импорта из Notion.</footer></main></div>
 <dialog id="panel" aria-labelledby="paneltitle"></dialog><div class="toast" id="toast" role="status" hidden></div>
 <script>
-let bridge,deedsNotify;
+let bridge,deedsNotify,editorViewport;
 function setEditorViewport(data){
  if(!Number.isFinite(data.top)||!(data.height>0))return;
+ editorViewport={top:data.top,height:data.height};
  document.documentElement.style.setProperty('--editor-top',Math.round(data.top+8)+'px');
  document.documentElement.style.setProperty('--editor-height',Math.max(100,Math.round(data.height-18))+'px');
 }
@@ -446,7 +486,10 @@ function render(save=true){const boardX=$('.board')?.scrollLeft;document.documen
  const addLabel=goalsMode?'Новая цель':'Новая задача';action.innerHTML=navIcon('plus');action.title=addLabel;action.setAttribute('aria-label',addLabel);
  if(screen==='dashboard'){
   $('#summary').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});$('#controls').innerHTML='';$('#caption').textContent='';$('#hint').textContent='';
-  $('.tools').hidden=true;action.hidden=true;$('#content').innerHTML=dashboardMarkup();const f=$('#finished-day');if(f)f.ontoggle=e=>{if(completedOpen!==e.currentTarget.open){completedOpen=e.currentTarget.open;persist()}};return
+  $('.tools').hidden=true;action.hidden=true;const draft=$('#dash-quick-form');
+  const keepDraft=draft&&!draft.hidden,focused=keepDraft&&draft.contains(document.activeElement)?document.activeElement:null;
+  $('#content').innerHTML=dashboardMarkup();
+  if(keepDraft){$('#dash-quick-form').replaceWith(draft);focused?.focus({preventScroll:true})}const f=$('#finished-day');if(f)f.ontoggle=e=>{if(completedOpen!==e.currentTarget.open){completedOpen=e.currentTarget.open;persist()}};return
  }
  $('.tools').hidden=false;action.hidden=false;
  const config=goalsMode?'':[['filter',v.filter],['sort',v.sort],['group',v.group],['fields',false]].map(([k,on])=>navButton(k,k,null,null,!!on,true)).join('')+'<hr>';
@@ -770,15 +813,67 @@ function dashboardMarkup(){
  const day=todayDate(),active=tasks.filter(isActive),inDay=active.filter(t=>t.planned===day);
  const done=tasks.filter(t=>!t.archived&&t.status===3&&(t.completed?t.completed===day:t.planned===day)),planned=inDay.filter(t=>t.status!==3),total=done.length+planned.length,ratio=total?Math.round(done.length/total*100):0;
  const attention=active.filter(t=>t.planned!==day&&((t.due&&t.due<=day)||(t.planned&&t.planned<day))).sort((a,b)=>(a.due&&a.due<=day?a.due:'9999').localeCompare(b.due&&b.due<=day?b.due:'9999'));
- const ready=active.filter(t=>t.status===1&&t.planned!==day).length;
  const rows=(arr,kind,empty)=>arr.length?'<div class="dash-card-list">'+arr.map(t=>dashTask(t,kind,kind==='attention'?(t.due&&t.due<day?'Просрочено':t.due===day?'Срок сегодня':'Не сделано в прошлый день'):'')).join('')+'</div>':'<p class="dash-dim">'+empty+'</p>';
  return '<div class="dashboard-main">'+
  '<section class="dash-section dash-meter" aria-labelledby="dash-meter-title"><div><h2 id="dash-meter-title">План на день</h2><p aria-live="polite">Выполнено <strong>'+done.length+' из '+total+'</strong></p></div><div class="dash-ring" style="--percent:'+ratio+'%" aria-hidden="true"><span>'+ratio+'%</span></div></section>'+
- '<section class="dash-section dash-today" aria-labelledby="main-plan-heading"><div class="dash-heading"><h2 id="main-plan-heading">Дела на сегодня <span class="pill">'+planned.length+'</span></h2><div class="dash-toolbar"><button class="tool" data-act="dashfields" title="Поля карточек дашборда" aria-label="Поля карточек дашборда">⚙</button><button class="primary" data-act="picker" title="Взять в работу: '+ready+'" aria-label="Взять в работу"><span aria-hidden="true">+</span></button></div></div>'+
- rows(planned,'plan','Пока нет задач в плане. Выбери, что взять в работу.')+
+ '<section class="dash-section dash-today" aria-labelledby="main-plan-heading"><div class="dash-heading"><h2 id="main-plan-heading">Дела на сегодня <span class="pill">'+planned.length+'</span></h2><div class="dash-toolbar"><button class="tool" data-act="dashfields" title="Поля карточек дашборда" aria-label="Поля карточек дашборда">⚙</button><div class="dash-add-anchor"><button class="primary" type="button" data-act="addTodayMenu" title="Добавить дело на сегодня" aria-label="Добавить дело на сегодня" aria-expanded="false" aria-controls="dash-add-choices"><span aria-hidden="true">+</span></button><div class="dash-add-choices" id="dash-add-choices" role="group" aria-label="Добавить дело на сегодня" hidden><button type="button" class="tool" data-act="newToday">Создать новое</button><button type="button" class="tool" data-act="todayFromBoard">Выбрать из канбана</button></div></div></div></div>'+
+ '<form id="dash-quick-form" class="dash-quick-form" aria-label="Новое дело на сегодня" hidden><label for="dash-quick-title">Название</label><input id="dash-quick-title" name="title" type="text" required maxlength="100" placeholder="Например, разобрать фото"><details class="dash-quick-options"><summary>Параметры <span>необязательно</span></summary><div id="dash-quick-properties" class="dash-quick-properties"></div></details><div class="dash-quick-actions"><button type="button" class="tool" data-act="cancelNewToday">Отмена</button><button type="submit" class="primary">Добавить на сегодня</button></div></form>'+
+ rows(planned,'plan','Пока нет дел на сегодня.')+
  (done.length?'<details class="dash-finished" id="finished-day" '+(completedOpen?'open':'')+'><summary>Выполнено · '+done.length+'</summary>'+rows(done,'done','')+'</details>':'')+'</section>'+
  '<section class="dash-section dash-attention" aria-labelledby="dash-attention-title"><div class="dash-heading"><div><h2 id="dash-attention-title">Требуют внимания <span class="pill">'+attention.length+'</span></h2><p class="summary">Вне плана: срок сегодня или уже прошёл, либо дело не закрыто в ранее запланированный день.</p></div></div>'+rows(attention,'attention','На сегодня ничего не требует внимания.')+'</section>'+
  '</div>';
+}
+function closeTodayMenu(restore=false){
+ const menu=$('#dash-add-choices'),toggle=$('[data-act=addTodayMenu]');
+ if(!menu||menu.hidden)return;
+ menu.hidden=true;toggle.setAttribute('aria-expanded','false');
+ if(restore)toggle.focus({preventScroll:true});
+}
+function addTodayMenu(){
+ const menu=$('#dash-add-choices'),toggle=$('[data-act=addTodayMenu]');
+ if(!menu.hidden){closeTodayMenu(true);return}
+ menu.hidden=false;toggle.setAttribute('aria-expanded','true');
+ const r=toggle.getBoundingClientRect(),v=window.visualViewport;
+ const boundBottom=editorViewport?editorViewport.top+editorViewport.height:(v?v.offsetTop+v.height:innerHeight);
+ const boundTop=editorViewport?.top??v?.offsetTop??0;
+ menu.classList.toggle('above',boundBottom-r.bottom<menu.offsetHeight+12&&r.top-boundTop>boundBottom-r.bottom);
+ menu.querySelector('button').focus({preventScroll:true});
+}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.dash-add-anchor'))closeTodayMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dash-add-choices')?.hidden===false){closeTodayMenu(true)}});
+function closeNewToday(){
+ const form=$('#dash-quick-form');if(!form||form.hidden)return;
+ form.hidden=true;form.reset();$('[data-act=addTodayMenu]')?.focus({preventScroll:true});
+}
+function newToday(){
+ const form=$('#dash-quick-form'),input=$('#dash-quick-title');
+ if(!form||!input)return;
+ if(!form.hidden){input.focus({preventScroll:true});return}
+ const options=form.querySelector('details');
+ const properties=$('#dash-quick-properties');
+ const keys=['tag','due','priority','goal',...Object.keys(fields).filter(k=>k.startsWith('custom')),'notes'];
+ const activeStatuses=[0,1,2];
+ properties.innerHTML=field('Статус',sel('status',activeStatuses.map(n=>[n,S[n]]),0))+
+   keys.map(k=>fieldInput(k,{})).join('');
+ options.open=false;
+ form.hidden=false;
+ input.focus({preventScroll:true});
+ form.scrollIntoView({block:'nearest'});
+ form.onsubmit=e=>{
+  e.preventDefault();
+  const title=input.value.trim();
+  if(!title){input.setCustomValidity('Введи название задачи');input.reportValidity();return}
+  const d=new FormData(form),requestedStatus=Number(d.get('status'));
+  const props=Object.fromEntries(keys.map(k=>[k,k==='goal'?Number(d.get(k)):fields[k]?.type==='boolean'?d.has(k):String(d.get(k)||'').trim()]));
+  tasks.push({...props,id:nextId(),title,status:activeStatuses.includes(requestedStatus)?requestedStatus:0,
+    planned:todayDate(),today:true,parent:0,created:relDate(),steps:[]});
+  form.hidden=true;
+  persist();render(false);say('Добавлено на сегодня');
+  $('[data-act=addTodayMenu]')?.focus({preventScroll:true});
+ };
+ input.oninput=()=>input.setCustomValidity('');
+ form.onreset=()=>{input.setCustomValidity('');options.open=false};
+ form.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();closeNewToday()}};
 }
 function picker(){
  let stage=1;const chosen=new Set(),day=todayDate();
@@ -1143,7 +1238,10 @@ function act(k,id,key){const v=vs(); if(k==='view'){goalsMode=false;view=id;rend
  if(['taborder','addview','filter','sort','group','fields','history'].includes(k))setViewOptions(false,true);
  if(k==='taborder'){tabOrderDialog();return}
  if(k==='goalactive'||k==='goalclosed'){goalBucket=k==='goalclosed'?'closed':'active';render();return}
- if(k==='picker'){picker();return}
+ if(k==='addTodayMenu'){addTodayMenu();return}
+ if(k==='newToday'){closeTodayMenu();newToday();return}
+ if(k==='cancelNewToday'){closeNewToday();return}
+ if(k==='picker'||k==='todayFromBoard'){closeTodayMenu(true);picker();return}
  if(k==='dashfields'){dashSettings();return}
  if(k==='dashprop'){dashEditProp(id,key);return}
  if(k==='dashsteps'){if(dashStepsClosed.has(id))dashStepsClosed.delete(id);else dashStepsClosed.add(id);persist();render(false);document.querySelector('[data-dash-card="'+id+'"] .dash-steps-toggle')?.focus({preventScroll:true});return}
@@ -1185,7 +1283,7 @@ new MutationObserver(()=>bridge.postMessage({type:'deeds:overlay',open:panel.ope
  .observe(panel,{attributes:true,attributeFilter:['open']});
 }
 <\/script></html>
-`,h=r(),g=async e=>{let{data:n,error:r}=await t.from(`private_deeds_pilots`).select(`state,revision`).eq(`owner_id`,e).maybeSingle();if(r)throw r;return n?{state:l(n.state),revision:n.revision}:null},_={notes:`Заметка`,due:`Срок`,title:`Название`,status:`Статус`,steps:`Шаги`,completed:`Дата завершения`,planned:`План на день`,views:`Виды`,fields:`Поля`,goals:`Цели`,template:`Шаблон`,tabOrder:`Порядок вкладок`},v=[`Бэклог`,`Взять в работу`,`В процессе`,`Сделано`,`Отменено`];function y(e,t){return e===`status`&&typeof t==`number`?v[t]||`—`:typeof t==`string`?t||`Пусто`:typeof t==`boolean`?t?`Да`:`Нет`:t==null?`Пусто`:JSON.stringify(t,null,2)}function b({userId:r,dark:o,mode:c,embedded:u}){let[d,v]=(0,s.useState)(),[b,x]=(0,s.useState)(0),[S,C]=(0,s.useState)(!1),[w,T]=(0,s.useState)(630),[E,D]=(0,s.useState)(!1),[O,k]=(0,s.useState)(!1),[A,j]=(0,s.useState)(null),[M,N]=(0,s.useState)(null),P=(0,s.useRef)(null),F=(0,s.useRef)(null),I=(0,s.useRef)(null),L=(0,s.useRef)(Promise.resolve()),R=(0,s.useRef)(-1),z=(0,s.useRef)(!1),B=(0,s.useRef)(o);B.current=o;let V=e=>I.current?.postMessage({type:`deeds:message`,text:e}),H=e=>{!z.current||e.revision<=R.current||(R.current=e.revision,I.current?.postMessage({type:`deeds:state`,state:e.state}))};(0,s.useEffect)(()=>{z.current=!0;let e=!1,t=async(t=!1)=>{try{let n=await g(r);if(e)return;t&&(D(!1),v(n)),n?H(n):t||(I.current?.close(),I.current=null,v(null))}catch{t&&!e&&D(!0)}};t(!0);let n=window.setInterval(()=>{document.visibilityState===`visible`&&t()},1e4),i=()=>void t();return window.addEventListener(`focus`,i),()=>{e=!0,z.current=!1,clearInterval(n),window.removeEventListener(`focus`,i),I.current?.close(),I.current=null}},[r,b]),(0,s.useEffect)(()=>{if(u)return u.overlay(S),()=>u.overlay(!1);let e=F.current?.closest(`.sh-main`);if(e&&S)return e.setAttribute(`data-frame-overlay`,`true`),()=>e.removeAttribute(`data-frame-overlay`)},[S,u]),(0,s.useEffect)(()=>{I.current?.postMessage({type:`deeds:theme`,dark:o})},[o]),(0,s.useEffect)(()=>{M&&!P.current?.open&&P.current?.showModal()},[M]),(0,s.useEffect)(()=>{let e=0,t=()=>{cancelAnimationFrame(e),e=requestAnimationFrame(()=>{let e=F.current;if(!e||!I.current)return;let t=e.getBoundingClientRect(),n=e.closest(`.sh-main`)?.getBoundingClientRect(),r=window.visualViewport,i=Math.max(t.top,n?.top??0,r?.offsetTop??0),a=Math.min(t.bottom,n?.bottom??window.innerHeight,(r?.offsetTop??0)+(r?.height??window.innerHeight));I.current.postMessage({type:`deeds:viewport`,top:Math.max(0,i-t.top),height:Math.max(0,a-i)})})};return t(),window.addEventListener(`scroll`,t,!0),window.addEventListener(`resize`,t),window.visualViewport?.addEventListener(`resize`,t),window.visualViewport?.addEventListener(`scroll`,t),()=>{cancelAnimationFrame(e),window.removeEventListener(`scroll`,t,!0),window.removeEventListener(`resize`,t),window.visualViewport?.removeEventListener(`resize`,t),window.visualViewport?.removeEventListener(`scroll`,t)}},[d,w]);let U=async(e,n)=>{let i=f(e,n);for(let e=0;e<9&&z.current;e++){let e=await g(r);if(!e){v(null);return}if(!i.length){H(e);return}let{state:n,conflicts:a}=p(e.state,i);if(a.length){k(!1);let e=await new Promise(e=>N({conflicts:a,resolve:e}));if(!z.current)return;let t=new Set(a.filter((t,n)=>!e.has(n)&&t.task!==void 0&&[`steps`,`status`,`completed`].includes(t.key)).map(e=>e.task));i=i.flatMap(n=>{if(n.task!==void 0&&t.has(n.task)&&[`steps`,`status`,`completed`].includes(n.key))return[];let r=a.findIndex(e=>e.task===n.task&&e.key===n.key);return r<0?[n]:e.has(r)?[{...n,before:a[r].current}]:[]});continue}let{data:o,error:s}=await t.rpc(`save_private_deeds_pilot`,{p_expected:e.revision,p_state:n});if(s)throw s;if(typeof o==`number`){H({revision:o,state:n});return}}if(z.current)throw Error(`Повторите сохранение`)},W=(e,t)=>{let n=async()=>{if(z.current)try{await U(e,t),j(null)}catch{z.current&&(V(`Не удалось сохранить. Правки пока только в этой вкладке.`),j(()=>()=>W(e,t)))}finally{z.current&&(N(null),k(!1))}};L.current=L.current.then(n,n)},G=()=>{let e=F.current?.contentWindow;if(!e&&!u||!d)return;I.current?.close();let t=new MessageChannel;I.current=t.port1,t.port1.onmessage=({data:e})=>{if(e&&typeof e==`object`){if(e.type===`deeds:height`&&Number.isFinite(e.height)){let t=Math.max(280,Math.min(65e3,e.height+8));u?u.height(t):T(t)}e.type===`deeds:overlay`&&C(e.open===!0),e.type===`deeds:save`&&W(l(e.base),l(e.next))}},C(!1);let n={type:`shatrovy:deeds:init`,state:d.state,mode:c,dark:B.current};u?u.mount(m,n,t.port2):e?.postMessage(n,`*`,[t.port2])};return(0,s.useEffect)(()=>{u&&(E?u.access(`error`):d!==void 0&&(u.access(d?`enabled`:`off`),d&&G()))},[d,E,u]),E?c===`deeds`?(0,h.jsx)(e,{message:`Не удалось загрузить приватный пилот.`,onRetry:()=>{D(!1),v(void 0),x(e=>e+1)}}):null:d===void 0?c===`deeds`?(0,h.jsx)(i,{layout:`board`}):null:d===null?c===`deeds`?(0,h.jsx)(a,{}):null:(0,h.jsxs)(`section`,{className:u?void 0:`sh-dashboard-page`,"aria-label":`Приватный пилот задач`,children:[!u&&(c===`deeds`?(0,h.jsxs)(`header`,{className:`sh-dashboard-header sh-deeds-header`,children:[(0,h.jsx)(`a`,{className:`sh-dashboard-back`,href:n(`/`),children:`← Разделы`}),(0,h.jsx)(`a`,{href:n(`/s/dashboard`),children:`Мой дашборд →`})]}):(0,h.jsxs)(`header`,{className:`sh-dashboard-header`,children:[(0,h.jsx)(`p`,{className:`sh-muted`,children:`Приватный пилот · тестовые задачи`}),(0,h.jsx)(`a`,{href:n(`/s/deeds`),children:`Открыть доску →`})]})),A&&(0,h.jsxs)(`p`,{role:`alert`,children:[`Изменения ещё не сохранены. `,(0,h.jsx)(`button`,{type:`button`,onClick:A,children:`Повторить сохранение`})]}),!u&&(0,h.jsx)(`iframe`,{ref:F,className:`sh-dashboard-frame`,width:`100%`,height:w,sandbox:`allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox`,srcDoc:`<!doctype html>
+`,h=n(),g=async t=>{let{data:n,error:r}=await e.from(`private_deeds_pilots`).select(`state,revision`).eq(`owner_id`,t).maybeSingle();if(r)throw r;return n?{state:l(n.state),revision:n.revision}:null},_={notes:`Заметка`,due:`Срок`,title:`Название`,status:`Статус`,steps:`Шаги`,completed:`Дата завершения`,planned:`План на день`,views:`Виды`,fields:`Поля`,goals:`Цели`,template:`Шаблон`,tabOrder:`Порядок вкладок`},v=[`Бэклог`,`Взять в работу`,`В процессе`,`Сделано`,`Отменено`];function y(e,t){return e===`status`&&typeof t==`number`?v[t]||`—`:typeof t==`string`?t||`Пусто`:typeof t==`boolean`?t?`Да`:`Нет`:t==null?`Пусто`:JSON.stringify(t,null,2)}function b({userId:n,dark:o,mode:c,embedded:u}){let[d,v]=(0,s.useState)(),[b,x]=(0,s.useState)(0),[S,C]=(0,s.useState)(!1),[w,T]=(0,s.useState)(630),[E,D]=(0,s.useState)(!1),[O,k]=(0,s.useState)(!1),[A,j]=(0,s.useState)(null),[M,N]=(0,s.useState)(null),P=(0,s.useRef)(null),F=(0,s.useRef)(null),I=(0,s.useRef)(null),L=(0,s.useRef)(Promise.resolve()),R=(0,s.useRef)(-1),z=(0,s.useRef)(!1),B=(0,s.useRef)(o);B.current=o;let V=e=>I.current?.postMessage({type:`deeds:message`,text:e}),H=e=>{!z.current||e.revision<=R.current||(R.current=e.revision,I.current?.postMessage({type:`deeds:state`,state:e.state}))};(0,s.useEffect)(()=>{z.current=!0;let e=!1,t=async(t=!1)=>{try{let r=await g(n);if(e)return;t&&(D(!1),v(r)),r?H(r):t||(I.current?.close(),I.current=null,v(null))}catch{t&&!e&&D(!0)}};t(!0);let r=window.setInterval(()=>{document.visibilityState===`visible`&&t()},1e4),i=()=>void t();return window.addEventListener(`focus`,i),()=>{e=!0,z.current=!1,clearInterval(r),window.removeEventListener(`focus`,i),I.current?.close(),I.current=null}},[n,b]),(0,s.useEffect)(()=>{if(u)return u.overlay(S),()=>u.overlay(!1);let e=F.current?.closest(`.sh-main`);if(e&&S)return e.setAttribute(`data-frame-overlay`,`true`),()=>e.removeAttribute(`data-frame-overlay`)},[S,u]),(0,s.useEffect)(()=>{I.current?.postMessage({type:`deeds:theme`,dark:o})},[o]),(0,s.useEffect)(()=>{M&&!P.current?.open&&P.current?.showModal()},[M]),(0,s.useEffect)(()=>{let e=0,t=()=>{cancelAnimationFrame(e),e=requestAnimationFrame(()=>{let e=F.current;if(!e||!I.current)return;let t=e.getBoundingClientRect(),n=e.closest(`.sh-main`)?.getBoundingClientRect(),r=window.visualViewport,i=Math.max(t.top,n?.top??0,r?.offsetTop??0),a=Math.min(t.bottom,n?.bottom??window.innerHeight,(r?.offsetTop??0)+(r?.height??window.innerHeight));I.current.postMessage({type:`deeds:viewport`,top:Math.max(0,i-t.top),height:Math.max(0,a-i)})})};return t(),window.addEventListener(`scroll`,t,!0),window.addEventListener(`resize`,t),window.visualViewport?.addEventListener(`resize`,t),window.visualViewport?.addEventListener(`scroll`,t),()=>{cancelAnimationFrame(e),window.removeEventListener(`scroll`,t,!0),window.removeEventListener(`resize`,t),window.visualViewport?.removeEventListener(`resize`,t),window.visualViewport?.removeEventListener(`scroll`,t)}},[d,w]);let U=async(t,r)=>{let i=f(t,r);for(let t=0;t<9&&z.current;t++){let t=await g(n);if(!t){v(null);return}if(!i.length){H(t);return}let{state:r,conflicts:a}=p(t.state,i);if(a.length){k(!1);let e=await new Promise(e=>N({conflicts:a,resolve:e}));if(!z.current)return;let t=new Set(a.filter((t,n)=>!e.has(n)&&t.task!==void 0&&[`steps`,`status`,`completed`].includes(t.key)).map(e=>e.task));i=i.flatMap(n=>{if(n.task!==void 0&&t.has(n.task)&&[`steps`,`status`,`completed`].includes(n.key))return[];let r=a.findIndex(e=>e.task===n.task&&e.key===n.key);return r<0?[n]:e.has(r)?[{...n,before:a[r].current}]:[]});continue}let{data:o,error:s}=await e.rpc(`save_private_deeds_pilot`,{p_expected:t.revision,p_state:r});if(s)throw s;if(typeof o==`number`){H({revision:o,state:r});return}}if(z.current)throw Error(`Повторите сохранение`)},W=(e,t)=>{let n=async()=>{if(z.current)try{await U(e,t),j(null)}catch{z.current&&(V(`Не удалось сохранить. Правки пока только в этой вкладке.`),j(()=>()=>W(e,t)))}finally{z.current&&(N(null),k(!1))}};L.current=L.current.then(n,n)},G=()=>{let e=F.current?.contentWindow;if(!e&&!u||!d)return;I.current?.close();let t=new MessageChannel;I.current=t.port1,t.port1.onmessage=({data:e})=>{if(e&&typeof e==`object`){if(e.type===`deeds:height`&&Number.isFinite(e.height)){let t=Math.max(280,Math.min(65e3,e.height+8));u?u.height(t):T(t)}e.type===`deeds:overlay`&&C(e.open===!0),e.type===`deeds:save`&&W(l(e.base),l(e.next))}},C(!1);let n={type:`shatrovy:deeds:init`,state:d.state,mode:c,dark:B.current};u?u.mount(m,n,t.port2):e?.postMessage(n,`*`,[t.port2])};return(0,s.useEffect)(()=>{u&&(E?u.access(`error`):d!==void 0&&(u.access(d?`enabled`:`off`),d&&G()))},[d,E,u]),E?c===`deeds`?(0,h.jsx)(i,{message:`Не удалось загрузить приватный пилот.`,onRetry:()=>{D(!1),v(void 0),x(e=>e+1)}}):null:d===void 0?c===`deeds`?(0,h.jsx)(r,{layout:`board`}):null:d===null?c===`deeds`?(0,h.jsx)(a,{}):null:(0,h.jsxs)(`section`,{className:u?void 0:`sh-dashboard-page`,"aria-label":`Приватный пилот задач`,children:[!u&&(c===`deeds`?(0,h.jsxs)(`header`,{className:`sh-dashboard-header sh-deeds-header`,children:[(0,h.jsx)(`a`,{className:`sh-dashboard-back`,href:t(`/`),children:`← Разделы`}),(0,h.jsx)(`a`,{href:t(`/s/dashboard`),children:`Мой дашборд →`})]}):(0,h.jsxs)(`header`,{className:`sh-dashboard-header`,children:[(0,h.jsx)(`p`,{className:`sh-muted`,children:`Приватный пилот · тестовые задачи`}),(0,h.jsx)(`a`,{href:t(`/s/deeds`),children:`Открыть доску →`})]})),A&&(0,h.jsxs)(`p`,{role:`alert`,children:[`Изменения ещё не сохранены. `,(0,h.jsx)(`button`,{type:`button`,onClick:A,children:`Повторить сохранение`})]}),!u&&(0,h.jsx)(`iframe`,{ref:F,className:`sh-dashboard-frame`,width:`100%`,height:w,sandbox:`allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox`,srcDoc:`<!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Дела · Шатровы</title>
 <style>
@@ -1521,6 +1619,45 @@ html[data-integrated=dashboard][data-theme=light] :is(body,.stage){background:tr
 [data-theme=light] .dash-mini-ring::after{background:var(--light-warm)}
 [data-theme=light] :is(.dash-steps-head,.dash-value-choice) .dash-mini-ring::after{background:var(--white)}
 [data-theme=light] .dash-value-choice[aria-pressed=true] .dash-mini-ring::after{background:var(--green)}
+.dash-add-anchor{position:relative;flex:none}
+.dash-add-choices{position:absolute;z-index:12;right:0;top:calc(100% + 6px);display:grid;gap:4px;width:min(224px,calc(100vw - 42px));padding:5px;border:1px solid #454545;border-radius:13px;background:#202020;box-shadow:0 8px 26px #0007}
+.dash-add-choices[hidden]{display:none}
+.dash-add-choices.above{top:auto;bottom:calc(100% + 6px)}
+.dash-add-choices .tool{width:100%;min-height:44px;text-align:left;padding:8px 11px;font-size:14px}
+[data-theme=light] .dash-add-choices{background:#fffcf8;border-color:#dbcfc3;box-shadow:0 8px 26px #6351422b}
+.dash-quick-form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:6px 0 12px;padding:12px;border:1px solid #414141;border-radius:13px;background:#1b1b1b;scroll-margin-block:14px}
+.dash-quick-form[hidden]{display:none}
+.dash-quick-form label{font-size:13px;font-weight:650}
+.dash-quick-form input{width:100%;min-height:44px;background:#232323;color:inherit;font-size:16px;border:1px solid #505050;border-radius:9px;padding:8px 11px}
+.dash-quick-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.dash-quick-actions button{min-height:44px}
+[data-theme=light] .dash-quick-form{background:#fffcf8;border-color:#dbcfc3}
+[data-theme=light] .dash-quick-form input{background:#fffaf4;border-color:#cfc0b1}
+.dash-quick-options{border-top:1px solid #414141;padding:3px 0}
+.dash-quick-options summary{min-height:44px;padding:12px 1px;cursor:pointer;font-size:14px;font-weight:650}
+.dash-quick-options summary span{margin-inline-start:5px;font-weight:400;opacity:.72}
+.dash-quick-properties{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px 10px}
+.dash-quick-properties .field{margin:0;min-width:0}
+.dash-quick-properties :is(select,textarea){width:100%;min-height:44px;font-size:16px}
+.dash-quick-properties input[type=checkbox]{width:auto;min-height:0}
+.dash-quick-properties .field:has(textarea){grid-column:1/-1}
+[data-theme=light] .dash-quick-options{border-color:#dbcfc3}
+.dash-quick-form{
+ color-scheme:dark;--quick-field:#232323;--quick-text:#f6f6f6;--quick-border:#555;--quick-muted:#aaa;
+ --quick-action:#ededed;--quick-action-text:#171717;color:var(--quick-text)
+}
+[data-theme=light] .dash-quick-form{
+ color-scheme:light;--quick-field:#fffaf4;--quick-text:#272220;--quick-border:#a89586;--quick-muted:#665d56;
+ --quick-action:#272220;--quick-action-text:#fffaf4
+}
+.dash-today .dash-quick-form :is(input:not([type=checkbox]),select,textarea){
+ color:var(--quick-text);background:var(--quick-field);border-color:var(--quick-border)
+}
+.dash-today .dash-quick-form :is(input,textarea)::placeholder{color:var(--quick-muted);opacity:1}
+.dash-today .dash-quick-form select option{color:var(--quick-text);background:var(--quick-field)}
+.dash-today .dash-quick-actions button.primary{color:var(--quick-action-text);background:var(--quick-action)}
+.dash-today .dash-add-anchor button.primary{color:#181818}
+[data-theme=light] .dash-today .dash-add-anchor button.primary{color:#fff}
 </style>
 <div id="stage" class="stage">
 <header class="top"><div class="topin"><span class="brand"><i>Ш</i> Шатровы <span class="trail">/ Личное</span></span><nav class="screens" aria-label="Экраны макета"><button class="chip" id="nav-deeds" aria-pressed="true">Дела</button><button class="chip" id="nav-dash" aria-pressed="false">Дашборд</button></nav><button class="device" id="device" aria-pressed="false">▯ Вид с телефона</button></div></header>
@@ -1531,9 +1668,10 @@ html[data-integrated=dashboard][data-theme=light] :is(body,.stage){background:tr
 <div id="content"></div><footer class="foot">Приватный пилот. Без импорта из Notion.</footer></main></div>
 <dialog id="panel" aria-labelledby="paneltitle"></dialog><div class="toast" id="toast" role="status" hidden></div>
 <script>
-let bridge,deedsNotify;
+let bridge,deedsNotify,editorViewport;
 function setEditorViewport(data){
  if(!Number.isFinite(data.top)||!(data.height>0))return;
+ editorViewport={top:data.top,height:data.height};
  document.documentElement.style.setProperty('--editor-top',Math.round(data.top+8)+'px');
  document.documentElement.style.setProperty('--editor-height',Math.max(100,Math.round(data.height-18))+'px');
 }
@@ -1633,7 +1771,10 @@ function render(save=true){const boardX=$('.board')?.scrollLeft;document.documen
  const addLabel=goalsMode?'Новая цель':'Новая задача';action.innerHTML=navIcon('plus');action.title=addLabel;action.setAttribute('aria-label',addLabel);
  if(screen==='dashboard'){
   $('#summary').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});$('#controls').innerHTML='';$('#caption').textContent='';$('#hint').textContent='';
-  $('.tools').hidden=true;action.hidden=true;$('#content').innerHTML=dashboardMarkup();const f=$('#finished-day');if(f)f.ontoggle=e=>{if(completedOpen!==e.currentTarget.open){completedOpen=e.currentTarget.open;persist()}};return
+  $('.tools').hidden=true;action.hidden=true;const draft=$('#dash-quick-form');
+  const keepDraft=draft&&!draft.hidden,focused=keepDraft&&draft.contains(document.activeElement)?document.activeElement:null;
+  $('#content').innerHTML=dashboardMarkup();
+  if(keepDraft){$('#dash-quick-form').replaceWith(draft);focused?.focus({preventScroll:true})}const f=$('#finished-day');if(f)f.ontoggle=e=>{if(completedOpen!==e.currentTarget.open){completedOpen=e.currentTarget.open;persist()}};return
  }
  $('.tools').hidden=false;action.hidden=false;
  const config=goalsMode?'':[['filter',v.filter],['sort',v.sort],['group',v.group],['fields',false]].map(([k,on])=>navButton(k,k,null,null,!!on,true)).join('')+'<hr>';
@@ -1957,15 +2098,67 @@ function dashboardMarkup(){
  const day=todayDate(),active=tasks.filter(isActive),inDay=active.filter(t=>t.planned===day);
  const done=tasks.filter(t=>!t.archived&&t.status===3&&(t.completed?t.completed===day:t.planned===day)),planned=inDay.filter(t=>t.status!==3),total=done.length+planned.length,ratio=total?Math.round(done.length/total*100):0;
  const attention=active.filter(t=>t.planned!==day&&((t.due&&t.due<=day)||(t.planned&&t.planned<day))).sort((a,b)=>(a.due&&a.due<=day?a.due:'9999').localeCompare(b.due&&b.due<=day?b.due:'9999'));
- const ready=active.filter(t=>t.status===1&&t.planned!==day).length;
  const rows=(arr,kind,empty)=>arr.length?'<div class="dash-card-list">'+arr.map(t=>dashTask(t,kind,kind==='attention'?(t.due&&t.due<day?'Просрочено':t.due===day?'Срок сегодня':'Не сделано в прошлый день'):'')).join('')+'</div>':'<p class="dash-dim">'+empty+'</p>';
  return '<div class="dashboard-main">'+
  '<section class="dash-section dash-meter" aria-labelledby="dash-meter-title"><div><h2 id="dash-meter-title">План на день</h2><p aria-live="polite">Выполнено <strong>'+done.length+' из '+total+'</strong></p></div><div class="dash-ring" style="--percent:'+ratio+'%" aria-hidden="true"><span>'+ratio+'%</span></div></section>'+
- '<section class="dash-section dash-today" aria-labelledby="main-plan-heading"><div class="dash-heading"><h2 id="main-plan-heading">Дела на сегодня <span class="pill">'+planned.length+'</span></h2><div class="dash-toolbar"><button class="tool" data-act="dashfields" title="Поля карточек дашборда" aria-label="Поля карточек дашборда">⚙</button><button class="primary" data-act="picker" title="Взять в работу: '+ready+'" aria-label="Взять в работу"><span aria-hidden="true">+</span></button></div></div>'+
- rows(planned,'plan','Пока нет задач в плане. Выбери, что взять в работу.')+
+ '<section class="dash-section dash-today" aria-labelledby="main-plan-heading"><div class="dash-heading"><h2 id="main-plan-heading">Дела на сегодня <span class="pill">'+planned.length+'</span></h2><div class="dash-toolbar"><button class="tool" data-act="dashfields" title="Поля карточек дашборда" aria-label="Поля карточек дашборда">⚙</button><div class="dash-add-anchor"><button class="primary" type="button" data-act="addTodayMenu" title="Добавить дело на сегодня" aria-label="Добавить дело на сегодня" aria-expanded="false" aria-controls="dash-add-choices"><span aria-hidden="true">+</span></button><div class="dash-add-choices" id="dash-add-choices" role="group" aria-label="Добавить дело на сегодня" hidden><button type="button" class="tool" data-act="newToday">Создать новое</button><button type="button" class="tool" data-act="todayFromBoard">Выбрать из канбана</button></div></div></div></div>'+
+ '<form id="dash-quick-form" class="dash-quick-form" aria-label="Новое дело на сегодня" hidden><label for="dash-quick-title">Название</label><input id="dash-quick-title" name="title" type="text" required maxlength="100" placeholder="Например, разобрать фото"><details class="dash-quick-options"><summary>Параметры <span>необязательно</span></summary><div id="dash-quick-properties" class="dash-quick-properties"></div></details><div class="dash-quick-actions"><button type="button" class="tool" data-act="cancelNewToday">Отмена</button><button type="submit" class="primary">Добавить на сегодня</button></div></form>'+
+ rows(planned,'plan','Пока нет дел на сегодня.')+
  (done.length?'<details class="dash-finished" id="finished-day" '+(completedOpen?'open':'')+'><summary>Выполнено · '+done.length+'</summary>'+rows(done,'done','')+'</details>':'')+'</section>'+
  '<section class="dash-section dash-attention" aria-labelledby="dash-attention-title"><div class="dash-heading"><div><h2 id="dash-attention-title">Требуют внимания <span class="pill">'+attention.length+'</span></h2><p class="summary">Вне плана: срок сегодня или уже прошёл, либо дело не закрыто в ранее запланированный день.</p></div></div>'+rows(attention,'attention','На сегодня ничего не требует внимания.')+'</section>'+
  '</div>';
+}
+function closeTodayMenu(restore=false){
+ const menu=$('#dash-add-choices'),toggle=$('[data-act=addTodayMenu]');
+ if(!menu||menu.hidden)return;
+ menu.hidden=true;toggle.setAttribute('aria-expanded','false');
+ if(restore)toggle.focus({preventScroll:true});
+}
+function addTodayMenu(){
+ const menu=$('#dash-add-choices'),toggle=$('[data-act=addTodayMenu]');
+ if(!menu.hidden){closeTodayMenu(true);return}
+ menu.hidden=false;toggle.setAttribute('aria-expanded','true');
+ const r=toggle.getBoundingClientRect(),v=window.visualViewport;
+ const boundBottom=editorViewport?editorViewport.top+editorViewport.height:(v?v.offsetTop+v.height:innerHeight);
+ const boundTop=editorViewport?.top??v?.offsetTop??0;
+ menu.classList.toggle('above',boundBottom-r.bottom<menu.offsetHeight+12&&r.top-boundTop>boundBottom-r.bottom);
+ menu.querySelector('button').focus({preventScroll:true});
+}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.dash-add-anchor'))closeTodayMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dash-add-choices')?.hidden===false){closeTodayMenu(true)}});
+function closeNewToday(){
+ const form=$('#dash-quick-form');if(!form||form.hidden)return;
+ form.hidden=true;form.reset();$('[data-act=addTodayMenu]')?.focus({preventScroll:true});
+}
+function newToday(){
+ const form=$('#dash-quick-form'),input=$('#dash-quick-title');
+ if(!form||!input)return;
+ if(!form.hidden){input.focus({preventScroll:true});return}
+ const options=form.querySelector('details');
+ const properties=$('#dash-quick-properties');
+ const keys=['tag','due','priority','goal',...Object.keys(fields).filter(k=>k.startsWith('custom')),'notes'];
+ const activeStatuses=[0,1,2];
+ properties.innerHTML=field('Статус',sel('status',activeStatuses.map(n=>[n,S[n]]),0))+
+   keys.map(k=>fieldInput(k,{})).join('');
+ options.open=false;
+ form.hidden=false;
+ input.focus({preventScroll:true});
+ form.scrollIntoView({block:'nearest'});
+ form.onsubmit=e=>{
+  e.preventDefault();
+  const title=input.value.trim();
+  if(!title){input.setCustomValidity('Введи название задачи');input.reportValidity();return}
+  const d=new FormData(form),requestedStatus=Number(d.get('status'));
+  const props=Object.fromEntries(keys.map(k=>[k,k==='goal'?Number(d.get(k)):fields[k]?.type==='boolean'?d.has(k):String(d.get(k)||'').trim()]));
+  tasks.push({...props,id:nextId(),title,status:activeStatuses.includes(requestedStatus)?requestedStatus:0,
+    planned:todayDate(),today:true,parent:0,created:relDate(),steps:[]});
+  form.hidden=true;
+  persist();render(false);say('Добавлено на сегодня');
+  $('[data-act=addTodayMenu]')?.focus({preventScroll:true});
+ };
+ input.oninput=()=>input.setCustomValidity('');
+ form.onreset=()=>{input.setCustomValidity('');options.open=false};
+ form.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();closeNewToday()}};
 }
 function picker(){
  let stage=1;const chosen=new Set(),day=todayDate();
@@ -2330,7 +2523,10 @@ function act(k,id,key){const v=vs(); if(k==='view'){goalsMode=false;view=id;rend
  if(['taborder','addview','filter','sort','group','fields','history'].includes(k))setViewOptions(false,true);
  if(k==='taborder'){tabOrderDialog();return}
  if(k==='goalactive'||k==='goalclosed'){goalBucket=k==='goalclosed'?'closed':'active';render();return}
- if(k==='picker'){picker();return}
+ if(k==='addTodayMenu'){addTodayMenu();return}
+ if(k==='newToday'){closeTodayMenu();newToday();return}
+ if(k==='cancelNewToday'){closeNewToday();return}
+ if(k==='picker'||k==='todayFromBoard'){closeTodayMenu(true);picker();return}
  if(k==='dashfields'){dashSettings();return}
  if(k==='dashprop'){dashEditProp(id,key);return}
  if(k==='dashsteps'){if(dashStepsClosed.has(id))dashStepsClosed.delete(id);else dashStepsClosed.add(id);persist();render(false);document.querySelector('[data-dash-card="'+id+'"] .dash-steps-toggle')?.focus({preventScroll:true});return}
