@@ -128,7 +128,25 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
       }
     }
 
+    const orderKey = 'shatrovy.dashboard.block-order.' + userId
+    const keys = ['calendar', 'habits', 'mood', 'shooting', 'health']
+    const validOrder = (order: unknown): order is string[] =>
+      Array.isArray(order) && order.length === keys.length &&
+      new Set(order).size === keys.length && order.every(k => keys.includes(k))
+    let order: unknown = null
+    try { order = JSON.parse(localStorage.getItem(orderKey) ?? 'null') } catch { /* optional storage */ }
+
     channel.port1.onmessage = ({ data: message }) => {
+      if (message?.type === 'block-order') {
+        if (validOrder(message.order)) {
+          try { localStorage.setItem(orderKey, JSON.stringify(message.order)) } catch { /* optional storage */ }
+        }
+        return
+      }
+      if (message?.type === 'block-scroll') {
+        if (Number.isFinite(message.dy)) iframe.current?.closest('.sh-main')?.scrollBy(0, Math.min(20, Math.max(-20, message.dy)))
+        return
+      }
       if (message?.type === 'open-health-preview') { window.location.hash = href('/s/health'); return }
       if (message?.type === 'refresh-calendar') {
         void loadCalendar()
@@ -153,7 +171,7 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
     }
     const snapshot = { ...data.snapshot, sleep: [], weight: [], run: [], events: [] }
     // A sandboxed srcdoc has an opaque origin. Transfer only to this frame's window.
-    target.postMessage({ type: 'dashboard:init', snapshot, state: data.state, name, dark }, '*', [channel.port2])
+    target.postMessage({ type: 'dashboard:init', snapshot, state: data.state, name, dark, blockOrder: validOrder(order) ? order : null }, '*', [channel.port2])
     setFrameOverlay(false)
     setDeedsOverlay(false)
     setDashboardPort(channel.port1)

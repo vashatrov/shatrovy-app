@@ -2810,6 +2810,17 @@ main { min-height:0; padding-top:2px; padding-bottom:16px; }
 #plots .metric-source { margin-bottom:12px; }
 #deeds-slot iframe { width:100%; display:block; border:0; }
 #deeds-legacy:not([hidden]) { display:inline-block; margin:4px 0 15px; }
+#dashboard-blocks { display:flow-root; }
+#dashboard-blocks h2 { touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+.dashboard-order-handle { display:inline-grid; place-items:center; vertical-align:middle; width:36px; height:36px; margin:-8px 0 -8px 3px; border:0; border-radius:8px; background:transparent; color:inherit; opacity:.72; cursor:grab; touch-action:none; }
+.dashboard-order-handle:is(:hover,:focus-visible) { opacity:1; background:var(--preset-secondary); }
+.dashboard-order-handle svg { width:16px; height:18px; fill:currentColor; }
+.dashboard-order-menu { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px; }
+.dashboard-order-menu button { min-height:40px; border-radius:9px; border:1px solid var(--preset-border); padding:4px 8px; color:inherit; background:var(--preset-secondary); }
+#dashboard-blocks .block-grabbed { outline:2px solid #ff9900; opacity:.82; }
+#dashboard-blocks .block-drop-before { box-shadow:0 -4px 0 #ff9900; }
+#dashboard-blocks .block-drop-after { box-shadow:0 4px 0 #ff9900; }
+.dashboard-order-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 </style>
 <main><nav id="dashboard-nav" aria-label="Дашборд">
   <a href="#home">Сегодня</a><a href="#progress">Прогресс</a>
@@ -2825,18 +2836,18 @@ main { min-height:0; padding-top:2px; padding-bottom:16px; }
 <section class="day-plan" aria-labelledby="day-plan-title">
   <div class="plan-heading"><h2 id="day-plan-title">Дела на сегодня <span id="plan-count"></span></h2><div class="plan-tools"><button class="add-task" type="button" data-choose aria-label="Выбрать дело на сегодня"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
   <div id="plan"></div></section>
-<section class="habits-card" aria-labelledby="habits-card-title">
+<div id="dashboard-blocks"><section class="habits-card" aria-labelledby="habits-card-title" data-dashboard-block="habits">
   <div class="card-heading"><h2 id="habits-card-title">Привычки <span class="card-count" id="habit-count"></span></h2>
   <a class="settings-icon" href="#habits" aria-label="Настроить привычки"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.5 2.4 2 .9 2.1-1.3 2 3.5-1.8 1.6v2.3l1.8 1.6-2 3.5-2.1-1.3-2 .9-.5 2.4h-4l-.5-2.4-2-.9-2.1 1.3-2-3.5 1.8-1.6v-2.3L3.4 8.5l2-3.5 2.1 1.3 2-.9z" transform="translate(0 1)"/><circle cx="12" cy="12" r="3"/></svg></a></div>
   <div id="plan-habits"></div>
 </section>
-<section aria-labelledby="mood-title"><div class="card-heading"><h2 id="mood-title">Что чувствуешь сегодня?</h2>
+<section aria-labelledby="mood-title" data-dashboard-block="mood"><div class="card-heading"><h2 id="mood-title">Что чувствуешь сегодня?</h2>
   <a class="settings-icon" href="#mood-settings" aria-label="Настроить настроения"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.5 2.4 2 .9 2.1-1.3 2 3.5-1.8 1.6v2.3l1.8 1.6-2 3.5-2.1-1.3-2 .9-.5 2.4h-4l-.5-2.4-2-.9-2.1 1.3-2-3.5 1.8-1.6v-2.3L3.4 8.5l2-3.5 2.1 1.3 2-.9z" transform="translate(0 1)"/><circle cx="12" cy="12" r="3"/></svg></a></div>
   <div class="moods" id="moods"></div></section>
-<section id="calendar-card" tabindex="0" aria-label="Календарь. Свайп или стрелки влево и вправо">
+<section id="calendar-card" data-dashboard-block="calendar" tabindex="0" aria-label="Календарь. Свайп или стрелки влево и вправо">
   <div class="calendar-heading"><h2>Календарь</h2><small id="calendar-label"></small></div>
   <div id="events" aria-live="polite"></div><div class="calendar-dots" aria-hidden="true"><span id="calendar-dot-today"></span><span id="calendar-dot-tomorrow"></span></div>
-</section><section id="shooting-section" hidden><h2>Съёмки</h2><div id="shootings"></div></section><section><div class="card-heading"><h2>Здоровье</h2><button class="settings-icon" type="button" id="open-health-preview" aria-label="Открыть дневники здоровья" title="Открыть дневники здоровья">↗</button></div><div class="health" id="latest"></div><small>Источник показателей · Notion</small></section></div>
+</section><section id="shooting-section" data-dashboard-block="shooting" hidden><h2>Съёмки</h2><div id="shootings"></div></section><section data-dashboard-block="health"><div class="card-heading"><h2>Здоровье</h2><button class="settings-icon" type="button" id="open-health-preview" aria-label="Открыть дневники здоровья" title="Открыть дневники здоровья">↗</button></div><div class="health" id="latest"></div><small>Источник показателей · Notion</small></section></div><p id="dashboard-order-status" class="dashboard-order-status" role="status"></p></div>
 <div id="picker" hidden>
   <div class="picker-toolbar"><a class="habits-back" href="#home">← Сегодня</a></div><div class="picker-heading"><h1>Задачи</h1><button class="add-task" type="button" data-new-task aria-label="Новая задача"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
   <div class="task-filters board-filters" role="group" aria-label="Статус задач">
@@ -2914,6 +2925,85 @@ window.addEventListener('message', function initialize(event) {
     deedsCalendar=next;
     renderEvents();
   });
+  initDashboardBlockOrder();
+
+  function initDashboardBlockOrder() {
+    const group=document.getElementById('dashboard-blocks'), fallback=['calendar','habits','mood','shooting','health'];
+    const names={calendar:'Календарь',habits:'Привычки',mood:'Настроение',shooting:'Съёмки',health:'Здоровье'};
+    const map=new Map([...group.children].map(el=>[el.dataset.dashboardBlock,el]));
+    const pref=event.data.blockOrder;
+    let order=Array.isArray(pref)?[...new Set([...pref.filter(k=>map.has(k)),...fallback])]:fallback;
+    let drag=null,suppress=0,menu=null;
+    function arrange(){for(const key of order)group.append(map.get(key));}
+    function visible(){return order.filter(k=>!map.get(k).hidden);}
+    function move(a,b,after){
+      if(a===b||!map.has(a)||!map.has(b))return;
+      const next=order.filter(k=>k!==a);next.splice(next.indexOf(b)+Number(after),0,a);
+      if(next.join(',')===order.join(','))return;
+      order=next;arrange();channel.postMessage({type:'block-order',order});
+      document.getElementById('dashboard-order-status').textContent=names[a]+': позиция '+(visible().indexOf(a)+1);
+    }
+    function closeMenu(){if(menu){menu.handle.setAttribute('aria-expanded','false');menu.node.remove();menu=null;}}
+    for(const [key,el] of map){
+      const title=el.querySelector('h2'),handle=document.createElement('button');
+      handle.type='button';handle.className='dashboard-order-handle';
+      handle.setAttribute('aria-label','Переместить блок «'+names[key]+'»');handle.setAttribute('aria-expanded','false');
+      handle.title='Зажми и перетащи или нажми, чтобы выбрать направление';
+      handle.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true">'+[4,8,12].flatMap(y=>[6,10].map(x=>'<circle cx="'+x+'" cy="'+y+'" r="1.25"/>')).join('')+'</svg>';
+      title.append(handle);
+      handle.addEventListener('click',()=>{
+        if(Date.now()<suppress)return;
+        if(menu?.handle===handle){closeMenu();return;}closeMenu();
+        const node=document.createElement('div');node.className='dashboard-order-menu';node.setAttribute('role','group');node.setAttribute('aria-label','Порядок блока');
+        const list=visible(),i=list.indexOf(key);
+        for(const [dir,label] of [[-1,'Выше'],[1,'Ниже']]){
+          const button=document.createElement('button');button.type='button';button.textContent=label;button.disabled=!list[i+dir];
+          button.onclick=()=>{closeMenu();move(key,list[i+dir],dir>0);handle.focus({preventScroll:true});};
+          node.append(button);
+        }
+        el.insertBefore(node,el.children[1]??null);handle.setAttribute('aria-expanded','true');menu={handle,node};
+      });
+    }
+    function aim(g){
+      const peers=visible().filter(k=>k!==g.key).map(k=>map.get(k));if(!peers.length)return;
+      const mid=e=>{const r=e.getBoundingClientRect();return r.top+r.height/2;};
+      g.target?.classList.remove('block-drop-before','block-drop-after');
+      g.target=peers.find(el=>g.clientY<mid(el))??peers.at(-1);
+      g.after=g.clientY>=mid(g.target);g.target.classList.add(g.after?'block-drop-after':'block-drop-before');
+    }
+    function tick(now){
+      const g=drag;if(!g?.active)return;
+      if(now-(g.lastScroll||0)>32){
+        const top=viewport.offset,bottom=top+viewport.height,y=g.visibleY+top,gap=65;
+        const dy=y<top+gap?-(top+gap-y)/5:y>bottom-gap?(y-bottom+gap)/5:0;
+        if(dy&&g.hasMoved){channel.postMessage({type:'block-scroll',dy});g.lastScroll=now;}
+      }
+      g.clientY=g.visibleY+viewport.offset;aim(g);g.frame=requestAnimationFrame(tick);
+    }
+    group.addEventListener('pointerdown',e=>{
+      const title=e.target.closest('h2');if(!title||!e.isPrimary||e.button!==0||drag)return;
+      const el=title.closest('[data-dashboard-block]');
+      const g={id:e.pointerId,x:e.clientX,y:e.clientY,clientY:e.clientY,visibleY:e.clientY-viewport.offset,key:el.dataset.dashboardBlock,el,active:false};
+      drag=g;g.timer=setTimeout(()=>{if(drag!==g)return;closeMenu();g.active=true;g.el.classList.add('block-grabbed');g.frame=requestAnimationFrame(tick);},360);
+    });
+    document.addEventListener('pointermove',e=>{
+      const g=drag;if(!g||e.pointerId!==g.id)return;
+      const distance=Math.hypot(e.clientX-g.x,e.clientY-g.y);
+      if(!g.active&&distance>10){clearTimeout(g.timer);drag=null;return;}
+      g.clientY=e.clientY;g.visibleY=e.clientY-viewport.offset;g.hasMoved=distance>12;
+    });
+    function finish(e,drop){
+      const g=drag;if(!g||e.pointerId!==g.id)return;
+      drag=null;clearTimeout(g.timer);cancelAnimationFrame(g.frame);
+      g.el.classList.remove('block-grabbed');g.target?.classList.remove('block-drop-before','block-drop-after');
+      if(g.active){suppress=Date.now()+450;if(drop&&g.hasMoved&&g.target)move(g.key,g.target.dataset.dashboardBlock,g.after);}
+    }
+    document.addEventListener('pointerup',e=>finish(e,true));
+    document.addEventListener('pointercancel',e=>finish(e,false));
+    group.addEventListener('contextmenu',e=>{if(e.target.closest('h2'))e.preventDefault();});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
+    arrange();
+  }
   const syncDeeds=()=>{
     if(!deedsFrame||!deedsHeight||!deedsFrame.getClientRects().length)return;
     const rect=deedsFrame.getBoundingClientRect();
@@ -3406,6 +3496,7 @@ $('calendar-card').addEventListener('keydown', event => {
 });
 let swipeStart;
 $('calendar-card').addEventListener('touchstart', event => {
+  if (event.target.closest('h2,button,a')) return;
   const touch = event.changedTouches[0];
   swipeStart = [touch.clientX, touch.clientY];
 }, {passive:true});
@@ -3421,7 +3512,7 @@ const calendarCard = $('calendar-card');
 let mouseStart;
 let ignoreCalendarClickUntil = 0;
 calendarCard.addEventListener('pointerdown', event => {
-  if (event.pointerType !== 'mouse' || event.button !== 0) return;
+  if (event.pointerType !== 'mouse' || event.button !== 0 || event.target.closest('h2,button,a')) return;
   mouseStart = {x:event.clientX, y:event.clientY};
 });
 window.addEventListener('pointermove', event => {
@@ -3753,7 +3844,7 @@ render();
 navigate('home');
 });
 <\/script></html>
-`,wc=`Не удалось сохранить. Нажми «Повторить» или продолжи редактирование.`,Tc=`Дашборд изменился в другом окне. Обнови страницу, чтобы загрузить актуальные данные.`;function Ec({userId:e,name:t,dark:n}){let r=(0,l.useRef)(null),[i,a]=(0,l.useState)(),[o,s]=(0,l.useState)(0),[c,u]=(0,l.useState)(0),[d,f]=(0,l.useState)(!1),[p,m]=(0,l.useState)(!1),[h,g]=(0,l.useState)(),_=(0,l.useMemo)(()=>h&&{mount:(e,t,n)=>h.postMessage({type:`mount-deeds`,html:e,init:t},[n]),overlay:m,height:e=>h.postMessage({type:`deeds-height`,height:e}),access:e=>h.postMessage({type:`deeds-access`,status:e})},[h]),v=(0,l.useRef)(null),y=(0,l.useRef)(null),b=(0,l.useRef)(!1),x=(0,l.useRef)(0),S=(0,l.useRef)(!1);(0,l.useEffect)(()=>{let t=!0;return V.from(`private_dashboards`).select(`snapshot,state,revision`).eq(`owner_id`,e).maybeSingle().then(({data:e,error:n})=>{t&&a(n?`error`:e??`denied`)}),()=>{t=!1}},[o,e]),(0,l.useEffect)(()=>()=>{v.current?.close(),v.current=null},[]),(0,l.useEffect)(()=>{let e=r.current?.closest(`.sh-main`);if(e&&(d||p))return e.setAttribute(`data-frame-overlay`,`true`),()=>e.removeAttribute(`data-frame-overlay`)},[d,p]);function C(){let e=r.current,t=e?.closest(`.sh-main`);if(!e||!t)return;let n=t.getBoundingClientRect(),i=e.getBoundingClientRect().top,a=n.bottom;v.current?.postMessage({type:`viewport`,offset:Math.max(0,n.top-i),height:Math.max(200,a-Math.max(n.top,i))})}(0,l.useEffect)(()=>{let e=r.current?.closest(`.sh-main`);if(e)return e.addEventListener(`scroll`,C,{passive:!0}),window.addEventListener(`resize`,C),()=>{e.removeEventListener(`scroll`,C),window.removeEventListener(`resize`,C)}},[i]),(0,l.useEffect)(()=>{v.current?.postMessage({type:`theme`,dark:n})},[n]);async function w(){if(!(b.current||S.current||!y.current)){for(b.current=!0;y.current&&!S.current;){let t=y.current;y.current=null;let{data:n,error:r}=await V.from(`private_dashboards`).update({state:t}).eq(`owner_id`,e).eq(`revision`,x.current).select(`revision`).maybeSingle();if(r||!n){y.current??(y.current=t),S.current=!r,v.current?.postMessage({type:`save-status`,message:S.current?Tc:wc,retry:!S.current});break}x.current=n.revision,v.current?.postMessage({type:`save-status`,message:``})}b.current=!1}}function T(e){let i=r.current?.contentWindow;if(!i)return;v.current?.close();let a=new MessageChannel;v.current=a.port1,x.current=e.revision;let o=!1;async function s(){if(!o){o=!0;try{let{data:e,error:t}=await V.functions.invoke(`dashboard-calendar`);v.current===a.port1&&a.port1.postMessage({type:`calendar`,result:t?null:e})}catch{v.current===a.port1&&a.port1.postMessage({type:`calendar`,result:null})}finally{o=!1}}}a.port1.onmessage=({data:e})=>{if(e?.type===`open-health-preview`)window.location.hash=Qa(`/s/health`);else if(e?.type===`refresh-calendar`)s();else if(e?.type===`overlay`)f(e.open===!0);else if(e?.type===`resize`)Number.isFinite(e.height)&&e.height>0&&u(Math.ceil(e.height));else if(e?.type===`scroll-to-top`)r.current?.closest(`.sh-main`)?.scrollTo(0,0),C();else{if(e?.type===`save`&&e.state&&typeof e.state==`object`&&!Array.isArray(e.state))y.current=e.state;else if(e?.type!==`retry`)return;w()}};let c={...e.snapshot,sleep:[],weight:[],run:[],events:[]};i.postMessage({type:`dashboard:init`,snapshot:c,state:e.state,name:t,dark:n},`*`,[a.port2]),f(!1),m(!1),g(a.port1),C(),s(),V.functions.invoke(`dashboard-health`).then(({data:e,error:t})=>{v.current===a.port1&&a.port1.postMessage({type:`health`,metrics:t?null:e})},()=>{v.current===a.port1&&a.port1.postMessage({type:`health`,metrics:null})})}return i?i===`denied`?(0,H.jsx)(lc,{}):i===`error`?(0,H.jsx)(po,{message:`Не удалось загрузить личный дашборд.`,onRetry:()=>{a(void 0),s(e=>e+1)}}):(0,H.jsxs)(`div`,{className:`sh-dashboard-page`,children:[(0,H.jsxs)(`header`,{className:`sh-dashboard-header`,children:[(0,H.jsx)(`a`,{className:`sh-dashboard-back`,href:Qa(`/`),children:`← Разделы`}),(0,H.jsx)(`h1`,{className:`sh-page-title`,children:`Мой дашборд`})]}),_&&(0,H.jsx)(Sc,{userId:e,dark:n,mode:`dashboard`,embedded:_}),(0,H.jsx)(`iframe`,{ref:r,title:`Мой дашборд`,sandbox:`allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox`,srcDoc:Cc,onLoad:()=>T(i),height:c,className:`sh-dashboard-frame`})]}):(0,H.jsx)(fo,{})}var Dc=`<!doctype html>
+`,wc=`Не удалось сохранить. Нажми «Повторить» или продолжи редактирование.`,Tc=`Дашборд изменился в другом окне. Обнови страницу, чтобы загрузить актуальные данные.`;function Ec({userId:e,name:t,dark:n}){let r=(0,l.useRef)(null),[i,a]=(0,l.useState)(),[o,s]=(0,l.useState)(0),[c,u]=(0,l.useState)(0),[d,f]=(0,l.useState)(!1),[p,m]=(0,l.useState)(!1),[h,g]=(0,l.useState)(),_=(0,l.useMemo)(()=>h&&{mount:(e,t,n)=>h.postMessage({type:`mount-deeds`,html:e,init:t},[n]),overlay:m,height:e=>h.postMessage({type:`deeds-height`,height:e}),access:e=>h.postMessage({type:`deeds-access`,status:e})},[h]),v=(0,l.useRef)(null),y=(0,l.useRef)(null),b=(0,l.useRef)(!1),x=(0,l.useRef)(0),S=(0,l.useRef)(!1);(0,l.useEffect)(()=>{let t=!0;return V.from(`private_dashboards`).select(`snapshot,state,revision`).eq(`owner_id`,e).maybeSingle().then(({data:e,error:n})=>{t&&a(n?`error`:e??`denied`)}),()=>{t=!1}},[o,e]),(0,l.useEffect)(()=>()=>{v.current?.close(),v.current=null},[]),(0,l.useEffect)(()=>{let e=r.current?.closest(`.sh-main`);if(e&&(d||p))return e.setAttribute(`data-frame-overlay`,`true`),()=>e.removeAttribute(`data-frame-overlay`)},[d,p]);function C(){let e=r.current,t=e?.closest(`.sh-main`);if(!e||!t)return;let n=t.getBoundingClientRect(),i=e.getBoundingClientRect().top,a=n.bottom;v.current?.postMessage({type:`viewport`,offset:Math.max(0,n.top-i),height:Math.max(200,a-Math.max(n.top,i))})}(0,l.useEffect)(()=>{let e=r.current?.closest(`.sh-main`);if(e)return e.addEventListener(`scroll`,C,{passive:!0}),window.addEventListener(`resize`,C),()=>{e.removeEventListener(`scroll`,C),window.removeEventListener(`resize`,C)}},[i]),(0,l.useEffect)(()=>{v.current?.postMessage({type:`theme`,dark:n})},[n]);async function w(){if(!(b.current||S.current||!y.current)){for(b.current=!0;y.current&&!S.current;){let t=y.current;y.current=null;let{data:n,error:r}=await V.from(`private_dashboards`).update({state:t}).eq(`owner_id`,e).eq(`revision`,x.current).select(`revision`).maybeSingle();if(r||!n){y.current??(y.current=t),S.current=!r,v.current?.postMessage({type:`save-status`,message:S.current?Tc:wc,retry:!S.current});break}x.current=n.revision,v.current?.postMessage({type:`save-status`,message:``})}b.current=!1}}function T(i){let a=r.current?.contentWindow;if(!a)return;v.current?.close();let o=new MessageChannel;v.current=o.port1,x.current=i.revision;let s=!1;async function c(){if(!s){s=!0;try{let{data:e,error:t}=await V.functions.invoke(`dashboard-calendar`);v.current===o.port1&&o.port1.postMessage({type:`calendar`,result:t?null:e})}catch{v.current===o.port1&&o.port1.postMessage({type:`calendar`,result:null})}finally{s=!1}}}let l=`shatrovy.dashboard.block-order.`+e,d=[`calendar`,`habits`,`mood`,`shooting`,`health`],p=e=>Array.isArray(e)&&e.length===d.length&&new Set(e).size===d.length&&e.every(e=>d.includes(e)),h=null;try{h=JSON.parse(localStorage.getItem(l)??`null`)}catch{}o.port1.onmessage=({data:e})=>{if(e?.type===`block-order`){if(p(e.order))try{localStorage.setItem(l,JSON.stringify(e.order))}catch{}}else if(e?.type===`block-scroll`)Number.isFinite(e.dy)&&r.current?.closest(`.sh-main`)?.scrollBy(0,Math.min(20,Math.max(-20,e.dy)));else if(e?.type===`open-health-preview`)window.location.hash=Qa(`/s/health`);else if(e?.type===`refresh-calendar`)c();else if(e?.type===`overlay`)f(e.open===!0);else if(e?.type===`resize`)Number.isFinite(e.height)&&e.height>0&&u(Math.ceil(e.height));else if(e?.type===`scroll-to-top`)r.current?.closest(`.sh-main`)?.scrollTo(0,0),C();else{if(e?.type===`save`&&e.state&&typeof e.state==`object`&&!Array.isArray(e.state))y.current=e.state;else if(e?.type!==`retry`)return;w()}};let _={...i.snapshot,sleep:[],weight:[],run:[],events:[]};a.postMessage({type:`dashboard:init`,snapshot:_,state:i.state,name:t,dark:n,blockOrder:p(h)?h:null},`*`,[o.port2]),f(!1),m(!1),g(o.port1),C(),c(),V.functions.invoke(`dashboard-health`).then(({data:e,error:t})=>{v.current===o.port1&&o.port1.postMessage({type:`health`,metrics:t?null:e})},()=>{v.current===o.port1&&o.port1.postMessage({type:`health`,metrics:null})})}return i?i===`denied`?(0,H.jsx)(lc,{}):i===`error`?(0,H.jsx)(po,{message:`Не удалось загрузить личный дашборд.`,onRetry:()=>{a(void 0),s(e=>e+1)}}):(0,H.jsxs)(`div`,{className:`sh-dashboard-page`,children:[(0,H.jsxs)(`header`,{className:`sh-dashboard-header`,children:[(0,H.jsx)(`a`,{className:`sh-dashboard-back`,href:Qa(`/`),children:`← Разделы`}),(0,H.jsx)(`h1`,{className:`sh-page-title`,children:`Мой дашборд`})]}),_&&(0,H.jsx)(Sc,{userId:e,dark:n,mode:`dashboard`,embedded:_}),(0,H.jsx)(`iframe`,{ref:r,title:`Мой дашборд`,sandbox:`allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox`,srcDoc:Cc,onLoad:()=>T(i),height:c,className:`sh-dashboard-frame`})]}):(0,H.jsx)(fo,{})}var Dc=`<!doctype html>
 <html lang="ru"><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Здоровье · Шатровы</title>
 <style>
 :root{color-scheme:light;--bg:#f4f2ee;--fg:#222421;--dim:#625f59;--line:#e6e3dc;--paper:#fffdfa;--dark:#252b25;--accent:#3f674b;--green:#517655;--blue:#566c9d;--orange:#946033;--plum:#8c587a;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg)}button,input,textarea,select{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #46745a;outline-offset:3px}h1,h2,h3,p{margin:0}button[hidden],section[hidden]{display:none!important}.frame{max-width:1160px;margin:auto;padding:0 32px 38px}.top{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}.brand{font-weight:730;display:flex;align-items:center;gap:9px;white-space:nowrap}.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:var(--dark);color:white}.tabs,.period{display:flex;gap:3px;border-radius:14px;background:#e9e6df;padding:4px}.tabs button,.period button{border:0;border-radius:10px;min-height:37px;background:transparent;padding:5px 12px;color:#494943;font-weight:650;font-size:13px;white-space:nowrap}.tabs button[aria-pressed=true],.period button[aria-pressed=true]{background:var(--paper);color:var(--fg);box-shadow:0 1px 5px #312c2015}.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:32px 0 22px}.eyebrow{letter-spacing:.15em;font-size:10px;text-transform:uppercase;font-weight:780;color:#5d6457;margin-bottom:8px}.intro h1{font-size:clamp(43px,8vw,68px);font-weight:790;letter-spacing:-.07em;line-height:1}.lead{color:var(--dim);margin-top:11px;max-width:450px;font-size:15px}.primary{border:0;border-radius:13px;background:var(--dark);color:#fff;font-weight:700;min-height:46px;padding:8px 15px;white-space:nowrap}.primary span{font-size:17px;margin-right:3px}.day{display:flex;gap:10px;align-items:center;margin-bottom:14px;color:var(--dim);font-size:13px;font-weight:620}.day input{background:#fffdfa;border:1px solid var(--line);border-radius:11px;padding:6px 8px;min-height:36px;color:var(--fg)}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.metric{border:1px solid var(--line);background:var(--paper);text-align:left;border-radius:19px;min-height:119px;padding:13px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;overflow:hidden}.metric[aria-pressed=true]{border-color:#829181;box-shadow:inset 0 0 0 1px #829181}.metric-title{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700}.icon{width:26px;height:26px;border-radius:9px;display:inline-grid;place-items:center;flex:none}.icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.weight{background:#e5eee2;color:#386044}.sleep{background:#e8ecf7;color:#455d90}.food{background:#f5ebdc;color:#805127}.run{background:#f1e7ee;color:#7a4969}.metric b{font-size:27px;font-weight:780;letter-spacing:-.055em;line-height:1.07}.metric b small{font-size:14px;font-weight:650;letter-spacing:0}.metric small{font-size:12px;color:var(--dim);font-weight:500;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:14px;align-items:start}.card{background:var(--paper);border:1px solid var(--line);border-radius:23px;padding:19px 21px}.cardhead{display:flex;align-items:start;justify-content:space-between;gap:10px}.cardhead h2,.card h2{font-size:22px;letter-spacing:-.045em;line-height:1.2}.sub{color:var(--dim);font-size:13px;margin-top:4px}.period button{font-size:12px;padding:4px 8px;min-height:30px}.chart{display:block;width:100%;margin-top:12px;min-height:166px;max-height:240px}.chart text{font:10.5px -apple-system,sans-serif;fill:var(--dim)}.chart [data-point]{cursor:pointer}.chart [data-point]:focus{outline:none;stroke:#201c18;stroke-width:3px}.chart-foot{color:var(--dim);font-size:12px;min-height:37px;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}.entries{list-style:none;padding:0;margin:13px 0 0}.entries li{display:flex;gap:9px;align-items:flex-start;border-top:1px solid var(--line);padding:10px 0}.entries li>div{flex:1;min-width:0}.entries strong{display:block;font-size:14px;overflow-wrap:anywhere}.entries small{font-size:12px;color:var(--dim)}.edit{background:transparent;border:0;border-radius:9px;min-width:36px;min-height:40px;padding:4px 7px;color:var(--dim);font-size:17px}.soft{border:1px solid var(--line);border-radius:11px;background:var(--paper);min-height:42px;padding:7px 12px;color:var(--fg);font-weight:660;font-size:13px}.under{margin-top:14px}.note{font-size:12px;color:var(--dim);margin:14px 0 0}.dash{max-width:900px;margin:31px auto 0}.dash h1{font-size:48px;line-height:1;letter-spacing:-.06em;margin-bottom:20px}.dash-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}.dash-plan{background:var(--dark);color:white;border-color:transparent}.dash-plan .sub{color:#d8dfd3}.dash-health .metrics{grid-template-columns:repeat(2,minmax(0,1fr));margin:15px 0 0}.dash-health .metric{min-height:105px;background:#f6f4f0;border:0;box-shadow:none}.dash-health .metric b{font-size:22px}.dash-health .metric small{font-size:11px}.banner{text-align:center;margin-top:28px;font-size:11px;color:#66615a}.banner b{color:#454b3f}
