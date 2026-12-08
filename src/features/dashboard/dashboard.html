@@ -1208,16 +1208,16 @@ const series = [
   ['Вес','кг',source.weight,r=>r.v,r=>measurement(r.v, 'кг'),'weight'],
   ['Бег','км',source.run,r=>r.km,r=>[measurement(r.km, 'км'),...runDetails(r)].join(' · '),'run'],
 ];
-const healthStatus = {sleep:'loading', weight:'loading', run:'loading'};
+const healthStatus = {sleep:'loading', weight:'loading', run:'loading', food:'loading'};
 const healthTime = new Intl.DateTimeFormat('ru', {...moscow, day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'});
 function healthStatusText(metric) {
   const status = healthStatus[metric];
-  if (status === 'loading') return 'Обновляем из Notion…';
-  if (status === 'unavailable') return 'Источник временно недоступен';
+  if (status === 'loading') return 'Загружаем из журнала…';
+  if (status === 'unavailable') return 'Журнал временно недоступен';
   return 'Обновлено ' + healthTime.format(new Date(status));
 }
 function updateHealth(metrics) {
-  for (const key of ['sleep', 'weight', 'run']) {
+  for (const key of ['sleep', 'weight', 'run', 'food']) {
     const current = metrics?.[key];
     const valid = current?.status === 'ok' && Number.isFinite(Date.parse(current.updatedAt)) && Array.isArray(current.readings);
     healthStatus[key] = valid ? current.updatedAt : 'unavailable';
@@ -1280,6 +1280,7 @@ function renderHealth() {
   const [sleep] = source.sleep;
   const [weight] = source.weight;
   const [run] = source.run;
+  const [food] = source.food;
   const sleepDetails = sleep ? [
     sleep.bed != null && sleep.wake != null ? time(sleep.bed) + '–' + time(sleep.wake) : '',
     sleep.state,
@@ -1291,6 +1292,8 @@ function renderHealth() {
       weightFeedback(weight, source.weight[1]), 'weight'],
     ['Бег', run, run && measurement(run.km, 'км'), run ? runDetails(run) : [],
       source.run, row => row.km, run ? runFeedback(run) : '', 'run'],
+    ['Питание', food, food && new Intl.NumberFormat('ru').format(food.v) + ' за день', [],
+      source.food, row => row.v, '', 'food'],
   ];
   $('latest').innerHTML = healthCards.map(([title, record, value, details, rows, measure, note, metric]) =>
     '<article>' + sparkline(rows, measure) + '<h3>' + title + '</h3><b>' + esc(value || '—') + '</b>' +

@@ -1,4 +1,5 @@
 import { Pilot } from '../deeds/Pilot'
+import { dashboardJournal } from '../health/journal'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FullError, FullLoading } from '../../components/Feedback'
 import { href } from '../../lib/router'
@@ -169,7 +170,7 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
       }
       void flush()
     }
-    const snapshot = { ...data.snapshot, sleep: [], weight: [], run: [], events: [] }
+    const snapshot = { ...data.snapshot, sleep: [], weight: [], run: [], food: [], events: [] }
     // A sandboxed srcdoc has an opaque origin. Transfer only to this frame's window.
     target.postMessage({ type: 'dashboard:init', snapshot, state: data.state, name, dark, blockOrder: validOrder(order) ? order : null }, '*', [channel.port2])
     setFrameOverlay(false)
@@ -177,8 +178,8 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
     setDashboardPort(channel.port1)
     syncViewport()
     void loadCalendar()
-    void supabase.functions.invoke('dashboard-health').then(({ data, error }) => {
-      if (port.current === channel.port1) channel.port1.postMessage({ type: 'health', metrics: error ? null : data })
+    void dashboardJournal(userId).then(metrics => {
+      if (port.current === channel.port1) channel.port1.postMessage({ type: 'health', metrics })
     }, () => {
       if (port.current === channel.port1) channel.port1.postMessage({ type: 'health', metrics: null })
     })

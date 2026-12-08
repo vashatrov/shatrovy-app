@@ -60,15 +60,36 @@ def mock(page, user_id, stored):
                 ],
             })
         elif path == '/functions/v1/dashboard-health':
-            assert user_id == OWNER, 'The browser must not invoke health for the partner'
-            assert route.request.method == 'POST'
-            respond({
-                'weight': {'status': 'unavailable'},
-                'sleep': {'status': 'ok', 'updatedAt': '2026-12-07T04:00:00Z',
-                          'readings': [{'d': '2026-11-18', 'v': 7.25}]},
-                'run': {'status': 'ok', 'updatedAt': '2026-12-07T04:00:00Z',
-                        'readings': [{'d': '2026-11-18', 'km': 4, 'seconds': 1075, 'paceSeconds': 269}]},
-            })
+            raise AssertionError('The app must not call the legacy Notion-backed function')
+        elif path == '/rest/v1/private_health_entries':
+            assert user_id == OWNER, 'The browser must not read the journal for the partner'
+            if route.request.method != 'POST':                assert 'owner_id=eq.' + OWNER in route.request.url
+            rows = stored.setdefault('health_rows', [
+                {'id': 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'kind': 'sleep',
+                 'entry_day': '2026-11-18', 'fields': {'bed': '00:05', 'wake': '07:30', 'dur': '7:25'}, 'revision': 0},
+                {'id': 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'kind': 'run',
+                 'entry_day': '2026-11-18', 'fields': {'km': 4, 'dur': '17:55', 'paceSeconds': 269}, 'revision': 0},
+            ])
+            if route.request.method == 'POST':
+                x = route.request.post_data_json
+                assert not any(key in x for key in ('owner_id', 'source_id', 'revision'))
+                row = {**x, 'revision': 0}
+                rows.insert(0, row)
+                respond(row)
+            elif route.request.method == 'PATCH':
+                x = route.request.post_data_json
+                from urllib.parse import parse_qs
+                qs = parse_qs(urlparse(route.request.url).query)
+                row = next((r for r in rows if qs.get('id') == ['eq.' + r['id']] and
+                            qs.get('revision') == ['eq.' + str(r['revision'])]), None)
+                if row is None:
+                    respond(None)
+                else:
+                    row.update(x)
+                    row['revision'] += 1
+                    respond(row)
+            else:
+                respond(sorted(rows, key=lambda x: x['entry_day'], reverse=True))
         elif path == '/rest/v1/private_dashboards':
             if user_id != OWNER:
                 respond([])
@@ -143,7 +164,7 @@ def main():
 
             expect(frame.get_by_text('17:55 мин', exact=True)).to_be_visible()
             expect(frame.get_by_text('4:29 мин/км', exact=True)).to_be_visible()
-            expect(frame.locator('#latest').get_by_text('Источник временно недоступен', exact=True)).to_be_visible()
+            expect(frame.locator('#latest').get_by_text('7 ч 25 мин', exact=True)).to_be_visible()
             expect(frame.get_by_text('777 кг', exact=True)).to_have_count(0)
             assert main.evaluate('node => node.scrollTop') > 0
             expect(frame.get_by_role('link', name='Прогресс')).to_be_in_viewport()

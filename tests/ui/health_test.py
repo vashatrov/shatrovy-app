@@ -1,8 +1,10 @@
-"""Owner-only demo journals, using the same login and dashboard fixtures as the app."""
+"""The private journal saves entries and supplies the dashboard without Notion."""
 import functools
 import http.server
 import os
 import threading
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright, expect
 from dashboard_test import OWNER, PARTNER, login, mock
 
@@ -13,6 +15,7 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f'http://127.0.0.1:{server.server_port}/tilda-sim.html'
     state = {'state': {}, 'revision': 0}
+    today = datetime.now(ZoneInfo('Europe/Moscow')).date().isoformat()
     try:
         with sync_playwright() as pw:
             engine = os.environ.get('HEALTH_BROWSER', 'chromium')
@@ -26,30 +29,46 @@ def main():
             owner.get_by_role('link', name='Здоровье').click()
             frame = owner.frame_locator('iframe[title="Здоровье"]')
             expect(frame.get_by_role('heading', name='Здоровье')).to_be_visible()
+            expect(frame.locator('#day')).to_have_value(today)
+            # All blocks and tabs use the same persistent source.
+            frame.get_by_role('button', name='Все блоки', exact=True).click()
             expect(frame.locator('.tracker')).to_have_count(4)
-            run = frame.locator('#block-run')
-            expect(run.locator('tbody tr')).to_have_count(3)
-            run.get_by_role('button', name='Вся история').click()
-            assert run.locator('tbody tr').count() > 3
-            run.get_by_role('button', name='Свернуть историю').click()
-            expect(run.locator('tbody tr')).to_have_count(3)
+            expect(frame.locator('#health-tabs')).to_be_hidden()
             frame.get_by_role('button', name='Вкладки', exact=True).click()
             frame.get_by_role('button', name='Питание', exact=True).click()
             expect(frame.locator('.tracker')).to_have_count(1)
-            expect(frame.locator('#block-food tbody tr')).to_have_count(3)
             frame.get_by_role('button', name='Добавить запись', exact=True).click()
-            expect(frame.locator('dialog')).to_be_visible()
-            frame.get_by_role('button', name='Закрыть', exact=True).click()
-            expect(frame.locator('dialog')).not_to_be_visible()
+            wiz = frame.locator('#entry-wizard')
+            expect(wiz.get_by_role('heading', name='Что записать?')).to_be_visible()
+            wiz.get_by_role('button', name='Вес', exact=True).click()
+            expect(wiz.get_by_role('heading', name='Сколько весишь?')).to_be_visible()
+            wiz.get_by_label('Вес, кг').fill('87.4')
+            wiz.get_by_role('button', name='Дальше', exact=True).click()
+            with owner.expect_response(lambda r: r.request.method=='POST' and 'private_health_entries' in r.url) as reply:
+                wiz.get_by_role('button', name='Сохранить', exact=True).click()
+            assert reply.value.ok
+            expect(wiz).to_be_hidden()
             owner.reload()
-            expect(frame.locator('#block-food')).to_be_visible()
-            expect(frame.locator('.tracker')).to_have_count(1)
+            expect(frame.locator('#block-weight')).to_be_visible()
+            expect(frame.locator('#block-weight tbody').get_by_text('87,4', exact=True)).to_be_visible()
+            frame.locator('#block-weight tbody').get_by_role('button', name='Открыть запись:', exact=False).click()
+            frame.get_by_role('button', name='Редактировать', exact=True).click()
+            form = frame.locator('#entry')
+            expect(form.locator('#type')).to_be_hidden()
+            form.get_by_label('Вес, кг').fill('87.1')
+            with owner.expect_response(lambda r: r.request.method=='PATCH' and 'private_health_entries' in r.url) as reply:
+                form.get_by_role('button', name='Сохранить', exact=True).click()
+            assert reply.value.ok
+            expect(form).to_be_hidden()
+            expect(frame.locator('#block-weight tbody').get_by_text('87,1', exact=True)).to_be_visible()
             assert frame.locator('html').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
-            owner.screenshot(path='/tmp/shatrovy-health-mobile-release.png')
+            owner.screenshot(path='/tmp/shatrovy-health-journal-ui.png')
             owner.goto(url + '#/s/dashboard')
             dashboard = owner.frame_locator('iframe[title="Мой дашборд"]')
+            expect(dashboard.locator('#latest').get_by_text('87,1 кг',exact=True)).to_be_visible()
+            expect(dashboard.get_by_text('777 кг',exact=True)).to_have_count(0)
             dashboard.get_by_role('button', name='Открыть дневники здоровья').click()
-            expect(frame.locator('#block-food')).to_be_visible()
+            expect(frame.locator('#block-weight')).to_be_visible()
             assert state['revision'] == 0 and not errors, errors
             partner = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
             mock(partner, PARTNER, state)
