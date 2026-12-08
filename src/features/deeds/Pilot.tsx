@@ -31,7 +31,7 @@ function pretty(k: string, value: unknown): string {
   if (typeof value==='boolean') return value?'Да':'Нет'
   return value == null?'Пусто':JSON.stringify(value,null,2)
 }
-type EmbeddedDashboard = { mount: (html: string, init: object, port: MessagePort) => void; height: (height: number) => void }
+type EmbeddedDashboard = { mount: (html: string, init: object, port: MessagePort) => void; height: (height: number) => void; access: (status: 'enabled' | 'off' | 'error') => void }
 export function Pilot({userId,dark,mode,embedded}: {userId:string;dark:boolean;mode:Mode;embedded?:EmbeddedDashboard}) {
   const [row,setRow] = useState<Row|null|undefined>()
   const [attempt,setAttempt] = useState(0)
@@ -149,7 +149,13 @@ export function Pilot({userId,dark,mode,embedded}: {userId:string;dark:boolean;m
     else target?.postMessage(init,'*',[channel.port2])
   }
 
-  useEffect(()=>{if(embedded&&row)initialize()},[row,embedded])
+  useEffect(()=>{
+    if(!embedded)return
+    if(error){embedded.access('error');return}
+    if(row===undefined)return
+    embedded.access(row?'enabled':'off')
+    if(row)initialize()
+  },[row,error,embedded])
 
   if(error)return mode==='deeds'?<FullError message="Не удалось загрузить приватный пилот." onRetry={()=>{setError(false);setRow(undefined);setAttempt(v=>v+1)}}/>:null
   if(row===undefined)return mode==='deeds'?<FullLoading/>:null
@@ -159,7 +165,7 @@ export function Pilot({userId,dark,mode,embedded}: {userId:string;dark:boolean;m
       ? <header className="sh-dashboard-header"><a className="sh-dashboard-back" href={href('/')}>← Разделы</a><a href={href('/s/dashboard')}>Мой дашборд →</a></header>
       : <header className="sh-dashboard-header"><p className="sh-muted">Приватный пилот · тестовые задачи</p><a href={href('/s/deeds')}>Открыть доску →</a></header>)}
     {retry&&<p role="alert">Изменения ещё не сохранены. <button type="button" onClick={retry}>Повторить сохранение</button></p>}
-    {!embedded&&<iframe ref={frame} className="sh-dashboard-frame" width="100%" height={height} sandbox="allow-scripts allow-forms" srcDoc={template} title={mode==='deeds'?'Дела':'Сделать сегодня · пилот'} onLoad={initialize}/>}
+    {!embedded&&<iframe ref={frame} className="sh-dashboard-frame" width="100%" height={height} sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" srcDoc={template} title={mode==='deeds'?'Дела':'Сделать сегодня · пилот'} onLoad={initialize}/>}
     {dialog&&<dialog ref={dialogRef} onCancel={e=>{e.preventDefault();if(!resolving){setResolving(true);dialog.resolve(new Set())}}} style={{maxWidth:'min(94vw,560px)',maxHeight:'85dvh',overflow:'auto'}}>
       <form onSubmit={e=>{e.preventDefault();if(resolving)return;const d=new FormData(e.currentTarget);setResolving(true);dialog.resolve(new Set(dialog.conflicts.flatMap((_,i)=>d.get('keep_'+i)==='mine'?[i]:[])))}}>
         <h2>Есть две версии</h2><p>Пока карточка была открыта, эти поля изменились. Выбери, что сохранить.</p>

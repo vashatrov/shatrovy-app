@@ -26,6 +26,7 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
     mount: (html: string, init: object, inner: MessagePort) =>
       dashboardPort.postMessage({type: 'mount-deeds', html, init}, [inner]),
     height: (height: number) => dashboardPort.postMessage({type: 'deeds-height', height}),
+    access: (status: 'enabled' | 'off' | 'error') => dashboardPort.postMessage({type: 'deeds-access', status}),
   }), [dashboardPort])
   const port = useRef<MessagePort | null>(null)
   const pending = useRef<Record<string, unknown> | null>(null)

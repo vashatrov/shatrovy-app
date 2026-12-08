@@ -509,7 +509,16 @@ window.addEventListener('message', function initialize(event) {
     const dialogBottom = dialog.open ? dialog.getBoundingClientRect().bottom + 12 : 0;
     channel.postMessage({type:'resize', height:Math.max(contentHeight, dialogBottom)});
   };
-  let deedsFrame, viewport={offset:0,height:500}, deedsHeight=0;
+  let deedsFrame, viewport={offset:0,height:500}, deedsHeight=0, deedsAccess='loading', deedsCalendar=null;
+  addEventListener('message',e=>{
+    if(!deedsFrame||e.source!==deedsFrame.contentWindow||e.data?.type!=='deeds:calendar-state'||!Array.isArray(e.data.tasks))return;
+    const next=new Map(e.data.tasks.map(t=>[t.eventId,t]));
+    if(deedsCalendar&&deedsCalendar.size===next.size&&[...next].every(([id,t])=>{
+      const old=deedsCalendar.get(id);return old?.planned===t.planned&&old?.done===t.done;
+    }))return;
+    deedsCalendar=next;
+    renderEvents();
+  });
   const syncDeeds=()=>{
     if(!deedsFrame||!deedsHeight||!deedsFrame.getClientRects().length)return;
     const rect=deedsFrame.getBoundingClientRect();
@@ -522,7 +531,7 @@ window.addEventListener('message', function initialize(event) {
     const slot=document.getElementById('deeds-slot');
     const frame=document.createElement('iframe');
     frame.title='Дела на сегодня';
-    frame.setAttribute('sandbox','allow-scripts allow-forms');
+    frame.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox');
     frame.height=deedsHeight||360;
     frame.addEventListener('load',()=>{
       frame.contentWindow.postMessage(message.init,'*',[inner]);
@@ -814,6 +823,15 @@ document.onclick = event => {
   } else if (addEvent !== undefined) {
     const event = todayEvents()[Number(addEvent)];
     if (!event) return;
+    if (deedsAccess === 'enabled') {
+      if (!deedsCalendar || !deedsFrame) return;
+      const time = event.start.length===10 ? 'Весь день' :
+        calendarTime.format(new Date(event.start)) + '–' + calendarTime.format(new Date(event.end));
+      channel.postMessage({type:'scroll-to-top'});
+      deedsFrame.contentWindow?.postMessage({type:'deeds:calendar-event',event:{id:event.id,title:event.title,time,url:event.url}},'*');
+      return;
+    }
+    if (deedsAccess !== 'off') return;
     const id = eventTaskId(event);
     if (!tasks.some(task => task[0] === id)) {
       const row = [id, event.title, stages[2]];
@@ -964,10 +982,17 @@ function eventRow(event, index) {
   const details = [event.location, event.description].filter(Boolean).map(calendarDetail).filter(Boolean).map(text =>
     '<p class="event-detail">' + esc(text) + '</p>'
   ).join('');
+  const button = label => '<button class="event-add" type="button" data-add-event="' + index + '">' + label + '</button>';
+  const linked=deedsCalendar?.get(event.id);
+  let action='';
+  if (!calendarOffset) {
+    if (deedsAccess==='off') action=entry.plan.includes(eventTaskId(event)) ? '<small>В плане на сегодня</small>' : button('Добавить в план');
+    else if(deedsAccess==='error') action='<small>Дела временно недоступны.</small>';
+    else if(deedsAccess==='enabled'&&deedsCalendar) action=linked?.done ? '<small>Задача выполнена.</small>'+button('Открыть задачу') :
+      linked?.planned ? '<small>В плане на сегодня</small>'+button('Открыть задачу') : button('Добавить в план');
+  }
   return '<article class="event" data-end="' + esc(endAt) + '"><div class="line event-heading"><b>' +
-    timeLabel + '</b>' + link + '</div>' + details +
-    (calendarOffset ? '' : entry.plan.includes(eventTaskId(event)) ? '<small>В плане на сегодня</small>' :
-      '<button class="event-add" type="button" data-add-event="' + index + '">Добавить в план</button>') + '</article>';
+    timeLabel + '</b>' + link + '</div>' + details + action + '</article>';
 }
 function renderEvents() {
   $('events').innerHTML = shownEvents().map(eventRow).join('') ||
@@ -1297,6 +1322,16 @@ function pinControls(offset) {
 channel.onmessage = ({data,ports}) => {
   if (data.type === 'mount-deeds') { mountDeeds(data,ports[0]); return; }
   if (data.type === 'deeds-height') { sizeDeeds(data.height); return; }
+  if (data.type === 'deeds-access') {
+    deedsAccess=data.status;
+    if(deedsAccess!=='enabled') {
+      deedsCalendar=null;deedsFrame?.remove();deedsFrame=null;
+      $('deeds-slot').hidden=true;$('deeds-legacy').hidden=true;
+      document.querySelector('.day-summary').hidden=false;
+      document.querySelector('.day-plan').hidden=false;
+    }
+    renderEvents();return;
+  }
   if (data.type === 'viewport') {
     viewport=data; syncDeeds();
     document.documentElement.style.setProperty('--dashboard-scroll', data.offset + 'px');
