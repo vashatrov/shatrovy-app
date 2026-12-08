@@ -1,9 +1,19 @@
 import { supabase } from '../lib/supabase'
 
-export function FullLoading() {
+export type LoadingLayout = 'tiles' | 'list' | 'board' | 'health' | 'dashboard'
+
+export function FullLoading({ layout = 'list', boot = false }: { layout?: LoadingLayout; boot?: boolean }) {
+  const count = layout === 'tiles' ? 6 : layout === 'board' ? 3 : 4
   return (
-    <div className="sh-center" aria-busy="true">
-      <div className="sh-spinner" role="status" aria-label="Загрузка" />
+    <div className={`sh-skeleton${boot ? ' sh-skeleton-boot' : ''}`} data-layout={layout}
+      aria-busy="true" role="status" aria-label="Загрузка">
+      <div className="sh-skeleton-heading" aria-hidden="true" />
+      {layout !== 'tiles' && <div className="sh-skeleton-controls" aria-hidden="true"><i /><i /><i /></div>}
+      <div className="sh-skeleton-grid" aria-hidden="true">
+        {Array.from({ length: count }, (_, i) => <div className="sh-skeleton-card" key={i}>
+          <i /><i />{layout === 'board' && <><i /><i /></>}
+        </div>)}
+      </div>
     </div>
   )
 }

@@ -186,7 +186,7 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
 
   }
 
-  if (!result) return <FullLoading />
+  if (!result) return <FullLoading layout="dashboard" />
   if (result === 'denied') return <NotFoundPage />
   if (result === 'error') return <FullError message="Не удалось загрузить личный дашборд." onRetry={() => {
     setResult(undefined)

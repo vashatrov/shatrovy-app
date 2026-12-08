@@ -4,7 +4,7 @@ import { supabase } from '../../lib/supabase'
 import { SECTIONS } from '../../lib/sections'
 import { href } from '../../lib/router'
 
-import { usePilotAccess } from '../deeds/Pilot'
+import { usePilotAccess } from '../deeds/usePilotAccess'
 
 const deeds = { key: 'deeds', title: 'Дела', icon: ClipboardList }
 const health = { key: 'health', title: 'Здоровье', icon: HeartPulse }

@@ -726,4 +726,69 @@ html.sh-page-lock body {
 
 #sh-root .sh-health-frame { min-height: 480px; height: calc(100dvh - 60px); }
 #sh-root .sh-health-page .sh-dashboard-header:empty { display: none; }
-@media (max-width: 899px) { #sh-root .sh-health-page .sh-dashboard-header { display: none; } }
+@media (max-width: 899px) {
+  /* Keep the health journal inside the visible shell. Its document owns vertical
+     scrolling; the outer main must not compete with it at the screen edges. */
+  #sh-root .sh-shell:has(.sh-health-page) {
+    --health-canvas: #101010;
+    background: var(--health-canvas);
+    height: min(100%, 100dvh);
+  }
+  html.sh-page-lock:has(#sh-root .sh-health-page),
+  html.sh-page-lock:has(#sh-root .sh-health-page) body,
+  #sh-root:has(.sh-health-page) {
+    background: #101010;
+  }
+  #sh-root .sh-shell:has(.sh-health-page) .sh-mobile-toolbar,
+  #sh-root .sh-main:has(> .sh-health-page) {
+    background: var(--health-canvas);
+  }
+  #sh-root .sh-main:has(> .sh-health-page) {
+    overflow: hidden;
+    padding-bottom: var(--safe-bottom);
+  }
+  #sh-root .sh-health-page { height: 100%; }
+  #sh-root .sh-health-frame { min-height: 0; height: 100%; }
+  #sh-root .sh-health-page .sh-dashboard-header { display: none; }
+}
+
+/* Match the silhouette of the destination rather than hiding the whole app. */
+#sh-root .sh-skeleton {
+  width: min(100%, 900px);
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  margin-inline: auto;
+  padding: var(--space-4) var(--space-2);
+}
+#sh-root .sh-skeleton-boot {
+  padding: calc(var(--safe-top) + 60px) var(--space-4) var(--space-6);
+}
+#sh-root .sh-skeleton-heading,
+#sh-root .sh-skeleton i {
+  display: block;
+  background: var(--color-border);
+  border-radius: var(--radius-pill);
+}
+#sh-root .sh-skeleton-heading { width: 42%; height: 32px; }
+#sh-root .sh-skeleton-controls { display: flex; gap: 8px; }
+#sh-root .sh-skeleton-controls i { width: 44px; height: 34px; }
+#sh-root .sh-skeleton-grid { display: grid; gap: 10px; }
+#sh-root .sh-skeleton-card {
+  display: grid; align-content: center; gap: 9px;
+  min-height: 65px; padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+#sh-root .sh-skeleton-card i { width: 62%; height: 10px; }
+#sh-root .sh-skeleton-card i:nth-child(even) { width: 38%; height: 8px; }
+#sh-root .sh-skeleton[data-layout="tiles"] .sh-skeleton-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#sh-root .sh-skeleton[data-layout="tiles"] .sh-skeleton-card { min-height: 96px; }
+#sh-root .sh-skeleton[data-layout="board"] .sh-skeleton-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#sh-root .sh-skeleton[data-layout="board"] .sh-skeleton-card { min-height: 145px; }
+#sh-root .sh-skeleton:is([data-layout="health"], [data-layout="dashboard"]) .sh-skeleton-card:first-child { min-height: 145px; }
+@media (min-width: 600px) {
+  #sh-root .sh-skeleton[data-layout="tiles"] .sh-skeleton-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #sh-root .sh-skeleton:is([data-layout="health"], [data-layout="dashboard"]) .sh-skeleton-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

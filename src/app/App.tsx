@@ -1,27 +1,36 @@
-import { useEffect } from 'react'
+import { Component, lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { useFamily } from './useFamily'
 import { useRoute } from '../lib/router'
 import { useTheme } from '../lib/theme'
 import { LoginPage } from '../features/auth/LoginPage'
-import { FullError, FullLoading, NoAccess } from '../components/Feedback'
+import { FullError, FullLoading, NoAccess, type LoadingLayout } from '../components/Feedback'
 import { Shell } from '../components/Shell'
-import { Pilot } from '../features/deeds/Pilot'
-import { DashboardPage } from '../features/dashboard/DashboardPage'
-import { HealthPage } from '../features/health/HealthPage'
 import { HomePage } from '../features/home/HomePage'
 import { SectionPage } from '../features/section/SectionPage'
 import { NotFoundPage } from '../features/section/NotFoundPage'
 import { SearchPage } from '../features/search/SearchPage'
-import { ProductsPage } from '../features/products/ProductsPage'
-import { StoragePage } from '../features/storage/StoragePage'
-import { FilmsPage } from '../features/films/FilmsPage'
 import { ToastProvider } from '../components/Toast'
 import { ProfilePage } from '../features/profile/ProfilePage'
+
+const Pilot = lazy(() => import('../features/deeds/Pilot').then(module => ({ default: module.Pilot })))
+
+const DashboardPage = lazy(() => import('../features/dashboard/DashboardPage').then(module => ({ default: module.DashboardPage })))
+
+const HealthPage = lazy(() => import('../features/health/HealthPage').then(module => ({ default: module.HealthPage })))
+
+const ProductsPage = lazy(() => import('../features/products/ProductsPage').then(module => ({ default: module.ProductsPage })))
+
+const StoragePage = lazy(() => import('../features/storage/StoragePage').then(module => ({ default: module.StoragePage })))
+
+const FilmsPage = lazy(() => import('../features/films/FilmsPage').then(module => ({ default: module.FilmsPage })))
 
 export function App({ root }: { root: HTMLElement }) {
   const { state, retry } = useFamily()
   const route = useRoute()
   const theme = useTheme()
+  const layout: LoadingLayout = route.name === 'home' ? 'tiles' :
+    route.name === 'section' && route.key === 'deeds' ? 'board' :
+    route.name === 'section' && (route.key === 'health' || route.key === 'dashboard') ? route.key : 'list'
 
   useEffect(() => {
     root.dataset.theme = theme.dark ? 'dark' : 'light'
@@ -32,7 +41,7 @@ export function App({ root }: { root: HTMLElement }) {
     root.querySelector('.sh-main')?.scrollTo?.(0, 0)
   }, [root, route])
 
-  if (state.status === 'loading') return <FullLoading />
+  if (state.status === 'loading') return <FullLoading layout={layout} boot />
   if (state.status === 'signedOut') return <LoginPage />
   if (state.status === 'error') return <FullError message={state.message} onRetry={() => void retry()} />
   if (state.status === 'noAccess') return <NoAccess email={state.email} />
@@ -64,7 +73,31 @@ export function App({ root }: { root: HTMLElement }) {
   }
   return (
     <ToastProvider>
-      <Shell route={route} householdName={family.householdName}>{page}</Shell>
+      <Shell route={route} householdName={family.householdName}>
+        <SectionLoadBoundary routeKey={route.name === 'section' ? route.key : route.name}>
+          <Suspense fallback={<FullLoading layout={layout} />}>{page}</Suspense>
+        </SectionLoadBoundary>
+      </Shell>
     </ToastProvider>
   )
+}
+
+// A tab kept open across a deployment can reference an old chunk. Never reload
+// automatically (the user may have pending work in a different section).
+class SectionLoadBoundary extends Component<{ children: ReactNode; routeKey: string }, { failed: boolean; routeKey: string }> {
+  state = { failed: false, routeKey: this.props.routeKey }
+  static getDerivedStateFromProps(props: { routeKey: string }, state: { routeKey: string }) {
+    return props.routeKey !== state.routeKey ? { routeKey: props.routeKey, failed: false } : null
+  }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() {
+    if (!this.state.failed) return this.props.children
+    return <div className="sh-center">
+      <div className="sh-card sh-state">
+        <h1 className="sh-section-title">Раздел не открылся</h1>
+        <p className="sh-muted">Проверь интернет или обнови приложение до последней версии.</p>
+        <button className="sh-btn sh-btn-primary" onClick={() => window.location.reload()}>Обновить</button>
+      </div>
+    </div>
+  }
 }

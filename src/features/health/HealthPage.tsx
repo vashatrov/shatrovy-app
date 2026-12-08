@@ -64,7 +64,7 @@ export function HealthPage({ userId }: { userId: string }) {
       preferences:validPreferences(preferences) ? preferences : null}, '*', [port2])
   }
 
-  if (!result) return <FullLoading />
+  if (!result) return <FullLoading layout="health" />
   if (result === 'denied') return <NotFoundPage />
   if (result === 'error') return <FullError message="Не удалось загрузить журнал здоровья." onRetry={() => {
     setResult(undefined); setAttempt(value => value + 1)

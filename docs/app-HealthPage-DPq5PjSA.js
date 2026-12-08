@@ -1,0 +1,483 @@
+import{f as e,g as t,h as n,m as r,p as i,r as a,v as o}from"./app-core-3Drkf8Cn.js";import{a as s,i as c,n as l,o as u,r as d}from"./app-journal-RFx3iMR7.js";var f=o(),p=`<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Здоровье · Шатровы</title>
+<style>
+:root{color-scheme:light;--bg:#f4f2ee;--fg:#222421;--dim:#625f59;--line:#e6e3dc;--paper:#fffdfa;--dark:#252b25;--accent:#3f674b;--green:#517655;--blue:#566c9d;--orange:#946033;--plum:#8c587a;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg)}button,input,textarea,select{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #46745a;outline-offset:3px}h1,h2,h3,p{margin:0}button[hidden],section[hidden]{display:none!important}.frame{max-width:1160px;margin:auto;padding:0 32px 38px}.top{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}.brand{font-weight:730;display:flex;align-items:center;gap:9px;white-space:nowrap}.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:var(--dark);color:white}.tabs,.period{display:flex;gap:3px;border-radius:14px;background:#e9e6df;padding:4px}.tabs button,.period button{border:0;border-radius:10px;min-height:37px;background:transparent;padding:5px 12px;color:#494943;font-weight:650;font-size:13px;white-space:nowrap}.tabs button[aria-pressed=true],.period button[aria-pressed=true]{background:var(--paper);color:var(--fg);box-shadow:0 1px 5px #312c2015}.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:32px 0 22px}.eyebrow{letter-spacing:.15em;font-size:10px;text-transform:uppercase;font-weight:780;color:#5d6457;margin-bottom:8px}.intro h1{font-size:clamp(43px,8vw,68px);font-weight:790;letter-spacing:-.07em;line-height:1}.lead{color:var(--dim);margin-top:11px;max-width:450px;font-size:15px}.primary{border:0;border-radius:13px;background:var(--dark);color:#fff;font-weight:700;min-height:46px;padding:8px 15px;white-space:nowrap}.primary span{font-size:17px;margin-right:3px}.day{display:flex;gap:10px;align-items:center;margin-bottom:14px;color:var(--dim);font-size:13px;font-weight:620}.day input{background:#fffdfa;border:1px solid var(--line);border-radius:11px;padding:6px 8px;min-height:36px;color:var(--fg)}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.metric{border:1px solid var(--line);background:var(--paper);text-align:left;border-radius:19px;min-height:119px;padding:13px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;overflow:hidden}.metric[aria-pressed=true]{border-color:#829181;box-shadow:inset 0 0 0 1px #829181}.metric-title{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700}.icon{width:26px;height:26px;border-radius:9px;display:inline-grid;place-items:center;flex:none}.icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.weight{background:#e5eee2;color:#386044}.sleep{background:#e8ecf7;color:#455d90}.food{background:#f5ebdc;color:#805127}.run{background:#f1e7ee;color:#7a4969}.metric b{font-size:27px;font-weight:780;letter-spacing:-.055em;line-height:1.07}.metric b small{font-size:14px;font-weight:650;letter-spacing:0}.metric small{font-size:12px;color:var(--dim);font-weight:500;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:14px;align-items:start}.card{background:var(--paper);border:1px solid var(--line);border-radius:23px;padding:19px 21px}.cardhead{display:flex;align-items:start;justify-content:space-between;gap:10px}.cardhead h2,.card h2{font-size:22px;letter-spacing:-.045em;line-height:1.2}.sub{color:var(--dim);font-size:13px;margin-top:4px}.period button{font-size:12px;padding:4px 8px;min-height:30px}.chart{display:block;width:100%;margin-top:12px;min-height:166px;max-height:240px}.chart text{font:10.5px -apple-system,sans-serif;fill:var(--dim)}.chart [data-point]{cursor:pointer}.chart [data-point]:focus{outline:none;stroke:#201c18;stroke-width:3px}.chart-foot{color:var(--dim);font-size:12px;min-height:37px;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}.entries{list-style:none;padding:0;margin:13px 0 0}.entries li{display:flex;gap:9px;align-items:flex-start;border-top:1px solid var(--line);padding:10px 0}.entries li>div{flex:1;min-width:0}.entries strong{display:block;font-size:14px;overflow-wrap:anywhere}.entries small{font-size:12px;color:var(--dim)}.edit{background:transparent;border:0;border-radius:9px;min-width:36px;min-height:40px;padding:4px 7px;color:var(--dim);font-size:17px}.soft{border:1px solid var(--line);border-radius:11px;background:var(--paper);min-height:42px;padding:7px 12px;color:var(--fg);font-weight:660;font-size:13px}.under{margin-top:14px}.note{font-size:12px;color:var(--dim);margin:14px 0 0}.dash{max-width:900px;margin:31px auto 0}.dash h1{font-size:48px;line-height:1;letter-spacing:-.06em;margin-bottom:20px}.dash-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}.dash-plan{background:var(--dark);color:white;border-color:transparent}.dash-plan .sub{color:#d8dfd3}.dash-health .metrics{grid-template-columns:repeat(2,minmax(0,1fr));margin:15px 0 0}.dash-health .metric{min-height:105px;background:#f6f4f0;border:0;box-shadow:none}.dash-health .metric b{font-size:22px}.dash-health .metric small{font-size:11px}.banner{text-align:center;margin-top:28px;font-size:11px;color:#66615a}.banner b{color:#454b3f}
+dialog{background:var(--paper);border:1px solid var(--line);border-radius:23px;color:var(--fg);padding:0;width:min(470px,calc(100% - 24px));max-height:90dvh;overflow:auto;box-shadow:0 24px 80px #302c2340}dialog::backdrop{background:#262a2459}form{padding:18px 20px 20px}.form-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.form-head h2{font-size:23px;letter-spacing:-.035em}.close{border:0;background:#edeae4;border-radius:13px;width:42px;height:42px;font-size:23px}.inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.inputs label{display:grid;gap:5px;font-weight:640;font-size:13px;min-width:0}.inputs label.wide{grid-column:1/-1}.inputs :is(input,textarea,select){border-radius:10px;border:1px solid #dcd7ce;background:#f8f6f1;color:var(--fg);min-height:43px;padding:7px 9px;width:100%;min-width:0}.inputs textarea{min-height:64px;resize:vertical}.optional{grid-column:1/-1;color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding-top:8px}.optional summary{cursor:pointer;font-weight:650;margin-bottom:8px}.optional .inputs{margin-top:5px}.save{display:block;margin:16px 0 0 auto}.type{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:15px}.type button{border:1px solid var(--line);border-radius:9px;background:var(--paper);min-height:41px;font-weight:650;font-size:13px}.type button[aria-pressed=true]{background:#e3eae0;border-color:#94a391}.toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:var(--dark);border-radius:13px;color:white;padding:11px 15px;text-align:center;max-width:95vw;z-index:1;font-size:14px}
+@container preview (max-width:700px){.frame{padding:0 14px 24px}.top{min-height:61px}.brand{font-size:13px}.mark{width:29px;height:29px}.tabs button{padding:4px 7px;min-height:33px;font-size:12px}.intro{margin:22px 0 16px;align-items:flex-end;gap:8px}.intro .lead{font-size:13px}.intro .primary{padding:7px 10px;min-height:43px;font-size:13px}.intro .primary span{margin-right:0}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px}.metric{min-height:91px;border-radius:15px;padding:9px 10px;gap:5px}.metric b{font-size:22px}.metric-title{font-size:12px}.icon{width:22px;height:22px}.metric small{font-size:11px}.grid,.dash-grid{grid-template-columns:minmax(0,1fr);gap:10px}.card{padding:14px 13px;border-radius:18px}.card h2{font-size:19px}.chart{min-height:135px;margin-top:5px}.chart-foot{min-height:29px}.day{margin-bottom:10px}.dash h1{font-size:38px}.dash{margin-top:21px}}@container preview (max-width:365px){.intro h1{font-size:40px}.intro .lead{max-width:158px}.brand{gap:4px}.type button{padding:3px}.cardhead{gap:4px}.period button{padding:4px 5px}}
+
+.preview-controls{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 12px;background:#eeebe5;border-bottom:1px solid var(--line);font-size:12px;font-weight:700;color:var(--dim)}
+.preview-controls .period{border:1px solid #e1ddd5}.preview-controls .period button{min-height:36px;padding:4px 12px}
+.preview-scroll{width:100%;overflow-x:auto;padding-bottom:1px}.preview-canvas{container:preview / inline-size;width:100%;min-width:740px;margin:0 auto;background:var(--bg);min-height:calc(100vh - 57px)}
+[data-preview="phone"] .preview-scroll{background:#e8e5df;padding:14px 0 36px}
+[data-preview="phone"] .preview-canvas{width:min(390px,100%);min-width:0;border:1px solid #dcd7ce;border-radius:22px;box-shadow:0 12px 34px #302c231c;overflow:hidden}
+[data-preview="phone"] dialog{width:min(366px,calc(100% - 24px))}
+@media(max-width:420px){[data-preview="phone"] .preview-scroll{padding:0}[data-preview="phone"] .preview-canvas{border:0;border-radius:0;box-shadow:none}}
+
+:root{color-scheme:dark;--bg:#101010;--fg:#f4f3ef;--dim:#b3ada5;--line:#323231;--paper:#191919;--dark:#232323;--accent:#f4aa56}
+.preview-controls{background:#1b1b1a;border-color:var(--line)}.preview-controls .period{border-color:#3a3937}
+.preview-scroll,[data-preview="phone"] .preview-scroll{background:#101010}.preview-canvas{background:#101010}[data-preview="phone"] .preview-canvas{border-color:#363535;box-shadow:0 12px 35px #0007}
+.eyebrow,.banner,.banner b{color:#aaa59c}.mark{background:#282828;color:#eee}.tabs,.period{background:#252524}.tabs button,.period button{color:#b4afa8}.tabs button[aria-pressed=true],.period button[aria-pressed=true]{background:#3a3835;color:#fff;box-shadow:none}
+.metric{background:#191919;border-color:#323231}.day input,.soft{background:#222;border-color:#3a3937}.card{background:#191919}.dash-plan{background:#262523}.dash-health .metric{background:#242423}
+.weight{background:#23352a;color:#a6d5aa}.sleep{background:#282d42;color:#b1c7f7}.food{background:#392e22;color:#e8bc83}.run{background:#3c2938;color:#ecc0e1}
+.icon-add{width:44px;height:44px;min-height:44px;padding:0!important;display:grid;place-items:center;font-size:23px!important;line-height:1}.intro .icon-add,.save{background:#f2eee7;color:#232220}.save:hover,.icon-add:hover{filter:brightness(.88)}
+dialog{background:#1c1c1b}.close{background:#333231;color:#eee}.inputs :is(input,textarea,select){background:#252524;border-color:#464443}.type button{background:#272625}.type button[aria-pressed=true]{background:#3f352a;border-color:#a67548}.toast{background:#f2eee7;color:#232220}
+.health-blocks{display:grid;gap:14px}.tracker{scroll-margin-top:68px;padding:17px 19px}.tracker-head,.tracker-name,.plot-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.tracker-name{justify-content:flex-start}.tracker-name>.icon{width:38px;height:38px;border-radius:12px}.tracker-name>.icon svg{width:20px;height:20px}.tracker h2{font-size:27px}.tracker-content{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.28fr);gap:17px;margin-top:13px}.plot,.log{min-width:0;background:#151515;border:1px solid #2d2c2b;border-radius:15px}.plot{padding:10px 12px 1px}.plot h3{font-size:15px;font-weight:720;letter-spacing:-.02em}.plot .sub{font-size:11px}.plot .period button{font-size:11px;min-height:27px;padding:3px 6px}.plot .chart{min-height:120px;max-height:184px}.plot .chart-foot{min-height:25px;padding-top:6px;color:#b7afa4}.chart-empty{min-height:134px;display:grid;place-items:center;color:var(--dim)}.chart [data-point]:focus{stroke:#fff}
+.table-wrap{position:relative;overflow:auto;max-height:282px;border-radius:15px 15px 0 0;scrollbar-color:#55504b #191918}
+table{width:100%;border-spacing:0;border-collapse:separate;text-align:left;font-size:12px;line-height:1.28}
+th,td{padding:7px 8px;white-space:nowrap;border-bottom:1px solid #31302e}th{position:sticky;top:0;z-index:2;background:#262523;color:#dad2c7;font-weight:720}
+td:nth-child(2){font-weight:650}td:last-child{padding:1px 5px}tr:nth-child(even) td{background:#1a1a1a}tr.highlight td{background:#3d3126}tr:hover td{background:#272522}.table-wrap .edit{min-width:33px;min-height:31px;padding:2px 6px;color:#c5bdb1}
+.table-foot{display:flex;justify-content:space-between;align-items:center;padding:6px 9px;min-height:42px;font-size:11px;color:var(--dim);gap:6px}.table-foot .soft{min-height:30px;font-size:11px;padding:4px 7px}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@container preview (max-width:760px){.tracker-content{grid-template-columns:minmax(0,1fr);gap:8px}.tracker{padding:12px}.tracker h2{font-size:23px}.table-wrap{max-height:275px}.plot h3{font-size:14px}.plot .sub{font-size:11px}.tracker-head .icon-add{width:40px;height:40px;min-height:40px}.tracker-name>.icon{width:30px;height:30px}.plot .chart{max-height:155px}}
+
+.health-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.health-controls .day{margin:0}.layout-control{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:12px;font-weight:650}.layout-control .period button{min-height:36px}
+.health-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:4px;background:#1f1f1e;border:1px solid #343331;border-radius:13px;margin:0 0 12px}.health-tabs button{min-width:0;min-height:44px;background:transparent;color:var(--dim);border:0;border-radius:9px;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 2px}.health-tabs button[aria-pressed=true]{background:#373632;color:var(--fg)}.health-tabs .icon{width:24px;height:24px}
+@container preview (max-width:620px){.health-controls{flex-wrap:wrap;gap:7px}.layout-control{gap:5px}.health-tabs{gap:3px}.health-tabs button{font-size:12px;gap:3px}.health-tabs .icon{width:19px;height:19px}.health-tabs .icon svg{width:13px;height:13px}}
+@container preview (max-width:410px){.layout-control{width:100%;justify-content:space-between}.layout-control .period button{min-height:33px}.health-controls{margin-bottom:9px}}
+
+[hidden]{display:none!important}
+.inputs :is(input,textarea,select),.day input{font-size:16px}
+:root[data-touch-preview], [data-touch-preview] :is(.preview-scroll,.table-wrap,dialog) {touch-action:pan-x pan-y}
+dialog{max-height:min(86dvh,var(--available-height,86dvh));overscroll-behavior:contain}
+.scope-control{display:flex;align-items:center;gap:6px}
+.scope-control .period button{min-height:36px}
+.health-controls{flex-wrap:wrap}
+.log,.table-wrap{min-width:0}
+.table-wrap table{table-layout:auto;min-width:540px}
+.table-wrap th,.table-wrap td{white-space:normal;overflow-wrap:anywhere}
+.table-wrap .go-detail{width:100%;text-align:left;border:0;background:transparent;padding:0;min-height:34px;color:inherit;font-weight:690}
+.table-wrap tr[data-detail-row]{cursor:pointer}
+.table-wrap .detail-arrow{padding-left:4px;color:var(--dim);font-size:15px}
+.table-wrap td:last-child,.table-wrap th:last-child{width:46px;text-align:center;padding:4px 2px}
+.log-empty{padding:14px 12px;color:var(--dim);font-size:13px}
+.entry-details{padding:18px 20px 20px}
+.detail-list{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.detail-list div{background:#242423;border:1px solid #393733;border-radius:10px;padding:8px 10px;overflow-wrap:anywhere;white-space:pre-wrap}
+.detail-list div.detail-wide{grid-column:1/-1}
+.detail-list dt{color:var(--dim);font-size:12px}
+.detail-list dd{margin:2px 0 0;font-weight:660}
+.detail-edit{margin-left:auto}
+@container preview (max-width:760px){.table-wrap table{table-layout:fixed;min-width:0}.table-wrap .secondary-cell{display:none}.table-wrap .date-cell{width:25%}.table-wrap .main-cell{width:39%}.table-wrap .third-cell{width:auto}.table-wrap td:last-child,.table-wrap th:last-child{width:34px}.table-foot .soft{min-height:40px}}
+@container preview (max-width:410px){.scope-control{flex:1;justify-content:flex-end}.scope-control .period button{min-height:38px}.health-controls .day input{max-width:160px}.health-controls .day{font-size:12px}.layout-control{margin-top:3px}}
+
+.health-intro{display:block}
+.health-title{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:clamp(43px,8vw,68px)}
+.health-title h1{font-size:inherit;white-space:nowrap}
+@media (max-width:620px){.health-title{font-size:40px}}
+.health-title .icon-add,.tracker-head .icon-add{width:44px;height:44px;min-height:44px;flex:0 0 44px;border-radius:50%}
+.health-title .icon-add{--button-face:42px;position:relative;isolation:isolate;background:transparent;color:#181818}
+@container preview (max-width:760px){.health-title .icon-add{--button-face:39px}}
+.health-title .icon-add::before{content:'';position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:var(--button-face);aspect-ratio:1;border-radius:50%;background:#e5e5e5;z-index:-1}
+.health-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.health-controls .day{flex:0 0 auto;gap:5px}
+.health-controls .date-caption,.health-controls .control-caption{display:none}
+.health-controls .day input{padding:5px 7px;min-height:44px}
+.view-pickers{display:flex;align-items:center;gap:7px;flex:none}
+.view-pickers .layout-control,.view-pickers .scope-control{margin:0;gap:0;flex:0 0 auto;width:auto}
+.view-pickers .period{gap:1px;padding:2px;border:1px solid #353331;border-radius:25px}
+.view-pickers .period .icon-choice{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border-radius:50%}
+.icon-choice svg,.health-title .icon-add svg,.tracker-head .icon-add svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.health-title .icon-add svg{width:23px;height:23px;stroke-width:1.55}
+@container preview (max-width:365px){.health-controls .day input{font-size:16px;padding:4px;max-width:103px}.health-controls{gap:4px}.view-pickers{gap:4px}}
+.chart-legend{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--dim);font-size:11px;margin:9px 0 0}
+.chart-legend span{display:inline-flex;align-items:center;gap:5px}
+.chart-legend i{width:15px;height:0;border-top:2px solid #e5ad6a}
+.chart-legend span:last-child i{border-top-color:#9ed5aa}
+.food-chart .plot-point:focus{stroke:#fff!important;stroke-width:2!important}
+.wizard-form{padding:17px}
+.wizard-head{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-bottom:12px}
+.wizard-head .close{flex:0 0 44px;width:44px;height:44px;border-radius:50%}
+.wizard-context{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:690}
+.wizard-progress{height:3px;border-radius:3px;background:#383632;margin-bottom:15px}
+.wizard-progress i{display:block;height:100%;border-radius:3px;background:#e5ad6a}
+.wizard-count{font-size:12px;color:var(--dim)}
+#wizard-question{font-size:25px;line-height:1.16;letter-spacing:-.035em;margin:4px 0 6px}
+#wizard-question:focus{outline:none}.toast{z-index:20}
+.wizard-hint,.wizard-error{font-size:13px;color:var(--dim);margin-bottom:12px}
+.wizard-error{color:#ffb4a5;margin:6px 0}
+#wizard-fields{min-width:0}
+.wizard-choice{display:grid;gap:6px}
+.wizard-choice button,.scale-grid button{min-height:48px;background:#272625;color:#eee;border:1px solid #46443f;border-radius:13px;font-weight:680}
+.wizard-choice button[aria-pressed=true],.scale-grid button[aria-pressed=true]{border-color:#e5ad6a;background:#3c3125}
+.scale-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.scale-grid button{min-width:0;padding:0}
+.wizard-actions{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:13px}
+.wizard-actions .soft{min-height:44px}.wizard-actions .primary{margin:0}
+.wizard-summary{margin:0 0 12px;padding:10px 12px;border:1px solid #3c3934;border-radius:13px;background:#252421}
+.wizard-summary div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;overflow-wrap:anywhere;font-size:13px}
+.wizard-summary dt{color:var(--dim)}.wizard-summary dd{margin:0;text-align:right;font-weight:660}
+.wizard-extras{margin-top:11px}.wizard-extras summary{min-height:34px;font-size:13px}
+
+html,body{overscroll-behavior-y:none}
+.preview-canvas{min-width:0;min-height:100vh}
+.health-intro{margin-top:22px}
+#wizard-error[hidden],#edit-error[hidden]{display:none}
+</style></head>
+<body><div class="preview-canvas"><main class="frame">
+<section id="health"><div class="intro health-intro"><p class="eyebrow">Личное пространство</p><div class="health-title"><h1>Здоровье</h1><button class="primary icon-add" type="button" data-add aria-label="Добавить запись" title="Добавить запись"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12m-6-6v12"/></svg></button></div><p class="lead">Бег, вес, сон и питание</p></div>
+<div class="health-controls"><div class="day"><label for="day" class="sr">Дата журнала</label><input id="day" type="date"></div><div class="view-pickers"><div class="scope-control"><div class="period" role="group" aria-label="Записи"><button type="button" class="icon-choice" data-scope="day" aria-label="За день" title="За день" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 4v4m8-4v4M4 10h16"/><circle cx="12" cy="15" r="1"/></svg></button><button type="button" class="icon-choice" data-scope="history" aria-label="История" title="История" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></button></div></div><div class="layout-control"><div class="period" role="group" aria-label="Вид страницы"><button type="button" class="icon-choice" data-layout="overview" aria-label="Все блоки" title="Все блоки" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button><button type="button" class="icon-choice" data-layout="tabs" aria-label="Вкладки" title="Вкладки" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V7a2 2 0 0 1 2-2h3l2 3h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm1 1h14"/></svg></button></div></div></div></div>
+<nav id="health-tabs" class="health-tabs" aria-label="Дневники здоровья" hidden></nav>
+<div id="metrics" class="metrics" aria-label="Дневники"></div>
+<div class="health-blocks" id="health-blocks"></div></section>
+</main></div>
+<dialog id="entry"><form id="form"><header class="form-head"><h2 id="form-title">Новая запись</h2><button class="close" type="button" aria-label="Закрыть" id="close">×</button></header><nav class="type" id="type" aria-label="Тип записи"></nav><div class="inputs" id="fields"></div><p id="edit-error" class="wizard-error" role="alert" hidden></p><button class="primary save" type="submit">Сохранить</button></form></dialog><dialog id="entry-wizard" aria-labelledby="wizard-question"><form class="wizard-form" id="wizard-form">
+<header class="wizard-head"><div class="wizard-context" id="wizard-context"></div><button class="close" type="button" id="wizard-close" aria-label="Закрыть новую запись">×</button></header>
+<div id="wizard-progress" class="wizard-progress" aria-hidden="true"><i></i></div><div class="wizard-count" id="wizard-count"></div>
+<h2 id="wizard-question" tabindex="-1"></h2><p id="wizard-hint" class="wizard-hint"></p><p id="wizard-error" class="wizard-error" role="alert" hidden></p>
+<div id="wizard-fields"></div><div class="wizard-actions"><button class="soft" type="button" id="wizard-back">Назад</button><button class="soft" type="button" id="wizard-skip">Пропустить</button><button class="primary" type="submit" id="wizard-next">Дальше</button></div>
+</form></dialog><dialog id="entry-info" aria-labelledby="entry-info-title"><div class="entry-details"><header class="form-head"><h2 id="entry-info-title">Запись</h2><button class="close" type="button" aria-label="Закрыть детали" id="close-info">×</button></header><dl class="detail-list" id="details"></dl><button type="button" class="primary save detail-edit" id="edit-from-details">Редактировать</button></div></dialog><div class="toast" id="toast" role="status" hidden></div>
+<script>
+const $=q=>document.querySelector(q);
+
+
+const kinds={weight:['Вес','Динамика веса','Замеры за выбранный период','кг','#86b592','<path d="M4 5h16l1 14H3L4 5Z"/><path d="M8 9a4 4 0 0 1 8 0m-4 0 2-2"/>'],sleep:['Сон','Продолжительность сна','Ночь относится к дате пробуждения','ч','#8bacee','<path d="M20 15.8A8 8 0 0 1 8.2 4 8.2 8.2 0 1 0 20 15.8Z"/>'],food:['Питание','Голод и сытость','Средняя оценка за день, по шкале от 0 до 10','балл.','#e5ad6a','<path d="M5 4v5a3 3 0 0 0 6 0V4M8 4v16m10 0V4c-3 2-4 4-4 8h4"/>'],run:['Бег','Дистанция пробежек','Километры по дням. Пульс и каденс в записи.','км','#e69ccd','<circle cx="16" cy="5" r="2"/><path d="m6 11 4-3 4 2 2 4h4m-7-4-3 5-5 3m5-3 4 2 2 3"/>']};
+const data=[];
+const demoDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'}).format(new Date());
+const from=(days,origin=day)=>{const a=new Date(origin+'T12:00:00Z');a.setUTCDate(a.getUTCDate()+days);return a.toISOString().slice(0,10)};
+const duration=(m)=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+let current='weight',day=demoDay,kind='weight',editId=null,screen='health';
+const ranges={weight:30,sleep:30,food:30,run:30}, expanded={};
+let scope='history', detailId=null, returnRow=null;
+const icon=k=>'<i class="icon '+k+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+kinds[k][5]+'</svg></i>';
+const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const dateText=d=>d?new Intl.DateTimeFormat('ru-RU',{month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z')):'';
+const n=(x,max=1)=>Intl.NumberFormat('ru-RU',{maximumFractionDigits:max}).format(x);
+const mins=s=>{const [h,m]=String(s||'0:0').split(':').map(Number);return h*60+(m||0)};
+const durText=s=>{const m=mins(s);return (Math.floor(m/60)?Math.floor(m/60)+' ч ':'')+(m%60)+' мин'};
+const second=s=>{const [m,t]=String(s||'0:0').split(':').map(Number);return m*60+(t||0)};
+function pace(r){if(!r.km||(!r.dur&&r.paceSeconds==null))return ''; const t=r.paceSeconds??Math.round(second(r.dur)/Number(r.km));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' /км'}
+function journal(k,d){return data.filter(r=>r.kind===k&&r.date===d).sort((a,b)=>(a.time||'').localeCompare(b.time||''))}
+function latest(k,d){return data.filter(r=>r.kind===k&&r.date<=d&&(k!=='weight'||r.weight!=null)).sort((a,b)=>a.date.localeCompare(b.date)).at(-1)}
+function metric(k,d,scope){
+ const r=latest(k,d), calls=journal('food',d).length, record=journal(k,d).length;
+ let total=k==='weight'&&r?n(r.weight)+' <small>кг</small>':k==='sleep'&&r?durText(r.dur):k==='run'&&r?n(r.km,2)+' <small>км</small>':k==='food'?(calls?calls+' <small>'+ (calls===1?'запись':calls<5?'записи':'записей')+'</small>':'—'):'—';
+ const label=k==='food'?(calls?'За выбранный день':'Нет записей за день'):r?(record?(k==='run'?'Пробежка за день':'Запись за день'):'Последняя · '+dateText(r.date)):'Пока нет записей';
+ return '<button class="metric" data-metric="'+k+'" '+(scope==='health'?'aria-label="К блоку: '+kinds[k][0]+'"':'')+'><span class="metric-title">'+icon(k)+kinds[k][0]+'</span><b>'+total+'</b><small>'+label+'</small></button>';
+}
+const tableLabels={
+ weight:['Дата','Вес, кг','Настроение','Энергия','Жир, %','Мышцы, кг','Талия, см'],
+ sleep:['Дата','Лёг','Встал','Сон','Состояние','Комментарий'],
+ food:['Когда','Что ел','Голод до','Сытость после','Состояние'],
+ run:['Дата','Тип','Км','Время','Темп /км','Пульс','Каденс','Комментарий']
+};
+function cells(r){
+ const d=dateText(r.date);
+ if(r.kind==='weight')return [d,r.weight!=null?n(r.weight):null,r.mood,r.energy,r.fat!=null?n(r.fat):null,r.muscle!=null?n(r.muscle):null,r.waist!=null?n(r.waist):null];
+ if(r.kind==='sleep')return [d,r.bed,r.wake,r.dur?durText(r.dur):null,r.state,r.note];
+ if(r.kind==='food')return [d+(r.time?' · '+r.time:''),r.meal,r.hunger,r.full,r.state];
+ return [d,r.type,n(r.km,2),r.dur,pace(r).replace(' /км',''),r.pulse,r.cadence,r.note];
+}
+const kindList=['run','weight','sleep','food'];
+
+let journalLayout=matchMedia('(max-width:760px)').matches?'tabs':'overview',activeJournal='run';
+let parentPort,pendingSave=null,requestCounter=0;
+window.addEventListener('message',function init(event){
+ if(event.source!==parent||event.data?.type!=='health:init'||!event.ports[0])return;
+ window.removeEventListener('message',init);parentPort=event.ports[0];
+ const p=event.data.preferences;
+ if(p){if(['overview','tabs'].includes(p.layout))journalLayout=p.layout;if(kindList.includes(p.journal))current=activeJournal=p.journal;}
+ if(Array.isArray(event.data.entries))data.splice(0,data.length,...event.data.entries);
+ if(/^\\d{4}-\\d{2}-\\d{2}$/.test(event.data.day))day=event.data.day;
+ parentPort.onmessage=({data:r})=>{
+  if(r?.type!=='saved'||!pendingSave||pendingSave.request!==r.request)return;
+  const {dialog,error}=pendingSave;
+  pendingSave=null;dialog.querySelectorAll('button').forEach(b=>b.disabled=false);
+  if(!r.entry){error.hidden=false;error.textContent=r.message||'Не удалось сохранить';return;}
+  const i=data.findIndex(x=>x.id===r.entry.id);
+  if(i<0)data.unshift(r.entry);else data[i]=r.entry;
+  day=r.entry.date;current=activeJournal=r.entry.kind;rememberLayout();
+  dialog.close();draw();toast(i<0?'Запись сохранена.':'Изменения сохранены.');
+ };
+ draw();
+});
+function rememberLayout(){parentPort?.postMessage({type:'preferences',layout:journalLayout,journal:activeJournal});}
+function persistEntry(dialog,error,entry){
+ if(pendingSave)return;
+ if(!parentPort){error.hidden=false;error.textContent='Журнал не подключился. Обнови страницу.';return;}
+ const request=++requestCounter;
+ error.hidden=true;pendingSave={request,dialog,error};
+ dialog.querySelectorAll('button').forEach(b=>b.disabled=true);
+ parentPort.postMessage({type:'save',request,entry});
+}
+function secureId(){
+ const b=crypto.getRandomValues(new Uint8Array(16));
+ b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;
+ return [...b].map((x,i)=>([4,6,8,10].includes(i)?'-':'')+x.toString(16).padStart(2,'0')).join('');
+}
+
+const kindNotes={run:'Тренировки: дистанция, темп, время и пульс.',weight:'Замеры, самочувствие и состав тела.',sleep:'Когда лёг, когда встал и как себя чувствовал.',food:'Что ел, сколько был голоден и как себя чувствовал.'};
+
+
+function scoreScale(values,{minimum=-Infinity,maximum=Infinity,minStep=.1}={}){
+ const low=Math.min(...values),high=Math.max(...values);
+ const target=Math.max(minStep,(high-low)/4);
+ const power=10**Math.floor(Math.log10(target));
+ const multiple=[1,2,2.5,5,10].find(v=>v*power>=target-1e-10);
+ const step=multiple*power;
+ let lo=Math.max(minimum,Math.floor((low+1e-9)/step)*step),hi=Math.min(maximum,Math.ceil((high-1e-9)/step)*step);
+ if(hi-lo<step*1.5){
+  const center=(hi+lo)/2;
+  lo=Math.max(minimum,Math.floor(center/step+1e-9)*step-step);
+  hi=Math.min(maximum,Math.ceil(center/step-1e-9)*step+step);
+  if(hi-lo<step*1.5){
+   if(lo===minimum)hi=Math.min(maximum,lo+2*step);
+   else lo=Math.max(minimum,hi-2*step);
+  }
+ }
+ const ticks=Array.from({length:Math.round((hi-lo)/step)+1},(_,i)=>Number((lo+i*step).toFixed(3)));
+ return {lo,hi,ticks};
+}
+function foodChart(){
+ const range=ranges.food, cols=[['hunger','Голод до','#e5ad6a'],['full','Сытость после','#9ed5aa']];
+ const dates=Array.from({length:range},(_,i)=>from(i-range+1,day));
+ const vals=dates.map((d,i)=>{const a=journal('food',d);return {d,i,score:cols.map(([k])=>{
+  const v=a.map(r=>r[k]).filter(x=>x!=null&&x!==''&&Number.isFinite(Number(x))).map(Number);
+  return v.length?v.reduce((s,z)=>s+z,0)/v.length:null;
+ })}});
+ if(!vals.some(p=>p.score.some(v=>v!==null)))return '<p class="chart-empty">Пока нет оценок голода и сытости за этот период.</p>';
+ const bounds=scoreScale(vals.flatMap(p=>p.score).filter(v=>v!==null),{minimum:0,maximum:10,minStep:.5});
+ const X=i=>32+i*291/(range-1), Y=v=>143-(v-bounds.lo)/(bounds.hi-bounds.lo)*123;
+ let svg='<svg class="chart food-chart" viewBox="0 0 335 171" role="group" aria-label="Средний голод и сытость по дням">';
+ for(const v of bounds.ticks)svg+='<path d="M31 '+Y(v)+'H324" stroke="#42413d" stroke-dasharray="3 4"/><text x="1" y="'+(Y(v)+3)+'" data-axis-tick>'+n(v,2)+'</text>';
+ cols.forEach(([,label,color],j)=>{
+  let prev=null,segments='',bridges='';
+  for(const p of vals){
+   const v=p.score[j];if(v===null)continue;
+   if(prev){const pair='M'+X(prev.i)+' '+Y(prev.score[j])+'L'+X(p.i)+' '+Y(v);if(p.i-prev.i>1)bridges+=pair;else segments+=pair;}
+   prev=p;
+  }
+  if(segments)svg+='<path d="'+segments+'" stroke="'+color+'" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+  if(bridges)svg+='<path data-missing-bridge d="'+bridges+'" stroke="'+color+'" stroke-width="1.75" opacity=".8" fill="none" stroke-dasharray="4 4" pointer-events="none"/>';
+  for(const p of vals){const v=p.score[j];if(v===null)continue;svg+='<circle class="plot-point" cx="'+X(p.i)+'" cy="'+Y(v)+'" r="'+(range>30?2.3:3.3)+'" fill="'+color+'" stroke="#191919" tabindex="0" role="button" aria-label="'+label+': '+n(v)+' из 10, '+dateText(p.d)+'" data-point="'+p.d+'" data-point-key="food"/>';}
+ });
+ for(const i of [0,Math.floor(range/2),range-1])svg+='<text x="'+X(i)+'" y="166" text-anchor="'+(i===range-1?'end':i===0?'start':'middle')+'">'+dateText(dates[i])+'</text>';
+ const last=vals.findLast(p=>p.score.some(v=>v!==null));
+ const summary=last.score.map((v,i)=>v===null?'':cols[i][1]+' '+n(v)).filter(Boolean).join(' · ');
+ return '<div class="chart-legend"><span><i></i>Голод до</span><span><i></i>Сытость после</span></div>'+svg+'</svg><p class="chart-foot">'+dateText(last.d)+' · '+summary+'<br>Пунктир соединяет дни с оценками; в пропусках оценок нет.</p>';
+}
+function chartFor(key){
+ if(key==='food')return foodChart();
+ const k=kinds[key], range=ranges[key];
+ const dates=Array.from({length:range},(_,i)=>from(i-range+1,day));
+ const vals=dates.map((d,i)=>{const a=journal(key,d).filter(r=>key==='weight'?r.weight!=null:key==='sleep'?!!r.dur:true);return {d,i,v:!a.length?null:key==='weight'?Number(a.at(-1).weight):key==='sleep'?mins(a.at(-1).dur)/60:key==='run'?a.reduce((s,x)=>s+Number(x.km),0):a.length}});
+ const points=vals.filter(x=>x.v!==null);
+ if(!points.length)return '<p class="chart-empty">Нет записей за этот период</p>';
+ const line=key==='weight'||key==='sleep', vs=points.map(p=>p.v);
+ const tight=key==='weight'?scoreScale(vs,{minStep:.2}):null;
+ let lo=tight?tight.lo:line?Math.floor(Math.min(...vs)-.25):0,hi=tight?tight.hi:Math.ceil(Math.max(...vs)+.2);if(!tight&&hi-lo<1)hi=lo+1;
+ const X=i=>39+i/(range-1)*283,Y=v=>142-(v-lo)/(hi-lo)*117;
+ let svg='<svg class="chart" viewBox="0 0 335 170" role="group" aria-label="'+k[1]+'">';
+ const ticks=tight?.ticks??Array.from({length:4},(_,i)=>lo+(hi-lo)*i/3);
+ for(const v of ticks){const y=Y(v);svg+='<path d="M37 '+y+'H325" stroke="#42413d" stroke-dasharray="3 4"/><text x="0" y="'+(y+3)+'" data-axis-tick>'+n(v,tight?2:1)+(key==='sleep'?' ч':'')+'</text>';}
+ if(line){const d=points.map(p=>X(p.i)+','+Y(p.v)).join(' ');svg+='<polygon points="'+X(points[0].i)+',142 '+d+' '+X(points.at(-1).i)+',142" fill="'+k[4]+'" opacity=".14"/><polyline points="'+d+'" stroke="'+k[4]+'" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';}
+ for(const p of points){const x=X(p.i),y=Y(p.v);const a=' data-point="'+p.d+'" data-point-key="'+key+'" role="button" tabindex="0" aria-label="'+dateText(p.d)+': '+n(p.v,key==='run'?2:1)+' '+k[3]+'" fill="'+k[4]+'"';if(line)svg+='<circle cx="'+x+'" cy="'+y+'" r="'+(p.d===day?5.8:range>30?2.1:3.5)+'" stroke="#1b1b1a" stroke-width="1"'+a+'/>';else{const w=Math.min(19,270/range);svg+='<rect x="'+(x-w/2)+'" y="'+y+'" width="'+w+'" height="'+(142-y)+'" rx="2"'+a+'/>';}}
+ for(const i of [0,Math.floor(range/2),range-1])svg+='<text x="'+X(i)+'" y="165" text-anchor="'+(i===range-1?'end':i===0?'start':'middle')+'">'+dateText(dates[i])+'</text>';
+ const last=points.at(-1);
+ return svg+'</svg><p class="chart-foot">Последняя запись в периоде: '+dateText(last.d)+' · '+n(last.v,key==='run'?2:1)+' '+k[3].replace(/\\.$/,'')+'.</p>';
+
+}
+const columns={
+ run:[[0,'Дата'],[2,'Км'],[4,'Темп /км'],[1,'Тип'],[3,'Время'],[5,'Пульс'],[6,'Каденс'],[7,'Комментарий']],
+ weight:[[0,'Дата'],[1,'Вес, кг'],[3,'Энергия'],[2,'Настроение'],[4,'Жир, %'],[5,'Мышцы, кг'],[6,'Талия, см']],
+ sleep:[[0,'Дата'],[3,'Сон'],[4,'Состояние'],[1,'Лёг'],[2,'Встал'],[5,'Комментарий']],
+ food:[[0,'Когда'],[1,'Что ел'],[2,'Голод до'],[3,'Сытость после'],[4,'Состояние']]
+};
+function tableFor(key){
+ const cols=columns[key], classes=['date-cell','main-cell','third-cell'];
+ const rows=data.filter(r=>r.kind===key&&(scope==='day'?r.date===day:r.date<=day)).sort((a,b)=>b.date.localeCompare(a.date)||(b.time||'').localeCompare(a.time||''));
+ const show=scope==='day'||expanded[key]?rows:rows.slice(0,3);
+ const empty=scope==='day'?'Нет записей за '+dateText(day):'Нет записей до выбранной даты';
+ if(!show.length)return '<p class="log-empty">'+empty+'</p>';
+ const expl=scope==='day'?'За '+dateText(day):'По '+dateText(day)+' включительно';
+ return '<div class="table-wrap" tabindex="0" role="region" aria-label="'+kinds[key][0]+' — таблица записей"><table><thead><tr>'+cols.map(([,label],i)=>'<th scope="col" class="'+(classes[i]||'secondary-cell')+'">'+label+'</th>').join('')+'<th scope="col"><span class="sr">Детали</span></th></tr></thead><tbody>'+
+ show.map(r=>{const values=cells(r);return '<tr data-detail-row="'+esc(r.id)+'">'+cols.map(([j],i)=>'<td class="'+(classes[i]||'secondary-cell')+'">'+(i===1?'<button class="go-detail" type="button" data-details="'+esc(r.id)+'" aria-label="Открыть запись: '+esc((key==='food'?r.meal:values[j])+' · '+dateText(r.date))+'">'+esc(values[j]??'—')+'</button>':esc(values[j]??'—'))+'</td>').join('')+'<td class="detail-arrow" aria-hidden="true">›</td></tr>'}).join('')+
+ '</tbody></table></div><div class="table-foot"><span>'+expl+' · '+(scope==='day'?show.length:show.length+' из '+rows.length)+'</span>'+(scope==='history'&&rows.length>3?'<button class="soft" type="button" data-expand="'+key+'">'+(expanded[key]?'Свернуть историю':'Вся история')+'</button>':'')+'</div>';
+}
+function showDetails(id,source){
+ const r=data.find(x=>x.id===id);if(!r)return;
+ detailId=id;returnRow=source;
+ $('#entry-info-title').textContent=kinds[r.kind][0]+' · '+dateText(r.date);
+ const vs=cells(r);
+ const extra=r.kind==='weight'?[['ИМТ',r.bmi],['Бёдра, см',r.hips],['Бицепс, см',r.biceps],['Нога, см',r.leg],['Комментарий',r.note]]:[];
+ const fields=[...tableLabels[r.kind].map((k,i)=>[k,vs[i]]),...extra];
+ $('#details').innerHTML=fields.filter(([,v])=>v!==undefined&&v!==null&&v!=='').map(([k,v])=>'<div class="'+(k==='Комментарий'||k==='Что ел'?'detail-wide':'')+'"><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('');
+ $('#entry-info').showModal();
+}
+$('#close-info').onclick=()=>$('#entry-info').close();
+$('#entry-info').addEventListener('close',()=>{if(!$('#entry').open)returnRow?.focus({preventScroll:true});});
+$('#edit-from-details').onclick=()=>{
+ const id=detailId,r=data.find(x=>x.id===id);if(!r)return;
+ $('#entry-info').close();showForm(r.kind,id);
+};
+function sectionFor(key){
+ const k=kinds[key];
+ return '<section class="card tracker" id="block-'+key+'" aria-labelledby="heading-'+key+'"><header class="tracker-head"><div class="tracker-name">'+icon(key)+'<div><h2 id="heading-'+key+'">'+k[0]+'</h2><p class="sub">'+kindNotes[key]+'</p></div></div><button class="soft icon-add" type="button" data-add-key="'+key+'" aria-label="Добавить: '+k[0].toLowerCase()+'" title="Добавить: '+k[0].toLowerCase()+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></header>'+
+ '<div class="tracker-content"><div class="plot"><div class="plot-head"><div><h3>'+k[1]+'</h3><p class="sub">'+k[2]+'</p></div><div class="period" aria-label="Период: '+k[0]+'">'+[7,30,90].map(n=>'<button data-range="'+n+'" data-range-key="'+key+'" aria-pressed="'+(ranges[key]===n)+'">'+n+' д</button>').join('')+'</div></div>'+chartFor(key)+'</div><div class="log">'+tableFor(key)+'</div></div></section>';
+}
+function draw(){
+
+ $('#day').value=day;
+ document.querySelectorAll('[data-scope]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.scope===scope)));
+ const separate=journalLayout==='tabs';
+ document.querySelectorAll('[data-layout]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.layout===journalLayout)));
+ $('#metrics').hidden=separate;
+ $('#health-tabs').hidden=!separate;
+ $('#health-tabs').innerHTML=kindList.map(k=>'<button type="button" data-journal-tab="'+k+'" aria-pressed="'+(k===activeJournal)+'">'+icon(k)+kinds[k][0]+'</button>').join('');
+ $('#metrics').innerHTML=separate?'':kindList.map(k=>metric(k,day,'health')).join('');
+ $('#health-blocks').innerHTML=(separate?[activeJournal]:kindList).map(sectionFor).join('');
+}
+const field=(label,key,t,value,more='',wide=false)=>'<label class="'+(wide?'wide':'')+'">'+label+(t==='textarea'?'<textarea name="'+key+'">'+esc(value)+'</textarea>':'<input type="'+t+'" name="'+key+'" value="'+esc(value)+'" '+more+'>')+'</label>';
+const select=(label,key,opts,value)=>'<label>'+label+'<select name="'+key+'">'+opts.map(x=>'<option '+(x===value?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>';
+function showForm(k,id){
+ kind=k;editId=id;const r=data.find(x=>x.id===id)??{};
+ $('#edit-error').hidden=true;
+ $('#form-title').textContent=id?'Редактировать запись':'Новая запись';
+ $('#type').hidden=true;$('#type').replaceChildren();
+ let html=field(k==='sleep'?'Дата пробуждения':'Дата','date','date',r.date||day,'required',true);
+ if(k==='weight')html+=field('Вес, кг','weight','number',r.weight,'min="1" max="499" step=".01"')+field('Настроение','mood','text',r.mood)+field('Энергия','energy','text',r.energy,'',true);
+ if(k==='sleep')html+=field('Лёг','bed','time',r.bed,'required')+field('Встал','wake','time',r.wake,'required')+select('Состояние','state',[...new Set(['Не указано','Выспался','Почти выспался','Норм','Не выспался',r.state].filter(Boolean))],r.state||'Не указано');
+ if(k==='food')html+=field('Время','time','time',r.time)+field('Что ел','meal','text',r.meal,'required',true)+field('Голод до','hunger','number',r.hunger,'min="0" max="10"')+field('Сытость после','full','number',r.full,'min="0" max="10"')+field('Состояние','state','text',r.state,'',true);
+ if(k==='run')html+=select('Тип','type',[...new Set(['Не указано','Улица','Дорожка','Другое',r.type].filter(Boolean))],r.type||'Не указано')+field('Дистанция, км','km','number',r.km,'required min="0.05" step=".01"')+field('Время, мин:сек','dur','text',r.dur,'pattern="[0-9]{1,3}:[0-5][0-9]" placeholder="35:00"')+field('Средний пульс','pulse','number',r.pulse,'min="1" max="299"')+field('Каденс, шаг/мин','cadence','number',r.cadence,'min="1" max="399"');
+ if(k==='weight')html+='<details class="optional"><summary>Состав тела и замеры</summary><div class="inputs">'+[['Жир, %','fat'],['Мышечная масса, кг','muscle'],['Талия, см','waist'],['Бёдра, см','hips'],['Бицепс, см','biceps'],['Нога, см','leg'],['ИМТ','bmi']].map(([label,key])=>field(label,key,'number',r[key],'step=".1" min="0"')).join('')+'</div></details>';
+ if(k!=='food')html+=field('Комментарий','note','textarea',r.note,'',true);
+ $('#fields').innerHTML=html;if(!$('#entry').open)$('#entry').showModal();
+}
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(window.tid);window.tid=setTimeout(()=>el.hidden=true,2600)}
+
+$('#form').onsubmit=e=>{
+ e.preventDefault();
+ const existing=data.find(x=>x.id===editId);if(!existing)return;
+ const x=Object.fromEntries(new FormData(e.target));
+ persistEntry($('#entry'),$('#edit-error'),{...existing,...x,id:editId,kind,revision:existing.revision});
+};
+
+const W=$('#entry-wizard'), WF=$('#wizard-form');
+let wiz;
+const fieldStep=(title,hint,make,validate)=>({title,hint,make,validate});
+const choiceStep=(title,hint,key,values,scale=false)=>({title,hint,key,values,scale});
+const wizardInput=(label,key,type,d,attr='',wide=true)=>field(label,key,type,d[key],attr,wide);
+const moodStates=['Не указано','Выспался','Почти выспался','Норм','Не выспался'];
+const scaled=Array.from({length:11},(_,i)=>String(i));
+const wizardSteps={
+ run:[
+  choiceStep('Какой был бег?','Выбери тип пробежки.','type',['Улица','Дорожка','Другое']),
+  fieldStep('Какая дистанция?','Например, 4,5 км.',d=>wizardInput('Дистанция, км','km','number',d,'required inputmode="decimal" min="0.05" step=".01" placeholder="4,5"')),
+  fieldStep('Сколько бежал?','Укажи минуты и секунды.',d=>wizardInput('Минуты','runMin','number',d,'required inputmode="numeric" min="0" max="999" step="1"',false)+wizardInput('Секунды','runSec','number',d,'required inputmode="numeric" min="0" max="59" step="1"',false),
+    d=>Number(d.runMin)*60+Number(d.runSec)>0?'':'Время пробежки должно быть больше нуля.'),
+ ],
+ weight:[fieldStep('Сколько весишь?','Запиши результат взвешивания.',d=>wizardInput('Вес, кг','weight','number',d,'required inputmode="decimal" min="1" max="499" step=".1"'))],
+ sleep:[
+  fieldStep('Во сколько лёг?','Укажи время отхода ко сну.',d=>wizardInput('Лёг','bed','time',d,'required')),
+  fieldStep('Во сколько встал?','Запись относится к дате пробуждения.',d=>wizardInput('Встал','wake','time',d,'required'),d=>d.bed===d.wake?'Время сна и пробуждения должно различаться.':'')
+ ],
+ food:[
+  fieldStep('Что ты ел?','Достаточно короткого описания.',d=>wizardInput('Что ел','meal','text',d,'required maxlength="240" placeholder="Например, творог и груша"')),
+  choiceStep('Насколько был голоден?','0 — совсем не голоден, 10 — очень голоден.','hunger',scaled,true),
+  choiceStep('Насколько наелся?','0 — совсем не сыт, 10 — полностью сыт.','full',scaled,true)
+ ]
+};
+function openWizard(k=null){
+ wiz={k,index:0,d:{date:day,runSec:'0'},fromPicker:!k,id:secureId()};
+ renderWizard(false);W.showModal();$('#wizard-question').focus({preventScroll:true});
+}
+function wizardSummary(k,d){
+ const pairs=k==='run'?[['Тип',d.type],['Дистанция',n(d.km,2)+' км'],['Время',duration(+d.runMin*60 + +d.runSec)]]
+  :k==='weight'?[['Вес',n(d.weight)+' кг']]
+  :k==='sleep'?[['Лёг',d.bed],['Встал',d.wake],['Продолжительность',durText(duration((mins(d.wake)-mins(d.bed)+1440)%1440))]]
+  :[['Что ел',d.meal],['Голод до',d.hunger===undefined?'—':d.hunger+' / 10'],['Сытость после',d.full===undefined?'—':d.full+' / 10']];
+ return '<dl class="wizard-summary">'+pairs.map(([label,val])=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(val)+'</dd></div>').join('')+'</dl>';
+}
+function wizardReview(k,d){
+ const more=(label,key,type,attrs='',wide=false)=>wizardInput(label,key,type,d,attrs,wide);
+ const extras=k==='run'?more('Средний пульс','pulse','number','min="1" max="299" inputmode="numeric"')+more('Каденс, шаг/мин','cadence','number','min="1" max="399" inputmode="numeric"')+more('Комментарий','note','textarea','',true)
+  :k==='weight'?more('Настроение','mood','text')+more('Энергия','energy','text')+['Жир, %','Мышечная масса, кг','Талия, см','Бёдра, см','Бицепс, см','Нога, см'].map((label,i)=>more(label,['fat','muscle','waist','hips','biceps','leg'][i],'number','min="0" step=".1" inputmode="decimal"')).join('')+more('Комментарий','note','textarea','',true)
+  :k==='sleep'?select('Состояние','state',moodStates,d.state||moodStates[0])+more('Комментарий','note','textarea','',true)
+  :more('Время','time','time')+more('Состояние','state','text','',true);
+ return wizardSummary(k,d)+'<div class="inputs">'+more(k==='sleep'?'Дата пробуждения':'Дата записи','date','date','required',true)+'</div><details class="optional wizard-extras"'+(wiz.extras?' open':'')+'><summary>Дополнительно</summary><div class="inputs">'+extras+'</div></details>';
+}
+function renderWizard(focus=true){
+ const {k,index,d}=wiz,steps=k?wizardSteps[k]:[], step=steps[index], review=!!k&&!step;
+ $('#wizard-context').innerHTML=k?icon(k)+esc(kinds[k][0]):'Дневники здоровья';
+ $('#wizard-progress').hidden=!k;$('#wizard-count').hidden=!k;
+ if(k){$('#wizard-progress i').style.width=((index+1)/(steps.length+1)*100)+'%';$('#wizard-count').textContent='Шаг '+(index+1)+' из '+(steps.length+1);}
+ $('#wizard-question').textContent=k?(step?.title||'Проверь запись'):'Что записать?';
+ $('#wizard-hint').textContent=k?(step?.hint||'Можно изменить дату и добавить детали.'):'Выбери дневник.';
+ $('#wizard-error').hidden=true;
+ $('#wizard-back').hidden=!k||(!wiz.fromPicker&&index===0);
+ $('#wizard-skip').hidden=!step?.scale;
+ $('#wizard-next').hidden=!k||!!step?.values;
+ $('#wizard-next').textContent=review?'Сохранить':'Дальше';
+ $('#wizard-fields').innerHTML=!k?'<div class="wizard-choice">'+kindList.map(x=>'<button type="button" data-wizard-kind="'+x+'">'+esc(kinds[x][0])+'</button>').join('')+'</div>'
+  :review?wizardReview(k,d)
+  :step.values?'<div class="'+(step.scale?'scale-grid':'wizard-choice')+'">'+step.values.map(v=>'<button type="button" data-wizard-value="'+esc(v)+'" aria-pressed="'+(d[step.key]===v)+'">'+esc(v)+'</button>').join('')+'</div>'
+  :'<div class="inputs">'+step.make(d)+'</div>';
+ if(focus){W.scrollTop=0;$('#wizard-question').focus({preventScroll:true});}
+}
+function rememberWizard(){
+ const details=W.querySelector('.wizard-extras');
+ if(details)wiz.extras=details.open;
+ Object.assign(wiz.d,Object.fromEntries(new FormData(WF)));
+}
+WF.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(!b)return;
+ if(b.dataset.wizardKind){
+  if(wiz.k!==b.dataset.wizardKind)wiz={...wiz,k:b.dataset.wizardKind,index:0,d:{date:wiz.d.date,runSec:'0'},extras:false};
+  renderWizard();return;
+ }
+ if(b.dataset.wizardValue!==undefined){const t=wizardSteps[wiz.k][wiz.index];wiz.d[t.key]=b.dataset.wizardValue;wiz.index++;renderWizard();}
+});
+WF.onsubmit=e=>{
+ e.preventDefault();
+ if(!wiz.k)return;
+ const step=wizardSteps[wiz.k][wiz.index];
+ if(step?.values)return;
+ rememberWizard();
+ if(step){const error=step.validate?.(wiz.d);if(error){$('#wizard-error').hidden=false;$('#wizard-error').textContent=error;return;}wiz.index++;renderWizard();return;}
+ const x={...wiz.d}, k=wiz.k;
+ if(k==='run'){x.dur=duration(+x.runMin*60 + +x.runSec);}
+ delete x.runMin;delete x.runSec;
+ persistEntry(W,$('#wizard-error'),{...x,id:wiz.id,kind:k,revision:null});
+};
+WF.addEventListener('invalid',e=>{const panel=e.target.closest('details');if(panel)panel.open=true;},true);
+$('#wizard-back').onclick=()=>{rememberWizard();if(wiz.index>0)wiz.index--;else wiz.k=null;renderWizard();};
+$('#wizard-skip').onclick=()=>{const t=wizardSteps[wiz.k][wiz.index];delete wiz.d[t.key];wiz.index++;renderWizard();};
+$('#wizard-close').onclick=()=>W.close();
+$('#close').onclick=()=>$('#entry').close();
+$('#day').onchange=e=>{if(e.target.value){day=e.target.value;draw()}};
+function pickPoint(key,d){
+ day=d;scope='day';draw();
+ $('#block-'+key+' .log')?.scrollIntoView({block:'nearest'});
+}
+document.addEventListener('keydown',e=>{if(e.target?.dataset?.point&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickPoint(e.target.dataset.pointKey,e.target.dataset.point)}});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,[data-point]');
+ if(!b){const row=e.target.closest('[data-detail-row]');if(row)showDetails(row.dataset.detailRow,row.querySelector('button'));return;}
+ if(b.dataset.details){showDetails(b.dataset.details,b);return;}
+ if(b.dataset.scope){scope=b.dataset.scope;draw();return;}
+ if(b.dataset.layout){
+  journalLayout=b.dataset.layout;rememberLayout();draw();return;
+ }
+ if(b.dataset.journalTab){
+  current=activeJournal=b.dataset.journalTab;rememberLayout();draw();$('#health-tabs [data-journal-tab="'+activeJournal+'"]').focus({preventScroll:true});return;
+ }
+ if(b.dataset.metric){
+  current=activeJournal=b.dataset.metric;
+  $('#block-'+current)?.scrollIntoView({block:'start'});
+ }
+ if(b.dataset.range){ranges[b.dataset.rangeKey]=+b.dataset.range;draw()}
+ if(b.dataset.expand){expanded[b.dataset.expand]=!expanded[b.dataset.expand];draw()}
+ if(b.dataset.point)pickPoint(b.dataset.pointKey,b.dataset.point);
+ if(b.hasAttribute('data-add'))openWizard();
+ if(b.dataset.addKey)openWizard(b.dataset.addKey);
+ if(b.dataset.edit){const r=data.find(r=>r.id===b.dataset.edit);if(r)showForm(r.kind,r.id)}
+});
+if(matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints>1){
+ document.documentElement.dataset.touchPreview='';
+ for(const type of ['gesturestart','gesturechange']) document.addEventListener(type,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+}
+for(const selector of ['#entry','#entry-wizard']) $(selector).addEventListener('cancel',e=>{if(pendingSave?.dialog===e.target)e.preventDefault()});
+function syncVisualHeight(){const h=window.visualViewport?.height;if(h) document.documentElement.style.setProperty('--available-height',Math.max(145,h-26)+'px')}
+window.visualViewport?.addEventListener('resize',syncVisualHeight);syncVisualHeight();
+draw();
+<\/script></body></html>
+`,m=r(),h=e=>e&&(e.layout===`overview`||e.layout===`tabs`)&&d(e.journal);function g({userId:r}){let[o,d]=(0,f.useState)(),[g,_]=(0,f.useState)(0),v=(0,f.useRef)(null),y=(0,f.useRef)(null),b=(0,f.useRef)([]),x=`shatrovy.health.preferences.`+r;(0,f.useEffect)(()=>{let e=!0;return(async()=>{try{let{data:n,error:i}=await t.from(`private_dashboards`).select(`owner_id`).eq(`owner_id`,r).maybeSingle();if(!e)return;if(i)throw i;if(n?.owner_id!==r){d(`denied`);return}let a=await s(r);e&&(b.current=a,d(a))}catch{e&&d(`error`)}})(),()=>{e=!1,y.current?.close(),y.current=null}},[r,g]);function S(){let e=v.current?.contentWindow;if(!e)return;y.current?.close();let{port1:t,port2:n}=new MessageChannel;y.current=t;let i=null;try{i=JSON.parse(localStorage.getItem(x)??`null`)}catch{}let a=!1;t.onmessage=async({data:e})=>{if(e&&typeof e==`object`){if(e.type===`preferences`&&h(e))try{localStorage.setItem(x,JSON.stringify({layout:e.layout,journal:e.journal}))}catch{}if(e.type===`save`&&!a&&Number.isSafeInteger(e.request)&&e.entry&&typeof e.entry==`object`){a=!0;try{let n=await u(r,e.entry,b.current.find(t=>t.id===e.entry.id));b.current=[n,...b.current.filter(e=>e.id!==n.id)],y.current===t&&t.postMessage({type:`saved`,request:e.request,entry:l(n)})}catch(n){y.current===t&&t.postMessage({type:`saved`,request:e.request,message:n instanceof Error&&n.message===`Conflict`?`Эту запись уже изменили. Закрой форму и обнови журнал перед правкой.`:`Не удалось сохранить. Заполненные поля остались в форме; попробуй ещё раз.`})}finally{a=!1}}}},e.postMessage({type:`health:init`,entries:b.current.map(l),day:c(),preferences:h(i)?i:null},`*`,[n])}return o?o===`denied`?(0,m.jsx)(a,{}):o===`error`?(0,m.jsx)(e,{message:`Не удалось загрузить журнал здоровья.`,onRetry:()=>{d(void 0),_(e=>e+1)}}):(0,m.jsxs)(`div`,{className:`sh-dashboard-page sh-health-page`,children:[(0,m.jsx)(`header`,{className:`sh-dashboard-header`,children:(0,m.jsx)(`a`,{className:`sh-dashboard-back`,href:n(`/`),children:`← Разделы`})}),(0,m.jsx)(`iframe`,{title:`Здоровье`,className:`sh-dashboard-frame sh-health-frame`,sandbox:`allow-scripts allow-forms`,srcDoc:p,ref:v,onLoad:S})]}):(0,m.jsx)(i,{layout:`health`})}export{g as HealthPage};

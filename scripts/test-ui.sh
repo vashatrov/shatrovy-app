@@ -16,10 +16,10 @@ if [[ -n ${CHROME:-} && ! -x "$CHROME" ]]; then
 fi
 
 mkdir -p site
-cp docs/app.js tests/ui/tilda-sim.html site/
+cp docs/*.js tests/ui/tilda-sim.html site/
 
 failed=0
-for suite in ui_test.py products_test.py films_test.py dashboard_test.py deeds_test.py health_test.py dashboard_order_test.py; do
+for suite in startup_test.py ui_test.py products_test.py films_test.py dashboard_test.py deeds_test.py health_test.py dashboard_order_test.py; do
   printf '\n== %s ==\n' "$suite"
   if ! python3 "tests/ui/$suite"; then
     failed=1
