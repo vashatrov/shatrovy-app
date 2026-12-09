@@ -375,8 +375,10 @@ const wizardSteps={
   choiceStep('Насколько наелся?','0 — совсем не сыт, 10 — полностью сыт.','full',scaled,true)
  ]
 };
+const journalClock=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const wizardDefaults=(k,date)=>({date,runSec:'0',...(k==='food'?{time:journalClock.format(new Date())}:{})});
 function openWizard(k=null){
- wiz={k,index:0,d:{date:day,runSec:'0'},fromPicker:!k,id:secureId()};
+ wiz={k,index:0,d:wizardDefaults(k,day),fromPicker:!k,id:secureId()};
  renderWizard(false);W.showModal();$('#wizard-question').focus({preventScroll:true});
 }
 function wizardSummary(k,d){
@@ -421,7 +423,7 @@ WF.addEventListener('click',e=>{
  const b=e.target.closest('button');
  if(!b)return;
  if(b.dataset.wizardKind){
-  if(wiz.k!==b.dataset.wizardKind)wiz={...wiz,k:b.dataset.wizardKind,index:0,d:{date:wiz.d.date,runSec:'0'},extras:false};
+  if(wiz.k!==b.dataset.wizardKind)wiz={...wiz,k:b.dataset.wizardKind,index:0,d:wizardDefaults(b.dataset.wizardKind,wiz.d.date),extras:false};
   renderWizard();return;
  }
  if(b.dataset.wizardValue!==undefined){const t=wizardSteps[wiz.k][wiz.index];wiz.d[t.key]=b.dataset.wizardValue;wiz.index++;renderWizard();}
