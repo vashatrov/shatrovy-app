@@ -70,3 +70,16 @@ test('fixed owner, write-only insert, no overwrite and no concurrent retry dupli
   assert.equal(await writer(normalize({ ...raw, date: '2026-12-11' })), 'already_recorded')
   assert.equal(rows.size, 2)
 })
+
+test('reads the original Shortcut JSON without using the Notion destination', () => {
+  const properties = {
+    'Дата': { date: { start: raw.date } },
+    'Лег': { number: raw.bed },
+    'Встал': { number: raw.wake },
+    'Время, час': { number: raw.duration },
+    'Состояние': { select: { name: raw.state } },
+    'Комментарий': { rich_text: [{ text: { content: raw.note } }] },
+  }
+  assert.deepEqual(normalize({ parent: { database_id: 'ignored' }, properties }), normalize(raw))
+  assert.equal(normalize({ properties: { ...properties, 'Лег': { number: 24 } } }), undefined)
+})

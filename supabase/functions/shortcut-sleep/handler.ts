@@ -17,9 +17,28 @@ function clock(value: unknown, duration = false) {
   if (h > 23 || m > 59 || (duration && h + m === 0)) return
   return (duration ? String(h) : String(h).padStart(2, '0')) + ':' + String(m).padStart(2, '0')
 }
+// Preserve the existing iPhone command's body. Only its known sleep fields are read;
+// the former Notion parent, owner or any other request metadata never determines the destination.
+function sleepInput(raw: unknown) {
+  const obj = (v: unknown): Record<string, unknown> =>
+    v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : {}
+  const x = obj(raw)
+  if (!Object.hasOwn(x, 'properties')) return x
+  const p = obj(x.properties)
+  const rich = obj(p['Комментарий']).rich_text
+  return {
+    date: obj(obj(p['Дата']).date).start,
+    bed: obj(p['Лег']).number ?? obj(p['Лёг']).number,
+    wake: obj(p['Встал']).number,
+    duration: obj(p['Время, час']).number,
+    state: obj(obj(p['Состояние']).select).name,
+    note: Array.isArray(rich) ? obj(obj(rich[0]).text).content : undefined,
+  }
+}
+
 export function normalize(raw: unknown): Entry | undefined {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return
-  const x = raw as Record<string, unknown>
+  const x = sleepInput(raw)
   const date = x.date
   if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return
   const day = Date.parse(date + 'T12:00:00Z')
