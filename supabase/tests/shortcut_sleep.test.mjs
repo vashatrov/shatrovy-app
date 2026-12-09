@@ -90,3 +90,16 @@ test('invalid format reports only a fixed field category; no content is returned
   assert.equal(r.status, 400)
   assert.deepEqual(await r.json(), {ok: false, result: 'invalid_record:wake'})
 })
+
+test('accepts a legacy Shortcut with unquoted formatted clocks but never invents missing values', async () => {
+  const calls = []
+  const h = createSleepHandler({ tokenHash: await sha256(token), write: async entry => {calls.push(entry);return 'created'} })
+  const send = body => h(new Request('https://local.test', {method:'POST',
+    headers:{authorization:'Bearer '+token,'content-type':'application/json'},body}))
+  const legacy = '{"parent":{"database_id":"0123456789abcdef0123456789abcdef"},"properties":{"Дата":{"date":{"start":"2026-12-10"}},"Лег":{"number":08.05},"Встал":{"number":14,05},"Время, час":{"number":06:00}}}'
+  assert.equal((await send(legacy)).status,201)
+  assert.deepEqual(calls[0].fields,{bed:'08:05',wake:'14:05',dur:'6:00'})
+  const result = await send(legacy.replace('14,05',''))
+  assert.deepEqual(await result.json(),{ok:false,result:'invalid_record:wake'})
+  assert.equal(calls.length,1)
+})

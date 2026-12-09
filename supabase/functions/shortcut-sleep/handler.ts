@@ -62,6 +62,22 @@ export function normalize(raw: unknown): Entry | undefined {
   return typeof checked === 'string' ? undefined : checked
 }
 
+function parseBody(json: string): unknown {
+  try { return JSON.parse(json) } catch (originalError) {
+    // Older Shortcuts builds interpolate these three clock strings unquoted in a Text action.
+    // 08.05, 8,05, or 08:05 are not JSON numbers. Repair only those known fields in the
+    // legacy envelope, before the same strict date and clock validation. Never fill gaps.
+    if (!/^\s*\{\s*"parent"\s*:\s*\{\s*"database_id"\s*:\s*"[a-f\d-]{32,36}"\s*\}\s*,\s*"properties"\s*:/i.test(json)) throw originalError
+    const repaired = json.replace(
+      /("(?:Лег|Лёг|Встал|Время, час)"\s*:\s*\{\s*"number"\s*:\s*)(\d{1,2}(?:[.,:]\d{1,2})?)?(\s*\})/g,
+      (_, prefix: string, value: string | undefined, suffix: string) =>
+        prefix + (value === undefined ? 'null' : JSON.stringify(value.replace(/[,:]/g, '.'))) + suffix,
+    )
+    if (repaired === json) throw originalError
+    return JSON.parse(repaired)
+  }
+}
+
 async function body(req: Request): Promise<unknown> {
   const reader = req.body?.getReader()
   if (!reader) throw new Error('missing_body')
@@ -75,7 +91,7 @@ async function body(req: Request): Promise<unknown> {
       if (size > 32_000) throw new Error('body_too_large')
       json += decoder.decode(part.value, { stream: true })
     }
-    return JSON.parse(json + decoder.decode())
+    return parseBody(json + decoder.decode())
   } finally { await reader.cancel().catch(() => undefined) }
 }
 
