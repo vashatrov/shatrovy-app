@@ -83,3 +83,10 @@ test('reads the original Shortcut JSON without using the Notion destination', ()
   assert.deepEqual(normalize({ parent: { database_id: 'ignored' }, properties }), normalize(raw))
   assert.equal(normalize({ properties: { ...properties, 'Лег': { number: 24 } } }), undefined)
 })
+
+test('invalid format reports only a fixed field category; no content is returned', async () => {
+  const h = createSleepHandler({ tokenHash: await sha256(token), write: () => assert.fail('Unexpected write') })
+  const r = await h(request({...raw, wake: 'private value'}))
+  assert.equal(r.status, 400)
+  assert.deepEqual(await r.json(), {ok: false, result: 'invalid_record:wake'})
+})

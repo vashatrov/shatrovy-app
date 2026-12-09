@@ -36,21 +36,30 @@ function sleepInput(raw: unknown) {
   }
 }
 
-export function normalize(raw: unknown): Entry | undefined {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return
+type InputIssue = 'shape' | 'date' | 'bed' | 'wake' | 'duration' | 'equal_clocks' | 'state' | 'note'
+function checkEntry(raw: unknown): Entry | InputIssue {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return 'shape'
   const x = sleepInput(raw)
   const date = x.date
-  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return 'date'
   const day = Date.parse(date + 'T12:00:00Z')
-  if (!Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== date || date < '2000-01-01') return
+  if (!Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== date || date < '2000-01-01') return 'date'
   const bed = clock(x.bed), wake = clock(x.wake), dur = clock(x.duration, true)
-  if (!bed || !wake || !dur || bed === wake) return
-  if (x.state != null && (typeof x.state !== 'string' || x.state.length > 180)) return
-  if (x.note != null && (typeof x.note !== 'string' || x.note.length > 7000)) return
+  if (!bed) return 'bed'
+  if (!wake) return 'wake'
+  if (!dur) return 'duration'
+  if (bed === wake) return 'equal_clocks'
+  if (x.state != null && (typeof x.state !== 'string' || x.state.length > 180)) return 'state'
+  if (x.note != null && (typeof x.note !== 'string' || x.note.length > 7000)) return 'note'
   const fields: Fields = { bed, wake, dur }
   if (typeof x.state === 'string' && x.state.trim()) fields.state = x.state.trim()
   if (typeof x.note === 'string' && x.note.trim()) fields.note = x.note.trim()
   return { date, fields }
+}
+
+export function normalize(raw: unknown): Entry | undefined {
+  const checked = checkEntry(raw)
+  return typeof checked === 'string' ? undefined : checked
 }
 
 async function body(req: Request): Promise<unknown> {
@@ -87,9 +96,14 @@ export function createSleepHandler(config: {
     for (let i = 0; i < digest.length; i++) difference |= digest.charCodeAt(i) ^ config.tokenHash.charCodeAt(i)
     if (difference) return respond(401, 'unauthorized')
     if (!/^application\/json(?:\s*;|$)/i.test(req.headers.get('content-type') ?? '')) return respond(415, 'json_required')
-    let entry: Entry | undefined
-    try { entry = normalize(await body(req)) } catch { return respond(400, 'invalid_record') }
-    if (!entry) return respond(400, 'invalid_record')
+    const invalid = (reason: InputIssue | 'json') => {
+      // Constant categories only. Never log the body, token, date, or health measurements.
+      console.warn('shortcut-sleep invalid_record:' + reason)
+      return respond(400, 'invalid_record:' + reason)
+    }
+    let entry: Entry | InputIssue
+    try { entry = checkEntry(await body(req)) } catch { return invalid('json') }
+    if (typeof entry === 'string') return invalid(entry)
     try {
       const outcome = await config.write(entry)
       return respond(outcome === 'created' ? 201 : outcome === 'already_recorded' ? 200 : 503, outcome)
