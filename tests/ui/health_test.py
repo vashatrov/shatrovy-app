@@ -3,7 +3,7 @@ import functools
 import http.server
 import os
 import threading
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright, expect
 from dashboard_test import OWNER, PARTNER, login, mock
@@ -28,7 +28,7 @@ def main():
             options = {'executable_path': os.environ['CHROME']} if engine == 'chromium' and os.environ.get('CHROME') else {}
             browser = getattr(pw, engine).launch(**options)
             owner = browser.new_page(viewport={'width': 390, 'height': 844},
-                                     screen={'width': 390, 'height': 906}, is_mobile=True, has_touch=True)
+                                     screen={'width': 390, 'height': 906}, is_mobile=True, has_touch=True, timezone_id='UTC')
             if os.environ.get('HEALTH_STANDALONE'):
                 owner.add_init_script("Object.defineProperty(navigator, 'standalone', {value: true})")
             errors = []
@@ -50,6 +50,41 @@ def main():
                 main.scrollHeight <= main.clientHeight + 1;
             }""")
             assert frame.locator('html').evaluate('el => getComputedStyle(el).overscrollBehaviorY') == 'none'
+
+            # Simulate Moscow midnight on a device with a different time zone.
+            frame.get_by_role('button', name='Вкладки', exact=True).click()
+            frame.get_by_role('button', name='Питание', exact=True).click()
+            fixed = datetime.fromisoformat(today + 'T21:07:00+00:00') - timedelta(days=1)
+            owner.clock.set_fixed_time(fixed.astimezone(timezone.utc))
+            food_wiz = frame.locator('#entry-wizard')
+            for from_picker, meal, expected_time in [
+                (False, 'Творог', '00:07'),
+                (True, 'Груша', '23:18'),
+            ]:
+                if from_picker:
+                    owner.clock.set_fixed_time(fixed + timedelta(minutes=5))
+                    frame.get_by_role('button', name='Добавить запись', exact=True).click()
+                    food_wiz.get_by_role('button', name='Питание', exact=True).click()
+                else:
+                    frame.get_by_role('button', name='Добавить: питание', exact=True).click()
+                food_wiz.get_by_label('Что ел').fill(meal)
+                food_wiz.get_by_role('button', name='Дальше', exact=True).click()
+                food_wiz.get_by_role('button', name='5', exact=True).click()
+                food_wiz.get_by_role('button', name='8', exact=True).click()
+                food_wiz.get_by_text('Дополнительно', exact=True).click()
+                time = food_wiz.get_by_label('Время', exact=True)
+                expect(time).to_have_value('00:12' if from_picker else '00:07')
+                if from_picker:
+                    time.fill(expected_time)
+                    food_wiz.get_by_role('button', name='Назад', exact=True).click()
+                    food_wiz.get_by_role('button', name='8', exact=True).click()
+                    expect(time).to_have_value(expected_time)
+                with owner.expect_response(lambda r: r.request.method=='POST' and 'private_health_entries' in r.url) as reply:
+                    food_wiz.get_by_role('button', name='Сохранить', exact=True).click()
+                assert reply.value.ok
+                expect(food_wiz).to_be_hidden()
+                row = next(r for r in state['health_rows'] if r['fields'].get('meal') == meal)
+                assert row['fields']['time'] == expected_time and row['entry_day'] == today, row
             # All blocks and tabs use the same persistent source.
             frame.get_by_role('button', name='Все блоки', exact=True).click()
             expect(frame.locator('.tracker')).to_have_count(4)
