@@ -120,6 +120,24 @@ html,body{overscroll-behavior-y:none}
  .health-title h1{font-size:clamp(28px,9vw,40px)}
 }
 #wizard-error[hidden],#edit-error[hidden]{display:none}
+.frame{padding-bottom:calc(38px + var(--journal-safe-bottom,0px))}
+.table-hint{display:none}
+@container preview (max-width:760px){
+ .table-hint{display:block;color:var(--dim);font-size:11px;padding:7px 8px;border-bottom:1px solid var(--line)}
+ .table-wrap[data-wide-journal]{overscroll-behavior-x:contain}
+ .table-wrap[data-wide-journal] .secondary-cell{display:table-cell}
+ .table-wrap[data-wide-journal] th,.table-wrap[data-wide-journal] td{padding-inline:6px;vertical-align:middle}
+ .table-wrap[data-wide-journal] :is(th,td):last-child{width:26px}
+ .table-wrap[data-wide-journal="run"] table{width:680px}
+ .table-wrap[data-wide-journal="run"] :is(.date-cell,.main-cell,.third-cell){width:53px}
+ .table-wrap[data-wide-journal="run"] .pace-cell{width:61px}
+ .table-wrap[data-wide-journal="run"] :is(.type-cell,.pulse-cell,.cadence-cell){width:68px}
+ .table-wrap[data-wide-journal="food"] table{width:606px}
+ .table-wrap[data-wide-journal="food"] .date-cell{width:64px}
+ .table-wrap[data-wide-journal="food"] .main-cell{width:88px}
+ .table-wrap[data-wide-journal="food"] :is(.third-cell,.score-cell){width:55px}
+ .table-wrap[data-wide-journal="food"] .state-cell{width:150px}
+}
 </style></head>
 <body><div class="preview-canvas"><main class="frame">
 <section id="health"><div class="intro health-intro"><p class="eyebrow">Личное пространство</p><div class="health-title"><h1>Здоровье</h1><button class="primary icon-add" type="button" data-add aria-label="Добавить запись" title="Добавить запись"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12m-6-6v12"/></svg></button></div><p class="lead">Бег, вес, сон и питание</p></div>
@@ -165,14 +183,14 @@ function metric(k,d,scope){
 const tableLabels={
  weight:['Дата','Вес, кг','Настроение','Энергия','Жир, %','Мышцы, кг','Талия, см'],
  sleep:['Дата','Лёг','Встал','Сон','Состояние','Комментарий'],
- food:['Когда','Что ел','Голод до','Сытость после','Состояние'],
+ food:['Когда','Что ел','Голод до','Сытость после','Состояние','Комментарий'],
  run:['Дата','Тип','Км','Время','Темп /км','Пульс','Каденс','Комментарий']
 };
 function cells(r){
  const d=dateText(r.date);
  if(r.kind==='weight')return [d,r.weight!=null?n(r.weight):null,r.mood,r.energy,r.fat!=null?n(r.fat):null,r.muscle!=null?n(r.muscle):null,r.waist!=null?n(r.waist):null];
  if(r.kind==='sleep')return [d,r.bed,r.wake,r.dur?durText(r.dur):null,r.state,r.note];
- if(r.kind==='food')return [d+(r.time?' · '+r.time:''),r.meal,r.hunger,r.full,r.state];
+ if(r.kind==='food')return [d+(r.time?' · '+r.time:''),r.meal,r.hunger,r.full,r.state,r.note];
  return [d,r.type,n(r.km,2),r.dur,pace(r).replace(' /км',''),r.pulse,r.cadence,r.note];
 }
 const kindList=['run','weight','sleep','food'];
@@ -188,10 +206,11 @@ window.addEventListener('message',function init(event){
  if(Array.isArray(event.data.entries))data.splice(0,data.length,...event.data.entries);
  if(/^\d{4}-\d{2}-\d{2}$/.test(event.data.day))day=event.data.day;
  parentPort.onmessage=({data:r})=>{
-  if(r?.type==='viewport'&&[r.top,r.bottom,r.height].every(Number.isFinite)){
+  if(r?.type==='viewport'&&[r.top,r.bottom,r.height,r.safeBottom].every(Number.isFinite)){
    const css=document.documentElement.style;
    css.setProperty('--journal-clip-top',r.top+'px');
    css.setProperty('--journal-clip-bottom',r.bottom+'px');
+   css.setProperty('--journal-safe-bottom',r.safeBottom+'px');
    css.setProperty('--journal-viewport-height',Math.max(1,r.height-20)+'px');
    return;
   }
@@ -293,20 +312,24 @@ function chartFor(key){
 
 }
 const columns={
- run:[[0,'Дата'],[2,'Км'],[4,'Темп /км'],[1,'Тип'],[3,'Время'],[5,'Пульс'],[6,'Каденс'],[7,'Комментарий']],
+ run:[[0,'Дата'],[2,'Км'],[3,'Время','Время'],[4,'Темп /км','Темп/км','pace-cell'],[1,'Тип','Тип','type-cell'],[5,'Пульс','Пульс','pulse-cell'],[6,'Каденс','Каденс','cadence-cell'],[7,'Комментарий']],
  weight:[[0,'Дата'],[1,'Вес, кг'],[3,'Энергия'],[2,'Настроение'],[4,'Жир, %'],[5,'Мышцы, кг'],[6,'Талия, см']],
  sleep:[[0,'Дата'],[3,'Сон'],[4,'Состояние'],[1,'Лёг'],[2,'Встал'],[5,'Комментарий']],
- food:[[0,'Когда'],[1,'Что ел'],[2,'Голод до'],[3,'Сытость после'],[4,'Состояние']]
+ food:[[0,'Когда'],[1,'Что ел'],[2,'Голод до'],[3,'Сытость после','Сытость после','score-cell'],[4,'Состояние','Состояние','state-cell'],[5,'Комментарий']]
 };
 function tableFor(key){
- const cols=columns[key], classes=['date-cell','main-cell','third-cell'];
+ const wide=key==='run'||key==='food', classes=['date-cell','main-cell','third-cell'];
  const rows=data.filter(r=>r.kind===key&&(scope==='day'?r.date===day:r.date<=day)).sort((a,b)=>b.date.localeCompare(a.date)||(b.time||'').localeCompare(a.time||''));
  const show=scope==='day'||expanded[key]?rows:rows.slice(0,3);
+ const cols=columns[key].filter(([index])=>key!=='food'||index!==5||rows.some(r=>r.note));
+ const columnClass=(i,extra)=>classes[i]||('secondary-cell'+(extra?' '+extra:''));
  const empty=scope==='day'?'Нет записей за '+dateText(day):'Нет записей до выбранной даты';
  if(!show.length)return '<p class="log-empty">'+empty+'</p>';
  const expl=scope==='day'?'За '+dateText(day):'По '+dateText(day)+' включительно';
- return '<div class="table-wrap" tabindex="0" role="region" aria-label="'+kinds[key][0]+' — таблица записей"><table><thead><tr>'+cols.map(([,label],i)=>'<th scope="col" class="'+(classes[i]||'secondary-cell')+'">'+label+'</th>').join('')+'<th scope="col"><span class="sr">Детали</span></th></tr></thead><tbody>'+
- show.map(r=>{const values=cells(r);return '<tr data-detail-row="'+esc(r.id)+'">'+cols.map(([j],i)=>'<td class="'+(classes[i]||'secondary-cell')+'">'+(i===1?'<button class="go-detail" type="button" data-details="'+esc(r.id)+'" aria-label="Открыть запись: '+esc((key==='food'?r.meal:values[j])+' · '+dateText(r.date))+'">'+esc(values[j]??'—')+'</button>':esc(values[j]??'—'))+'</td>').join('')+'<td class="detail-arrow" aria-hidden="true">›</td></tr>'}).join('')+
+ const hintId='table-hint-'+key;
+ return (wide?'<p class="table-hint" id="'+hintId+'">↔ Листай таблицу, чтобы увидеть все столбцы</p>':'')+
+ '<div class="table-wrap" tabindex="0" role="region" '+(wide?'data-wide-journal="'+key+'" aria-describedby="'+hintId+'" ':'')+'aria-label="'+kinds[key][0]+' — таблица записей"><table><thead><tr>'+cols.map(([,label,compact,extra],i)=>'<th scope="col" class="'+columnClass(i,extra)+'">'+(compact||label)+'</th>').join('')+'<th scope="col"><span class="sr">Детали</span></th></tr></thead><tbody>'+
+ show.map(r=>{const values=cells(r);return '<tr data-detail-row="'+esc(r.id)+'">'+cols.map(([j,,,extra],i)=>'<td class="'+columnClass(i,extra)+'">'+(i===1?'<button class="go-detail" type="button" data-details="'+esc(r.id)+'" aria-label="Открыть запись: '+esc((key==='food'?r.meal:values[j])+' · '+dateText(r.date))+'">'+esc(values[j]??'—')+'</button>':esc(values[j]??'—'))+'</td>').join('')+'<td class="detail-arrow" aria-hidden="true">›</td></tr>'}).join('')+
  '</tbody></table></div><div class="table-foot"><span>'+expl+' · '+(scope==='day'?show.length:show.length+' из '+rows.length)+'</span>'+(scope==='history'&&rows.length>3?'<button class="soft" type="button" data-expand="'+key+'">'+(expanded[key]?'Свернуть историю':'Вся история')+'</button>':'')+'</div>';
 }
 function showDetails(id,source){
@@ -386,7 +409,7 @@ function showForm(k,id){
  if(k==='food')html+=field('Время','time','time',r.time)+field('Что ел','meal','text',r.meal,'required',true)+field('Голод до','hunger','number',r.hunger,'min="0" max="10"')+field('Сытость после','full','number',r.full,'min="0" max="10"')+field('Состояние','state','text',r.state,'',true);
  if(k==='run')html+=select('Тип','type',[...new Set(['Не указано','Улица','Дорожка','Другое',r.type].filter(Boolean))],r.type||'Не указано')+decimalInput('Дистанция, км','km',r.km,{required:true})+field('Время, мин:сек','dur','text',r.dur,'pattern="[0-9]{1,3}:[0-5][0-9]" placeholder="35:00"')+field('Средний пульс','pulse','number',r.pulse,'min="1" max="299"')+field('Каденс, шаг/мин','cadence','number',r.cadence,'min="1" max="399"');
  if(k==='weight')html+='<details class="optional"><summary>Состав тела и замеры</summary><div class="inputs">'+[['Жир, %','fat'],['Мышечная масса, кг','muscle'],['Талия, см','waist'],['Бёдра, см','hips'],['Бицепс, см','biceps'],['Нога, см','leg'],['ИМТ','bmi']].map(([label,key])=>decimalInput(label,key,r[key])).join('')+'</div></details>';
- if(k!=='food')html+=field('Комментарий','note','textarea',r.note,'',true);
+ if(k!=='food'||r.note)html+=field('Комментарий','note','textarea',r.note,'',true);
  $('#fields').innerHTML=html;if(!$('#entry').open)$('#entry').showModal();
 }
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(window.tid);window.tid=setTimeout(()=>el.hidden=true,2600)}

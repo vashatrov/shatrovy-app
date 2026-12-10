@@ -830,8 +830,16 @@ html.sh-page-lock body {
     overflow: hidden;
     padding-bottom: var(--safe-bottom);
   }
-  #sh-root .sh-health-page { height: 100%; }
-  #sh-root .sh-health-frame { min-height: 0; height: 100%; }
+  #sh-root .sh-health-page { position: relative; height: 100%; }
+  /* The safe-area gap belongs inside the journal's scrolling canvas, not
+     as an opaque band cutting off the last visible row on iPhone. */
+  #sh-root .sh-health-frame {
+    min-height: 0;
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(100% + var(--safe-bottom));
+    background: var(--health-canvas);
+  }
   #sh-root .sh-health-page .sh-dashboard-header { display: none; }
 }
 

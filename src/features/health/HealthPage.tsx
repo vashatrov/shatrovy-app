@@ -33,12 +33,16 @@ export function HealthPage({ userId, journal }: { userId: string; journal?: stri
   }, [userId, attempt])
 
   function syncJournalViewport() {
-    const bounds = frame.current?.getBoundingClientRect()
-    if (!bounds || !port.current || bounds.height <= 0) return
+    const node = frame.current
+    const bounds = node?.getBoundingClientRect()
+    if (!node || !bounds || !port.current || bounds.height <= 0) return
     const visual = window.visualViewport
     const top = Math.max(0, (visual?.offsetTop ?? 0) - bounds.top)
-    const bottom = Math.max(0, bounds.bottom - ((visual?.offsetTop ?? 0) + (visual?.height ?? window.innerHeight)))
-    if (top + bottom < bounds.height) port.current.postMessage({ type: 'viewport', top, bottom, height: bounds.height - top - bottom })
+    const main = node.closest('.sh-main')
+    const safeBottom = main && window.matchMedia('(max-width: 899px)').matches
+      ? Number.parseFloat(window.getComputedStyle(main).paddingBottom) || 0 : 0
+    const bottom = Math.max(safeBottom, bounds.bottom - ((visual?.offsetTop ?? 0) + (visual?.height ?? window.innerHeight)))
+    if (top + bottom < bounds.height) port.current.postMessage({ type: 'viewport', top, bottom, safeBottom, height: bounds.height - top - bottom })
   }
 
   useEffect(() => {

@@ -57,8 +57,10 @@ export function App({ root }: { root: HTMLElement }) {
         page = <DashboardPage key={family.me.userId} userId={family.me.userId} name={family.me.displayName} dark={theme.dark} />
       } else if (route.key === 'health' && (!route.sub || ['food', 'weight', 'sleep', 'run'].includes(route.sub))) {
         page = <HealthPage key={family.me.userId} userId={family.me.userId} journal={route.sub} />
-      } else if (route.key === 'deeds' && !route.sub) {
-        page = <Pilot key={family.me.userId} userId={family.me.userId} dark={theme.dark} mode="deeds" />
+      } else if (route.key === 'deeds' && (!route.sub || /^card_[1-9]\d{0,15}$/.test(route.sub))) {
+        const target = route.sub ? Number(route.sub.slice(5)) : undefined
+        page = target !== undefined && !Number.isSafeInteger(target) ? <NotFoundPage /> :
+          <Pilot key={family.me.userId + ':' + (target ?? '')} userId={family.me.userId} dark={theme.dark} mode="deeds" targetTask={target} />
       } else if (route.key === 'products') {
         page = <ProductsPage family={family} sub={route.sub} />
       } else if (route.key === 'storage' && (!route.sub || route.sub === 'places' || route.sub === 'archive')) {

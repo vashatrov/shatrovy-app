@@ -22,7 +22,7 @@ function pretty(k: string, value: unknown): string {
   return value == null?'Пусто':JSON.stringify(value,null,2)
 }
 type EmbeddedDashboard = { mount: (html: string, init: object, port: MessagePort) => void; height: (height: number) => void; overlay: (open: boolean) => void; access: (status: 'enabled' | 'off' | 'error') => void }
-export function Pilot({userId,dark,mode,embedded}: {userId:string;dark:boolean;mode:Mode;embedded?:EmbeddedDashboard}) {
+export function Pilot({userId,dark,mode,embedded,targetTask}: {userId:string;dark:boolean;mode:Mode;embedded?:EmbeddedDashboard;targetTask?:number}) {
   const [row,setRow] = useState<Row|null|undefined>()
   const [attempt,setAttempt] = useState(0)
   const [overlay,setOverlay] = useState(false)
@@ -144,9 +144,23 @@ export function Pilot({userId,dark,mode,embedded}: {userId:string;dark:boolean;m
       }
       if(data.type==='deeds:overlay')setOverlay(data.open===true)
       if(data.type==='deeds:save')enqueue(asDocument(data.base),asDocument(data.next))
+      if(data.type==='deeds:open-kanban'&&mode==='dashboard'&&Number.isSafeInteger(data.id)&&data.id>0){
+        const id=data.id
+        // Let any queued edits finish before unmounting this task frame.
+        void pending.current.then(()=>{if(active.current)window.location.hash=href('/s/deeds/card_'+id)})
+      }
+      if(data.type==='deeds:locate'&&mode==='deeds'&&targetTask&&Number.isFinite(data.offset)&&data.offset>=0&&Number.isFinite(data.height)){
+        requestAnimationFrame(()=>{
+          const el=frame.current,main=el?.closest('.sh-main')
+          if(el&&main){
+            main.scrollTop+=el.getBoundingClientRect().top+data.offset-main.getBoundingClientRect().top
+              -Math.max(14,(main.clientHeight-data.height)/2)
+          }
+        })
+      }
     }
     setOverlay(false)
-    const init={type:'shatrovy:deeds:init',state:row.state,mode,dark:darkRef.current}
+    const init={type:'shatrovy:deeds:init',state:row.state,mode,dark:darkRef.current,targetTask}
     if(embedded)embedded.mount(template,init,channel.port2)
     else target?.postMessage(init,'*',[channel.port2])
   }

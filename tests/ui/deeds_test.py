@@ -167,6 +167,8 @@ def calendar_flows_into_deeds(phone, url):
     expect(event).to_contain_text('Задача выполнена')
     phone.goto(url+'#/s/deeds')
     board=phone.frame_locator('iframe[title="Дела"]')
+    expect(board.locator('[data-lane="3"]')).to_have_count(0)
+    board.get_by_role('button',name='Показать сделанное и архив').click()
     expect(board.locator(f'[data-lane="3"] [data-drag-task="{task_id}"]')).to_have_count(1)
     assert sum(t.get('calendarEventId')=='all-day' for t in state['state']['tasks'])==1
     assert legacy['revision']==0
@@ -393,6 +395,82 @@ def full_task_step_editing(page, url):
     print('Full task details step rename/delete, arrows, checkboxes and dashboard round-trip: PASS')
 
 
+def kanban_links_and_history(page,url):
+    page.clock.set_fixed_time(datetime(2026,12,10,9,0,tzinfo=timezone.utc))
+    tasks=[
+        {'id':81,'title':'Обычная задача вне фильтра','tag':'Работа','status':2,'planned':'2026-12-10','steps':[]},
+        {'id':82,'title':'Готовая задача','tag':'Работа','status':3,'planned':'2026-12-10','completed':'2026-12-10','steps':[]},
+        *[{'id':i,'title':f'Старое дело {i}','tag':'Дом','status':1,'archived':True,'steps':[]} for i in range(90,112)],
+        {'id':83,'title':'Архивная задача','tag':'Дом','status':1,'archived':True,'steps':[]},
+        {'id':84,'title':'Дело на рабочей доске','tag':'Дом','status':1,'steps':[]},
+    ]
+    state={'state':{'tasks':tasks,'goals':[],'fields':{},'template':{'visible':[],'values':{}},'view':1,
+                    'views':[{'name':'Рабочий канбан','layout':'board','group':'status','visible':['tag'],'filter':'Дом'},
+                             {'name':'Таблица','layout':'table','group':'status','visible':['status']}]},'revision':0}
+    pilot_mock(page, OWNER, state)
+    login(page,url)
+    page.set_default_timeout(7000)
+    board=page.frame_locator('iframe[title="Дела"]')
+    done=board.locator('[data-lane="3"]')
+    archive=board.locator('[data-history-lane="archive"]')
+    dash=page.frame_locator('iframe[title="Мой дашборд"]').frame_locator('iframe[title="Дела на сегодня"]')
+
+    def jump(id):
+        row=dash.locator(f'[data-dash-card="{id}"]')
+        head=row.locator('[data-act=dashexpand]')
+        expect(head).to_be_visible()
+        page.locator('.sh-main').evaluate('(m,y) => m.scrollTop += y-250',head.bounding_box()['y'])
+        head.click()
+        row.get_by_role('button',name='Показать канбан',exact=True).click()
+        expect(page).to_have_url(url+f'#/s/deeds/card_{id}')
+        target=board.locator(f'[data-kanban-target="true"][data-drag-task="{id}"] button.card')
+        expect(target).to_have_attribute('aria-current','true')
+        expect(target).to_be_in_viewport(ratio=.9)
+        expect(board.locator(f'[data-drag-task="{id}"]')).to_have_count(1)
+
+    page.get_by_role('link',name='Мой дашборд',exact=True).click()
+    jump(81)
+    expect(done).to_have_count(0)
+    expect(archive).to_have_count(0)
+    assert state['revision']==0
+    page.go_back()
+    expect(page).to_have_url(url+'#/s/dashboard')
+    jump(82)
+    expect(done.locator('[data-drag-task="82"]')).to_have_count(1)
+    expect(archive).to_have_count(1)
+    assert state['revision']==0, 'Temporary history reveal must not save a preference'
+
+    page.goto(url+'#/s/deeds/card_83')
+    archived_target=archive.locator('[data-kanban-target="true"][data-drag-task="83"] button.card')
+    expect(archived_target).to_have_attribute('aria-current','true')
+    expect(archived_target).to_be_in_viewport(ratio=.9)
+    expect(archive.locator('[data-drag-task="83"]')).not_to_have_attribute('draggable','true')
+    page.goto(url+'#/s/deeds')
+    board.get_by_role('button',name='Рабочий канбан',exact=True).click()
+    toggle=board.locator('[data-act=kanbanhistory]')
+    expect(toggle).to_have_text('Показать сделанное и архив')
+    expect(done).to_have_count(0)
+    expect(archive).to_have_count(0)
+    with page.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
+        toggle.click()
+    assert state['state']['kanbanHistory'] is True
+    expect(done).to_have_count(1)
+    expect(archive.locator('[data-drag-task="83"]')).to_have_count(1)
+    board.get_by_role('button',name='Таблица',exact=True).click()
+    expect(toggle).to_have_count(0)
+    expect(board.get_by_role('button',name='Готовая задача',exact=True)).to_have_count(1)
+    page.reload()
+    board.get_by_role('button',name='Рабочий канбан',exact=True).click()
+    expect(toggle).to_have_text('Скрыть сделанное и архив')
+    with page.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
+        toggle.click()
+    assert state['state']['kanbanHistory'] is False
+    expect(done).to_have_count(0)
+    expect(archive).to_have_count(0)
+    assert [t['id'] for t in state['state']['tasks']]==[81,82,*range(90,112),83,84]
+    print('Dashboard → Kanban identity, target focus/reveal, persisted history, table unchanged: PASS')
+
+
 def plan_rollover(page, url):
     # 06:59:59 on the 10th in Moscow, although the emulated phone is in another zone.
     page.clock.set_fixed_time(datetime(2026, 12, 10, 3, 59, 59, tzinfo=timezone.utc))
@@ -438,6 +516,9 @@ def main():
                 return
             if os.getenv('DEEDS_DETAIL_STEPS_ONLY'):
                 full_task_step_editing(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
+                return
+            if os.getenv('DEEDS_KANBAN_LINKS_ONLY'):
+                kanban_links_and_history(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
                 return
             if os.getenv('DEEDS_QUICK_ONLY'):
                 quick_today(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
@@ -509,6 +590,8 @@ def main():
                 step.check()
             expect(dash.locator('#finished-day')).to_have_attribute('open','')
             expect(dash.locator('#finished-day [data-dash-card="7"]')).to_be_visible()
+            with mac.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
+                board.get_by_role('button',name='Показать сделанное и архив').click()
             expect(board.locator('[data-lane="3"] [data-drag-task="7"]')).to_be_attached(timeout=15000)
             mac.reload()
             board=mac.frame_locator('iframe[title="Дела"]')
@@ -540,6 +623,7 @@ def main():
             quick_today(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
             plan_rollover(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,timezone_id='Asia/Yekaterinburg'),url)
             full_task_step_editing(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
+            kanban_links_and_history(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
             calendar_flows_into_deeds(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
             custom_fields_survive_reload(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
             archive_and_cancellation_are_distinct(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)

@@ -56,7 +56,7 @@ export function checkedWrite(value: unknown) {
     if ((typeof v === 'number' || (typeof v === 'string' && v.trim())) && Number.isFinite(Number(v)) &&
         Number(v) >= min && Number(v) <= max) fields[key] = Number(v)
   }
-  if (x.kind !== 'food') str('note', 7000)
+  str('note', 7000)
   switch (x.kind) {
     case 'run':
       str('type', 80); str('dur', 6, period); num('km', .001, 999)

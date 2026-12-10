@@ -255,6 +255,8 @@ html[data-integrated] .page{padding-top:12px;padding-bottom:14px}
 @media(max-width:620px){
  html[data-integrated=deeds] .page{padding-top:4px}
  html[data-integrated=deeds] .hero-title-row{padding-inline-end:52px;min-height:44px}
+ /* The padding should scroll with the lanes, not mask a fixed left strip. */
+ html[data-integrated=deeds] .board{margin-inline-start:-17px;padding-inline-start:17px;scroll-padding-inline:17px}
 }
 html[data-integrated=dashboard] body,html[data-integrated=dashboard] .stage{background:transparent}
 html[data-integrated=dashboard] .page{padding:0;max-width:none}
@@ -392,6 +394,35 @@ html[data-integrated=dashboard][data-theme=light] :is(body,.stage){background:tr
 .dash-today .dash-quick-actions button.primary{color:var(--quick-action-text);background:var(--quick-action)}
 .dash-today .dash-add-anchor button.primary{color:#181818}
 [data-theme=light] .dash-today .dash-add-anchor button.primary{color:#fff}
+.kanban-history{min-height:44px;text-align:left}
+.kanban-history[aria-pressed=true]{border-color:currentColor}
+.card-shell[data-kanban-target=true]{outline:2px solid #e0a76e;outline-offset:-2px}
+[data-theme=light] .card-shell[data-kanban-target=true]{outline-color:#915326}
+/* Muted tints mark work status, not the tag or current-day badge. */
+.deeds-theme .lane[data-lane="0"]{--lane-accent:#c8847d;--lane-label:#ecc0ba}
+.deeds-theme .lane[data-lane="1"]{--lane-accent:#c7a962;--lane-label:#ebd5a5}
+.deeds-theme .lane[data-lane="2"]{--lane-accent:#789cc6;--lane-label:#bfd3ec}
+.deeds-theme .lane[data-lane="3"]{--lane-accent:#7ca489;--lane-label:#c4dfca}
+.deeds-theme[data-theme=light] .lane[data-lane="0"]{--lane-accent:#ae5d54;--lane-label:#793a35}
+.deeds-theme[data-theme=light] .lane[data-lane="1"]{--lane-accent:#a17a28;--lane-label:#6a501a}
+.deeds-theme[data-theme=light] .lane[data-lane="2"]{--lane-accent:#547ea6;--lane-label:#345779}
+.deeds-theme[data-theme=light] .lane[data-lane="3"]{--lane-accent:#599068;--lane-label:#326241}
+.deeds-theme .board .lane:is([data-lane="0"],[data-lane="1"],[data-lane="2"],[data-lane="3"]){
+ background:color-mix(in srgb,var(--white),var(--lane-accent) 9%);
+ border-color:color-mix(in srgb,var(--edge),var(--lane-accent) 36%);
+}
+.deeds-theme .board .lane:is([data-lane="0"],[data-lane="1"],[data-lane="2"],[data-lane="3"]) .lanehead{color:var(--lane-label)}
+.deeds-theme .board .lane:is([data-lane="0"],[data-lane="1"],[data-lane="2"],[data-lane="3"]) .lanehead .dot{background:var(--lane-accent)}
+.deeds-theme .board .lane:is([data-lane="0"],[data-lane="1"],[data-lane="2"],[data-lane="3"]) .lanehead .n{
+ background:color-mix(in srgb,var(--shade),var(--lane-accent) 18%);color:var(--lane-label);
+}
+.deeds-theme .board .lane:is([data-lane="0"],[data-lane="1"],[data-lane="2"],[data-lane="3"]) :is(.card-shell,.card-shell .card){
+ background:color-mix(in srgb,var(--shade),var(--lane-accent) 12%);
+}
+.deeds-theme .board .lane:is([data-lane="0"],[data-lane="1"],[data-lane="2"],[data-lane="3"]) .card-shell .card:hover{
+ background:color-mix(in srgb,var(--shade),var(--lane-accent) 19%);
+}
+.lane-archive .lanehead{color:var(--muted)}
 </style>
 <div id="stage" class="stage">
 <header class="top"><div class="topin"><span class="brand"><i>Ш</i> Шатровы <span class="trail">/ Личное</span></span><nav class="screens" aria-label="Экраны макета"><button class="chip" id="nav-deeds" aria-pressed="true">Дела</button><button class="chip" id="nav-dash" aria-pressed="false">Дашборд</button></nav><button class="device" id="device" aria-pressed="false">▯ Вид с телефона</button></div></header>
@@ -430,14 +461,14 @@ const pilotStorage=(()=>{
    }
    if(data.type==='deeds:theme')document.documentElement.dataset.theme=data.dark?'dark':'light';
   };
-  runDeeds(e.data.mode);
+  runDeeds(e.data.mode, e.data.targetTask);
  });
  return {getItem:()=>state,setItem:(_,value)=>{
   if(value===state)return;const base=state?JSON.parse(state):{};state=value;
   bridge.postMessage({type:'deeds:save',base,next:JSON.parse(value)});
  }};
 })();
-function runDeeds(mode){
+function runDeeds(mode,targetTask){
 
 const $=s=>document.querySelector(s), panel=$('#panel');
 const canceledStatus=4;
@@ -471,8 +502,20 @@ let view=0,phone=false, views=[
 ];
 const esc=v=>String(v??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
 const get=(t,k)=>k==='goal'?(goals.find(g=>g.id===t.goal)?.title||''):k==='progress'?(steps(t).length?doneCount(t)+'/'+steps(t).length:''):k==='status'?S[t.status]:k==='parent'?(tasks.find(p=>p.id===t.parent)?.title||''):k==='today'?(t.planned===todayDate()?'Да':''):fields[k]?.type==='boolean'?(t[k]?'Да':''):t[k]??'';
-const vs=()=>views[view];
+const vs=()=>linkBoard??views[view];
 function list(){let v=vs(),a=tasks.filter(t=>!t.archived&&(!v.filter||v.filter===t.tag)&&(!v.today||(isActive(t)&&(t.planned===todayDate()||(t.due&&t.due<=relDate())))));if(v.sort)a.sort((x,y)=>{const a=get(x,v.sort),b=get(y,v.sort);if(a===''||b==='')return a===''?(b===''?0:1):-1;const n=v.sort==='priority'?['Низкий','Средний','Высокий'].indexOf(b)-['Низкий','Средний','Высокий'].indexOf(a):String(a).localeCompare(String(b),'ru',{numeric:true});return v.desc?-n:n});return a}
+function kanbanIncludesHistory(){
+ const t=highlightedTask&&byId(highlightedTask);
+ return !!kanbanHistory||!!(t&&(t.archived||t.status===3));
+}
+function kanbanGroups(items,v){
+ const target=highlightedTask&&byId(highlightedTask),history=kanbanIncludesHistory();
+ let cards=history?items:items.filter(t=>t.status!==3);
+ if(target&&!target.archived&&!cards.some(t=>t.id===target.id))cards=[target,...cards];
+ const lanes=groups(cards).filter(([, ,status])=>history||status!==3);
+ if(history)lanes.push(['Архив',tasks.filter(t=>t.archived&&(!v.filter||v.filter===t.tag||t.id===highlightedTask)),'archive']);
+ return lanes;
+}
 function groups(a){const k=vs().group;if(!k)return [['Все дела',a,null]];
 if(k==='status')return S.map((s,i)=>[s,a.filter(t=>t.status===i),i]);
 const keys=[...new Set(a.map(t=>get(t,k)||'Без значения'))];return (keys.length?keys:['Без значения']).map(s=>[s,a.filter(t=>(get(t,k)||'Без значения')===s),null]);}
@@ -497,7 +540,7 @@ function pill(t,k){const v=get(t,k), f=fields[k];if(v==='')return '';if(k==='sta
 function render(save=true){const boardX=$('.board')?.scrollLeft;document.documentElement.classList.toggle('dash-theme',screen==='dashboard');document.documentElement.classList.toggle('deeds-theme',screen==='deeds');if(save)persist();const a=list(),v=vs();
  if(screen==='dashboard')reportCalendarTasks();
  $('#summary').textContent=tasks.filter(isActive).length+' открытых · '+tasks.filter(t=>isActive(t)&&t.status===2).length+' в процессе';
- setViewOptions(false);$('#controls').hidden=true;$('#view-more').innerHTML=navIcon('plus');
+ setViewOptions(false);$('#controls').hidden=true;$('#controls').replaceChildren();$('#view-more').innerHTML=navIcon('plus');
  $('#views').innerHTML=tabMarkup();$('#views').hidden=screen==='dashboard';
  $('#nav-dash').setAttribute('aria-pressed',String(screen==='dashboard'));
  $('#nav-deeds').setAttribute('aria-pressed',String(screen!=='dashboard'));
@@ -521,7 +564,13 @@ function render(save=true){const boardX=$('.board')?.scrollLeft;document.documen
  $('#controls').hidden=false;$('#controls').innerHTML='<button class="tool '+(goalBucket==='active'?'active':'')+'" data-act="goalactive">Активные · '+goals.filter(g=>!g.closed).length+'</button><button class="tool '+(goalBucket==='closed'?'active':'')+'" data-act="goalclosed">Завершённые · '+goals.filter(g=>g.closed).length+'</button>';
  $('#caption').textContent='';$('#hint').textContent='';$('#content').innerHTML=goalMarkup();return
  }
- if(v.layout==='board')$('#content').innerHTML='<div class="board">'+groups(a).map(([name,arr,status],i)=>laneMarkup(name,arr,status,v,i)).join('')+'</div>';
+ if(v.layout==='board'){
+  const history=kanbanIncludesHistory();
+  $('#controls').hidden=false;
+  $('#controls').innerHTML='<button class="tool kanban-history" type="button" data-act="kanbanhistory" aria-pressed="'+history+'" aria-controls="kanban-board">'+(history?'Скрыть сделанное и архив':'Показать сделанное и архив')+'</button>';
+  $('#content').innerHTML='<div class="board" id="kanban-board">'+kanbanGroups(a,v).map(([name,arr,status],i)=>laneMarkup(name,arr,status,v,i)).join('')+'</div>';
+  if(highlightedTask&&!revealedTask)revealKanbanTask();
+ }
  else $('#content').innerHTML='<div class="tabwrap"><table><thead><tr><th>Название</th>'+v.visible.map(k=>'<th>'+esc(fields[k].name)+'</th>').join('')+'</tr></thead><tbody>'+groups(a).map(([name,arr])=>(v.group?'<tr class="group-row"><td colspan="'+(v.visible.length+1)+'">'+esc(name)+' · '+arr.length+'</td></tr>':'')+arr.map(t=>'<tr><td><button class="rowopen" data-act="task" data-id="'+t.id+'">'+(t.parent?'↳ ':'')+esc(t.title)+'</button>'+(t.parent?'<span class="parent">'+esc(get(t,'parent'))+'</span>':'')+'</td>'+v.visible.map(k=>'<td>'+(pill(t,k)||'<span aria-label="Пусто">·</span>')+'</td>').join('')+'</tr>').join('')).join('')+'</tbody></table>'+(a.length?'':'<div class="empty">Нет задач под этим фильтром.</div>')+'</div>';
  if(boardX!=null&&$('.board'))$('.board').scrollLeft=boardX;
 }
@@ -559,6 +608,8 @@ try{const d=JSON.parse(pilotStorage.getItem(storageKey)||'null');if(Array.isArra
 const todayDate=()=>moscowDayFormat.format(new Date(Date.now()-7*60*60*1000));
 const initialTabOrder=()=>['goals',...views.map((_,i)=>'v'+i)];
 let orderedTabs=initialTabOrder(),screen=mode,goalBucket='active',boardOrigin='0';
+let highlightedTask=mode==='deeds'&&Number.isSafeInteger(targetTask)&&targetTask>0?targetTask:null;
+let revealedTask=false,kanbanHistory,linkBoard=null;
 let taskBaseline=new Map(), editorDraft=null;
 const clone=x=>JSON.parse(JSON.stringify(x));
 const same=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b);
@@ -569,7 +620,7 @@ function normalizeTask(t){
 }
 tasks.forEach(normalizeTask);
 const readStored=()=>{try{return JSON.parse(pilotStorage.getItem(storageKey)||'null')}catch{return null}};
-const archive=readStored();if(Array.isArray(archive?.tabOrder)){const valid=initialTabOrder();orderedTabs=[...new Set(archive.tabOrder.filter(x=>valid.includes(x)))];valid.forEach(x=>{if(!orderedTabs.includes(x))orderedTabs.push(x)})}
+const archive=readStored();kanbanHistory=archive?.kanbanHistory===true?true:archive?.kanbanHistory===false?false:undefined;if(Array.isArray(archive?.tabOrder)){const valid=initialTabOrder();orderedTabs=[...new Set(archive.tabOrder.filter(x=>valid.includes(x)))];valid.forEach(x=>{if(!orderedTabs.includes(x))orderedTabs.push(x)})}
 
 function readLatestTasks(){return (readStored()?.tasks||[]).map(normalizeTask)}
 function liveTask(id){return readLatestTasks().find(t=>t.id===id)||byId(id)}
@@ -586,7 +637,7 @@ function persist(){
     remote.set(t.id,normalizeTask(mix));
   }
   absorb([...remote.values()]);trackBase();
-  const data=JSON.stringify({tasks,views,fields,goals,template,view,tabOrder:orderedTabs,navOptions,goalStepsClosed:[...goalStepsClosed],dashVisible,dashCompact,dashTodayMode,dashStepsClosed:[...dashStepsClosed],dashFinishedOpen:completedOpen});
+  const data=JSON.stringify({tasks,views,fields,goals,template,view,tabOrder:orderedTabs,navOptions,goalStepsClosed:[...goalStepsClosed],dashVisible,dashCompact,dashTodayMode,dashStepsClosed:[...dashStepsClosed],dashFinishedOpen:completedOpen,kanbanHistory});
   if(data!==pilotStorage.getItem(storageKey))pilotStorage.setItem(storageKey,data);
  }catch{}
 }
@@ -597,6 +648,7 @@ window.addEventListener('storage',e=>{if(e.key!==storageKey||!e.newValue)return;
  navOptions=d.navOptions??{};dashVisible=d.dashVisible??dashVisible;dashCompact=d.dashCompact??dashCompact;
  if(Object.hasOwn(dashStepModes,d.dashTodayMode))dashTodayMode=d.dashTodayMode;
  completedOpen=d.dashFinishedOpen!==false;
+ kanbanHistory=d.kanbanHistory;
  if(Array.isArray(d.dashStepsClosed)){dashStepsClosed.clear();d.dashStepsClosed.forEach(id=>dashStepsClosed.add(id))}
  if(Array.isArray(d.goalStepsClosed)){goalStepsClosed.clear();d.goalStepsClosed.forEach(id=>goalStepsClosed.add(id))}
  render(false)});
@@ -721,6 +773,7 @@ document.addEventListener('contextmenu',e=>{const b=e.target.closest('[data-nav-
 document.addEventListener('keydown',e=>{const b=e.target.closest('[data-nav-edit]');if(b&&(e.key==='ContextMenu'||e.shiftKey&&e.key==='F10')){e.preventDefault();editNav(b.dataset.navEdit)}});
 let laneDrafts=[];
 function laneMarkup(name,arr,status,v,index){
+ if(status==='archive')return '<section class="lane lane-archive" data-lane="" data-history-lane="archive"><div class="lanehead">'+esc(name)+' <span class="n">'+arr.length+'</span></div>'+arr.map(t=>cardMarkup(t,v)).join('')+'</section>';
  const k=v.group,start={tag:v.filter||''};
  if(status!=null)start.status=status;
  else if(k&&k!=='status'&&['tag','due','priority','goal','today',...Object.keys(fields).filter(f=>f.startsWith('custom'))].includes(k)&&arr.length){const value=arr[0][k];if(value!==undefined)start[k]=value}
@@ -789,6 +842,7 @@ function dashTask(t,kind,reason=''){
  (open?'<div class="dash-card-body" id="dash-body-'+t.id+'">'+(chips?'<div class="dash-chips">'+chips+'</div>':'')+
  (steps(t).length||dashVisible.includes('progress')?dashStepBox(t):'')+
  '<div class="dash-edit-actions"><button class="tool" type="button" data-act="task" data-id="'+t.id+'">Все поля</button>'+
+ '<button class="tool" type="button" data-act="showkanban" data-id="'+t.id+'">Показать канбан</button>'+
  (kind==='plan'?'<button class="tool" type="button" data-act="unplan" data-id="'+t.id+'">Убрать из плана</button>':'')+'</div>'+noteRow+'</div>':
  (chips||stepToggle?'<div class="dash-chips dash-chips-compact '+(planned?'dash-chips-indent':'')+'">'+chips+stepToggle+'</div>':'')+
  '<div hidden id="dash-body-'+t.id+'"></div>'+
@@ -1023,7 +1077,7 @@ function cardMarkup(t,v){
  const planLabel=planned?'Убрать из плана на сегодня':'В план на сегодня';
  const planIcon=!isActive(t)?'':'<button type="button" class="kanban-plan-icon '+(planned?'is-planned':'')+'" data-act="'+(planned?'unplan':'plan')+'" data-id="'+t.id+'" aria-pressed="'+planned+'" title="'+planLabel+'" aria-label="'+planLabel+'">'+glyph(planned?'today':'due')+'</button>';
  const stepToggle=hasProgress?'<button type="button" class="mini kanban-step-toggle" data-act="expandsteps" data-id="'+t.id+'" aria-expanded="'+expanded+'" aria-controls="kanban-steps-'+t.id+'" aria-label="'+(expanded?'Скрыть шаги: ':'Показать шаги: ')+esc(t.title)+' ('+doneCount(t)+' из '+total+')"><span>Шаги</span>'+dashIndicator(boardStepMode(v),doneCount(t),total,true)+'<span class="kanban-chevron" aria-hidden="true"></span></button>':'';
- return '<article class="card-shell" data-drag-task="'+t.id+'" '+(v.group==='status'?'draggable="true"':'')+'><button type="button" class="card" data-act="task" data-id="'+t.id+'"><span class="title">'+esc(t.title)+'</span>'+(buttons?'<span class="props">'+buttons+'</span>':'')+'</button>'+
+ return '<article class="card-shell" data-drag-task="'+t.id+'" '+(highlightedTask===t.id?'data-kanban-target="true" ':'')+(!t.archived&&v.group==='status'?'draggable="true"':'')+'><button type="button" class="card" data-act="task" data-id="'+t.id+'" '+(highlightedTask===t.id?'aria-current="true"':'')+'><span class="title">'+esc(t.title)+'</span>'+(buttons?'<span class="props">'+buttons+'</span>':'')+'</button>'+
  ((planIcon||stepToggle)?'<div class="cardbar">'+(stepToggle||'<span></span>')+'<div class="card-actions">'+planIcon+'</div></div>':'')+
  (hasProgress?'<div class="kanban-steps" id="kanban-steps-'+t.id+'" '+(expanded?'':'hidden')+'>'+(expanded?stepList(t):'')+'</div>':'')+
  (note?'<button type="button" class="task-note-preview-button" data-act="task" data-id="'+t.id+'" aria-label="Открыть задачу: '+esc(t.title)+'">'+note+'</button>':'')+'</article>';
@@ -1341,8 +1395,16 @@ function historyDialog(){
  panel.querySelectorAll('[data-history-open]').forEach(b=>b.onclick=()=>taskDetails(byId(+b.dataset.historyOpen)));
  panel.querySelectorAll('[data-history-restore]').forEach(b=>b.onclick=()=>restoreHistory(+b.dataset.historyRestore,true));
 }
-function act(k,id,key){const v=vs(); if(k==='view'){goalsMode=false;view=id;render();return}
- if(k==='goals'){goalsMode=true;render();return}
+function act(k,id,key){const v=vs(); if(k==='view'){highlightedTask=null;linkBoard=null;goalsMode=false;view=id;render();return}
+ if(k==='goals'){highlightedTask=null;linkBoard=null;goalsMode=true;render();return}
+ if(k==='kanbanhistory'){
+  kanbanHistory=!kanbanIncludesHistory();
+  if(!kanbanHistory)highlightedTask=null;
+  persist();render(false);$('[data-act=kanbanhistory]')?.focus({preventScroll:true});return
+ }
+ if(k==='showkanban'&&screen==='dashboard'&&byId(id)){
+  bridge.postMessage({type:'deeds:open-kanban',id});return
+ }
  if(k==='viewmore'){setViewOptions($('#view-options').hidden);return}
  if(['taborder','addview','filter','sort','group','fields','history'].includes(k))setViewOptions(false,true);
  if(k==='taborder'){tabOrderDialog();return}
@@ -1385,7 +1447,29 @@ function act(k,id,key){const v=vs(); if(k==='view'){goalsMode=false;view=id;rend
 $('#device').onclick=e=>{phone=!phone;$('#stage').classList.toggle('phone',phone);e.currentTarget.setAttribute('aria-pressed',phone);e.currentTarget.textContent=phone?'▣ Вид с Mac':'▯ Вид с телефона'};
 $('main').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.navEdit&&navSuppress?.key===b.dataset.navEdit&&navSuppress.until>Date.now()){navSuppress=null;return}act(b.dataset.act,Number(b.dataset.id),b.dataset.key)};
 $('#nav-deeds').onclick=()=>{screen='deeds';render()};$('#nav-dash').onclick=()=>{screen='dashboard';render()};
-deedsNotify=say;render(false);
+function revealKanbanTask(){
+ const card=$('[data-kanban-target=true]'),board=$('#kanban-board');
+ if(!card||!board)return;
+ revealedTask=true;
+ requestAnimationFrame(()=>{
+  const rect=card.getBoundingClientRect(),bounds=board.getBoundingClientRect();
+  board.scrollLeft+=rect.left-bounds.left-(bounds.width-rect.width)/2;
+  card.querySelector('.card').focus({preventScroll:true});
+  bridge.postMessage({type:'deeds:locate',offset:rect.top,height:rect.height});
+ });
+}
+deedsNotify=say;
+if(highlightedTask){
+ const target=byId(highlightedTask);
+ let boardIndex=views.findIndex(v=>v.layout==='board'&&v.group==='status'&&!v.today&&!v.filter);
+ if(boardIndex<0)boardIndex=views.findIndex(v=>v.layout==='board'&&(!v.filter||v.filter===target?.tag));
+ if(boardIndex<0)boardIndex=views.findIndex(v=>v.layout==='board');
+ // A badly edited older setup can have no saved board view; do not mutate it to handle a link.
+ if(boardIndex<0)linkBoard={name:'Канбан',layout:'board',group:'status',visible:['status','tag','due']};
+ else view=boardIndex;
+ if(!target){highlightedTask=null;say('Задача не найдена на доске.')}
+}
+render(false);
 let seenDay=relDate(),seenPlan=todayDate();
 function refreshDates(){
  const day=relDate(),plan=todayDate();
