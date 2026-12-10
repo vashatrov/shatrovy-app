@@ -1,4 +1,4 @@
-import{Pilot as e}from"./app-Pilot-DyLSinaf.js";import{r as t,t as n}from"./app-journal-F1NuwgW2.js";import{_ as r,g as i,h as a,m as o,p as s,r as c,y as l}from"./app-core-DmPpyvMo.js";var u=l(),d=`<!doctype html><html lang="ru"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:;"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Сегодня · Шатровы</title><style>
+import{Pilot as e}from"./app-Pilot-Z-UtgDKQ.js";import{r as t,t as n}from"./app-journal-BnF755Qz.js";import{_ as r,g as i,h as a,m as o,p as s,r as c,y as l}from"./app-core-CRO2HK-_.js";var u=l(),d=`<!doctype html><html lang="ru"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:;"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Сегодня · Шатровы</title><style>
 *{box-sizing:border-box}body{margin:0;background:#e9e9e3;color:#252923;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif}main{max-width:740px;margin:auto;padding:24px 18px 48px;background:#f6f5f1;min-height:100vh}header,nav,.line,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.line{justify-content:space-between}small,.muted{color:#62675e}h1{font-size:clamp(38px,7vw,54px);letter-spacing:-.06em;margin:24px 0 12px}h2{font-size:21px;letter-spacing:-.035em;margin:0 0 12px}h3{font-size:16px}nav{position:sticky;top:0;background:#343633;padding:4px;border-radius:16px;z-index:2;margin:16px 0}nav a{flex:1;text-align:center;padding:9px;color:white;text-decoration:none;border-radius:12px}nav a[aria-current=true]{background:white;color:#242823;font-weight:650}section,details.group{background:white;border-radius:26px;padding:18px;margin:12px 0;border:1px solid #e3e5db}.dark{background:#242823;color:white}.dark h2,.dark small{color:#d8fd83}button,select,input{font:inherit}button,select{border:1px solid #c7cbbc;background:#fff;color:#242823;border-radius:12px;padding:7px 10px}button{cursor:pointer}button[aria-pressed=true]{background:#d8fd83}.task{padding:10px 0;border-top:1px solid #aeb49e55}.task strong{display:block;margin-bottom:8px}.controls{gap:6px}.controls>*{font-size:14px}.line{padding:8px 0}.health{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.health article{background:#f1f3eb;border-radius:16px;padding:12px}.health b,.health small{display:block;margin-top:5px}.switch{display:block;padding:9px 0}.switch input{width:18px;height:18px;vertical-align:middle;accent-color:#537833}.moods{display:flex;flex-wrap:wrap;gap:6px}svg{display:block;width:100%;height:90px}summary{cursor:pointer;font-weight:700}footer{margin-top:16px;font-size:13px;color:#62675e}[hidden]{display:none!important}
 [hidden] { display: none !important; }
 #sections .health { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -19,6 +19,11 @@ import{Pilot as e}from"./app-Pilot-DyLSinaf.js";import{r as t,t as n}from"./app-
 .event-heading a { color: inherit; overflow-wrap: anywhere; }
 .event.is-past .event-heading { opacity: .7; }
 .event-detail { margin: 0 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.event-description { line-height:1.35; }
+.event-description.is-collapsed { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+.event-description-toggle { display:block; min-height:44px; margin:-6px 0 0; padding:0; border:0; background:transparent; color:var(--ink); font:inherit; font-size:13px; font-weight:650; text-align:left; }
+.event-description-toggle:hover { text-decoration:underline; }
+
 
 :root { --ink:#1f2c24; --muted:#58665c; --green:#2d573b; --paper:#f3f5f0; --surface:#fff; --edge:#e2e8de; }
 body { background:#e8ede6; color:var(--ink); }
@@ -73,6 +78,10 @@ section { border-color:var(--edge); border-radius:22px; }
 .health-metric-link { position:absolute; inset:0; border:0; border-radius:inherit; background:transparent; color:inherit; padding:0; }
 .health-metric-link:focus-visible { outline:2px solid var(--preset-ring); outline-offset:-2px; }
 .health-metric-open { padding-inline-start:4px; color:var(--muted); font-size:.8em; }
+.health-metric-done { display:inline-grid; place-items:center; width:17px; height:17px; margin-inline-start:4px; border-radius:50%; background:#294436; color:#b6d9c0; vertical-align:middle; }
+html[data-theme="light"] .health-metric-done { background:#dcece0; color:#24583b; }
+.health-metric-done svg { width:12px; height:12px; }
+
 
 .period-range { color:var(--muted); font-size:13px; margin:8px 0 14px; }
 .plan-heading { flex-wrap:wrap; }
@@ -1097,6 +1106,7 @@ function eventsFor(value) {
 const todayEvents = () => eventsFor(day);
 const eventTaskId = event => 'calendar-' + String(event.id).replace(/[^a-zA-Z0-9_-]/g, '_');
 let calendarOffset = 0;
+const expandedCalendarEvents = new Set();
 const shownEvents = () => eventsFor(shiftDay(day,calendarOffset));
 function showCalendarDay(offset) {
   calendarOffset = offset;
@@ -1122,9 +1132,14 @@ function eventRow(event, index) {
   const link = /^https:\\/\\/calendar\\.google\\.com\\//.test(event.url)
     ? '<a href="' + esc(event.url) + '" target="_blank" rel="noopener noreferrer">' + title + '<span class="event-link-icon" aria-hidden="true">↗</span></a>'
     : '<span>' + title + '</span>';
-  const details = [event.location, event.description].filter(Boolean).map(calendarDetail).filter(Boolean).map(text =>
-    '<p class="event-detail">' + esc(text) + '</p>'
-  ).join('');
+  const location = calendarDetail(event.location || '');
+  const description = calendarDetail(event.description || '');
+  const open = expandedCalendarEvents.has(event.id);
+  const descriptionId = 'event-description-' + index;
+  const details = (location ? '<p class="event-detail">' + esc(location) + '</p>' : '') + (description ?
+    '<p class="event-detail event-description' + (open ? '' : ' is-collapsed') + '" id="' + descriptionId + '">' + esc(description) + '</p>' +
+    '<button class="event-description-toggle" type="button" aria-controls="' + descriptionId + '" aria-expanded="' + open +
+    '" data-expand-event="' + index + '" hidden>' + (open ? 'Свернуть' : 'Развернуть') + '</button>' : '');
   const button = label => '<button class="event-add" type="button" data-add-event="' + index + '">' + label + '</button>';
   const linked=deedsCalendar?.get(event.id);
   let action='';
@@ -1145,7 +1160,41 @@ function renderEvents() {
   $('calendar-dot-today').classList.toggle('active', !calendarOffset);
   $('calendar-dot-tomorrow').classList.toggle('active', Boolean(calendarOffset));
   markPastEvents(new Date());
+  measureCalendarDescriptions();
 }
+function measureCalendarDescriptions() {
+  $('events').querySelectorAll('[data-expand-event]').forEach(button => {
+    const description = $(button.getAttribute('aria-controls'));
+    if (!description.getClientRects().length) return;
+    const collapsed = button.getAttribute('aria-expanded') === 'false';
+    description.classList.remove('is-collapsed');
+    const height = description.getBoundingClientRect().height;
+    description.classList.add('is-collapsed');
+    const overflows = height > description.getBoundingClientRect().height + 1;
+    description.classList.toggle('is-collapsed', collapsed);
+    button.hidden = !overflows && collapsed;
+  });
+}
+let calendarWidth = 0;
+new ResizeObserver(([entry]) => {
+  const width = entry.contentRect.width;
+  if (width === calendarWidth) return;
+  calendarWidth = width;
+  if (width > 0) requestAnimationFrame(measureCalendarDescriptions);
+}).observe($('events'));
+$('events').addEventListener('click', event => {
+  const button = event.target.closest('[data-expand-event]');
+  if (!button) return;
+  const item = shownEvents()[Number(button.dataset.expandEvent)];
+  if (!item) return;
+  const expand = button.getAttribute('aria-expanded') === 'false';
+  if (expand) expandedCalendarEvents.add(item.id);
+  else expandedCalendarEvents.delete(item.id);
+  button.setAttribute('aria-expanded', String(expand));
+  button.textContent = expand ? 'Свернуть' : 'Развернуть';
+  $(button.getAttribute('aria-controls')).classList.toggle('is-collapsed', !expand);
+  if (!expand) measureCalendarDescriptions();
+});
 $('calendar-card').addEventListener('keydown', event => {
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
@@ -1351,14 +1400,16 @@ function renderHealth() {
     ['Питание', food, food && new Intl.NumberFormat('ru').format(food.v) + ' за день', [],
       source.food, row => row.v, '', 'food'],
   ];
-  $('latest').innerHTML = healthCards.map(([title, record, value, details, rows, measure, note, metric]) =>
-    '<article>' + sparkline(rows, measure) + '<h3>' + title + ' <span aria-hidden="true" class="health-metric-open">↗</span></h3><b>' + esc(value || '—') + '</b>' +
+  $('latest').innerHTML = healthCards.map(([title, record, value, details, rows, measure, note, metric]) => {
+    const done = healthDays[metric]?.has(day);
+    const check = done ? '<span class="health-metric-done" role="img" aria-label="Записано сегодня" title="Записано сегодня"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8 3 3 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '';
+    return '<article>' + sparkline(rows, measure) + '<h3>' + title + ' <span aria-hidden="true" class="health-metric-open">↗</span>' + check + '</h3><b>' + esc(value || '—') + '</b>' +
     details.filter(Boolean).map(detail => '<span class="metric-detail">' + esc(detail) + '</span>').join('') +
     (record ? '<time datetime="' + esc(record.d) + '">' + date(record.d) + '</time>' : '') +
     (note ? '<p class="metric-note">' + esc(note) + '</p>' : '') +
     '<p class="metric-source">' + esc(healthStatusText(metric)) + '</p><button class="health-metric-link" type="button" data-open-health="' +
-    metric + '" aria-label="Открыть дневник: ' + esc(title) + '"></button></article>'
-  ).join('');
+    metric + '" aria-label="Открыть дневник: ' + esc(title) + '"></button></article>';
+  }).join('');
 }
 renderHealth();
 function chartSummary(name, unit, values) {

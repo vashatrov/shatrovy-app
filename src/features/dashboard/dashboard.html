@@ -19,6 +19,11 @@
 .event-heading a { color: inherit; overflow-wrap: anywhere; }
 .event.is-past .event-heading { opacity: .7; }
 .event-detail { margin: 0 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.event-description { line-height:1.35; }
+.event-description.is-collapsed { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+.event-description-toggle { display:block; min-height:44px; margin:-6px 0 0; padding:0; border:0; background:transparent; color:var(--ink); font:inherit; font-size:13px; font-weight:650; text-align:left; }
+.event-description-toggle:hover { text-decoration:underline; }
+
 
 :root { --ink:#1f2c24; --muted:#58665c; --green:#2d573b; --paper:#f3f5f0; --surface:#fff; --edge:#e2e8de; }
 body { background:#e8ede6; color:var(--ink); }
@@ -73,6 +78,10 @@ section { border-color:var(--edge); border-radius:22px; }
 .health-metric-link { position:absolute; inset:0; border:0; border-radius:inherit; background:transparent; color:inherit; padding:0; }
 .health-metric-link:focus-visible { outline:2px solid var(--preset-ring); outline-offset:-2px; }
 .health-metric-open { padding-inline-start:4px; color:var(--muted); font-size:.8em; }
+.health-metric-done { display:inline-grid; place-items:center; width:17px; height:17px; margin-inline-start:4px; border-radius:50%; background:#294436; color:#b6d9c0; vertical-align:middle; }
+html[data-theme="light"] .health-metric-done { background:#dcece0; color:#24583b; }
+.health-metric-done svg { width:12px; height:12px; }
+
 
 .period-range { color:var(--muted); font-size:13px; margin:8px 0 14px; }
 .plan-heading { flex-wrap:wrap; }
@@ -1097,6 +1106,7 @@ function eventsFor(value) {
 const todayEvents = () => eventsFor(day);
 const eventTaskId = event => 'calendar-' + String(event.id).replace(/[^a-zA-Z0-9_-]/g, '_');
 let calendarOffset = 0;
+const expandedCalendarEvents = new Set();
 const shownEvents = () => eventsFor(shiftDay(day,calendarOffset));
 function showCalendarDay(offset) {
   calendarOffset = offset;
@@ -1122,9 +1132,14 @@ function eventRow(event, index) {
   const link = /^https:\/\/calendar\.google\.com\//.test(event.url)
     ? '<a href="' + esc(event.url) + '" target="_blank" rel="noopener noreferrer">' + title + '<span class="event-link-icon" aria-hidden="true">↗</span></a>'
     : '<span>' + title + '</span>';
-  const details = [event.location, event.description].filter(Boolean).map(calendarDetail).filter(Boolean).map(text =>
-    '<p class="event-detail">' + esc(text) + '</p>'
-  ).join('');
+  const location = calendarDetail(event.location || '');
+  const description = calendarDetail(event.description || '');
+  const open = expandedCalendarEvents.has(event.id);
+  const descriptionId = 'event-description-' + index;
+  const details = (location ? '<p class="event-detail">' + esc(location) + '</p>' : '') + (description ?
+    '<p class="event-detail event-description' + (open ? '' : ' is-collapsed') + '" id="' + descriptionId + '">' + esc(description) + '</p>' +
+    '<button class="event-description-toggle" type="button" aria-controls="' + descriptionId + '" aria-expanded="' + open +
+    '" data-expand-event="' + index + '" hidden>' + (open ? 'Свернуть' : 'Развернуть') + '</button>' : '');
   const button = label => '<button class="event-add" type="button" data-add-event="' + index + '">' + label + '</button>';
   const linked=deedsCalendar?.get(event.id);
   let action='';
@@ -1145,7 +1160,41 @@ function renderEvents() {
   $('calendar-dot-today').classList.toggle('active', !calendarOffset);
   $('calendar-dot-tomorrow').classList.toggle('active', Boolean(calendarOffset));
   markPastEvents(new Date());
+  measureCalendarDescriptions();
 }
+function measureCalendarDescriptions() {
+  $('events').querySelectorAll('[data-expand-event]').forEach(button => {
+    const description = $(button.getAttribute('aria-controls'));
+    if (!description.getClientRects().length) return;
+    const collapsed = button.getAttribute('aria-expanded') === 'false';
+    description.classList.remove('is-collapsed');
+    const height = description.getBoundingClientRect().height;
+    description.classList.add('is-collapsed');
+    const overflows = height > description.getBoundingClientRect().height + 1;
+    description.classList.toggle('is-collapsed', collapsed);
+    button.hidden = !overflows && collapsed;
+  });
+}
+let calendarWidth = 0;
+new ResizeObserver(([entry]) => {
+  const width = entry.contentRect.width;
+  if (width === calendarWidth) return;
+  calendarWidth = width;
+  if (width > 0) requestAnimationFrame(measureCalendarDescriptions);
+}).observe($('events'));
+$('events').addEventListener('click', event => {
+  const button = event.target.closest('[data-expand-event]');
+  if (!button) return;
+  const item = shownEvents()[Number(button.dataset.expandEvent)];
+  if (!item) return;
+  const expand = button.getAttribute('aria-expanded') === 'false';
+  if (expand) expandedCalendarEvents.add(item.id);
+  else expandedCalendarEvents.delete(item.id);
+  button.setAttribute('aria-expanded', String(expand));
+  button.textContent = expand ? 'Свернуть' : 'Развернуть';
+  $(button.getAttribute('aria-controls')).classList.toggle('is-collapsed', !expand);
+  if (!expand) measureCalendarDescriptions();
+});
 $('calendar-card').addEventListener('keydown', event => {
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
@@ -1351,14 +1400,16 @@ function renderHealth() {
     ['Питание', food, food && new Intl.NumberFormat('ru').format(food.v) + ' за день', [],
       source.food, row => row.v, '', 'food'],
   ];
-  $('latest').innerHTML = healthCards.map(([title, record, value, details, rows, measure, note, metric]) =>
-    '<article>' + sparkline(rows, measure) + '<h3>' + title + ' <span aria-hidden="true" class="health-metric-open">↗</span></h3><b>' + esc(value || '—') + '</b>' +
+  $('latest').innerHTML = healthCards.map(([title, record, value, details, rows, measure, note, metric]) => {
+    const done = healthDays[metric]?.has(day);
+    const check = done ? '<span class="health-metric-done" role="img" aria-label="Записано сегодня" title="Записано сегодня"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8 3 3 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '';
+    return '<article>' + sparkline(rows, measure) + '<h3>' + title + ' <span aria-hidden="true" class="health-metric-open">↗</span>' + check + '</h3><b>' + esc(value || '—') + '</b>' +
     details.filter(Boolean).map(detail => '<span class="metric-detail">' + esc(detail) + '</span>').join('') +
     (record ? '<time datetime="' + esc(record.d) + '">' + date(record.d) + '</time>' : '') +
     (note ? '<p class="metric-note">' + esc(note) + '</p>' : '') +
     '<p class="metric-source">' + esc(healthStatusText(metric)) + '</p><button class="health-metric-link" type="button" data-open-health="' +
-    metric + '" aria-label="Открыть дневник: ' + esc(title) + '"></button></article>'
-  ).join('');
+    metric + '" aria-label="Открыть дневник: ' + esc(title) + '"></button></article>';
+  }).join('');
 }
 renderHealth();
 function chartSummary(name, unit, values) {
