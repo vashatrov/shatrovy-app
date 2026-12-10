@@ -54,9 +54,13 @@ def mock(page, user_id, stored):
                 'updatedAt': datetime.now(ZoneInfo('UTC')).isoformat(),
                 'events': [
                     {'id': 'all-day', 'title': 'Тестовое событие на весь день',
-                     'start': day.isoformat(), 'end': (day + timedelta(days=2)).isoformat()},
+                     'start': day.isoformat(), 'end': (day + timedelta(days=2)).isoformat(),
+                     **({'location': 'Тестовый адрес',
+                         'description': 'Первая строка\nВторая строка\nТретья строка\nЧетвёртая строка\nПоследняя строка'}
+                        if stored.get('calendar_descriptions') else {})},
                     {'id': 'timed', 'title': 'Тестовое утреннее событие',
-                     'start': f'{day.isoformat()}T07:00:00Z', 'end': f'{day.isoformat()}T08:00:00Z'},
+                     'start': f'{day.isoformat()}T07:00:00Z', 'end': f'{day.isoformat()}T08:00:00Z',
+                     **({'description': 'Коротко'} if stored.get('calendar_descriptions') else {})},
                 ],
             })
         elif path == '/functions/v1/dashboard-health':
@@ -120,7 +124,7 @@ def main():
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f'http://127.0.0.1:{server.server_port}/tilda-sim.html'
-    stored = {'state': {}, 'revision': 0}
+    stored = {'state': {}, 'revision': 0, 'calendar_descriptions': True}
     try:
         with sync_playwright() as playwright:
             engine = os.environ.get('DASHBOARD_BROWSER', 'chromium')
@@ -156,6 +160,22 @@ def main():
             calendar = frame.locator('#calendar-card')
             expect(calendar.get_by_text('Весь день', exact=True)).to_be_visible()
             expect(calendar.get_by_text('10:00–11:00', exact=True)).to_be_visible()
+            long_event = calendar.locator('.event').filter(has_text='Тестовое событие на весь день')
+            description = long_event.locator('.event-description')
+            expect(long_event.get_by_text('Тестовый адрес', exact=True)).to_be_visible()
+            toggle = long_event.locator('[data-expand-event]')
+            expect(toggle).to_have_text('Развернуть')
+            expect(toggle).to_have_attribute('aria-expanded', 'false')
+            assert description.evaluate("e => Math.abs(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight) - 3)") < .1
+            expect(calendar.locator('.event').filter(has_text='Тестовое утреннее событие').locator('[data-expand-event]')).to_be_hidden()
+            main.evaluate('(node, y) => node.scrollTop += y - 320', toggle.bounding_box()['y'])
+            toggle.click()
+            expect(toggle).to_have_text('Свернуть')
+            expect(toggle).to_have_attribute('aria-expanded', 'true')
+            assert description.evaluate("e => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)") > 4
+            toggle.click()
+            expect(toggle).to_have_text('Развернуть')
+            assert description.evaluate("e => Math.abs(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight) - 3)") < .1
             calendar.press('ArrowRight')
             expect(calendar.get_by_text('Завтра', exact=True)).to_be_visible()
             expect(calendar.get_by_text('Тестовое событие на весь день', exact=True)).to_be_visible()
@@ -226,8 +246,15 @@ def main():
                     expect(locator).to_be_checked()
                 else:
                     expect(locator).not_to_be_checked()
+            def badge(kind):
+                return frame.locator('#latest article').filter(has=frame.locator(f'[data-open-health="{kind}"]')).get_by_role('img', name='Записано сегодня')
+            expect(badge('sleep')).to_be_visible()
+            for kind in ('weight', 'run', 'food'):
+                expect(badge(kind)).to_have_count(0)
             change_habit(run_habit, True)
             change_habit(sleep_habit, False)
+            expect(badge('run')).to_have_count(0)
+            expect(badge('sleep')).to_be_visible()
             owner.reload()
             expect(run_habit).to_be_checked()
             expect(sleep_habit).not_to_be_checked()
@@ -241,6 +268,7 @@ def main():
             with owner.expect_response(lambda response: '/rest/v1/private_health_entries?' in response.url):
                 owner.evaluate("window.dispatchEvent(new Event('focus'))")
             expect(habits.get_by_role('checkbox', name='Вес записан')).to_be_checked()
+            expect(badge('weight')).to_be_visible()
             assert not stored['state'].get('days', {}).get(day, {}).get('habitChecks', {}).get('journal-weight')
             for kind, title in [('food', 'Питание'), ('weight', 'Вес'), ('sleep', 'Сон'), ('run', 'Бег')]:
                 frame.get_by_role('button', name='Открыть дневник: ' + title).click()
