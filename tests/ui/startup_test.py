@@ -66,6 +66,7 @@ def main():
             page.reload()
             launch = page.get_by_role('status', name='Загрузка Shatrovs')
             expect(launch).to_be_visible()
+            expect(launch).to_have_css("background-color", "rgb(10, 10, 10)")
             seal = launch.locator('img')
             expect(seal).to_be_visible()
             assert seal.evaluate('img => img.complete && img.naturalWidth > 0')

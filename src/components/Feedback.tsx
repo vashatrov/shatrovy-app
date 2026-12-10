@@ -1,14 +1,12 @@
 import { supabase } from '../lib/supabase'
 import stamp from '../assets/startup-stamp.webp?inline'
-import paper from '../assets/startup-paper.webp?inline'
 
 export type LoadingLayout = 'tiles' | 'list' | 'board' | 'health' | 'dashboard'
 
 export function FullLoading({ layout = 'list', boot = false }: { layout?: LoadingLayout; boot?: boolean }) {
   if (boot) {
     return (
-      <div className="sh-launch" role="status" aria-busy="true" aria-label="Загрузка Shatrovs"
-        style={{ backgroundImage: `url("${paper}")` }}>
+      <div className="sh-launch" role="status" aria-busy="true" aria-label="Загрузка Shatrovs">
         <img src={stamp} alt="" width={124} height={124} />
       </div>
     )
