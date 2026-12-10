@@ -1,5 +1,5 @@
 import { Pilot } from '../deeds/Pilot'
-import { dashboardJournal } from '../health/journal'
+import { dashboardJournal, isKind } from '../health/journal'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FullError, FullLoading } from '../../components/Feedback'
 import { href } from '../../lib/router'
@@ -33,6 +33,7 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
     access: (status: 'enabled' | 'off' | 'error') => dashboardPort.postMessage({type: 'deeds-access', status}),
   }), [dashboardPort])
   const port = useRef<MessagePort | null>(null)
+  const healthRefresh = useRef<(() => void) | null>(null)
   const pending = useRef<Record<string, unknown> | null>(null)
   const saving = useRef(false)
   const revision = useRef(0)
@@ -108,6 +109,20 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
     saving.current = false
   }
 
+  useEffect(() => {
+    const refreshHealth = () => {
+      if (!document.hidden) healthRefresh.current?.()
+    }
+    document.addEventListener('visibilitychange', refreshHealth)
+    window.addEventListener('focus', refreshHealth)
+    window.addEventListener('pageshow', refreshHealth)
+    return () => {
+      document.removeEventListener('visibilitychange', refreshHealth)
+      window.removeEventListener('focus', refreshHealth)
+      window.removeEventListener('pageshow', refreshHealth)
+    }
+  }, [])
+
   function initialize(data: DashboardData) {
     const target = iframe.current?.contentWindow
     if (!target) return
@@ -115,6 +130,20 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
     const channel = new MessageChannel()
     port.current = channel.port1
     revision.current = data.revision
+    let loadingHealth = false
+    async function loadHealth() {
+      if (loadingHealth || port.current !== channel.port1) return
+      loadingHealth = true
+      try {
+        const metrics = await dashboardJournal(userId)
+        if (port.current === channel.port1) channel.port1.postMessage({ type: 'health', metrics })
+      } catch {
+        if (port.current === channel.port1) channel.port1.postMessage({ type: 'health', metrics: null })
+      } finally {
+        loadingHealth = false
+      }
+    }
+    healthRefresh.current = () => void loadHealth()
     let loadingCalendar = false
     async function loadCalendar() {
       if (loadingCalendar) return
@@ -148,7 +177,11 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
         if (Number.isFinite(message.dy)) iframe.current?.closest('.sh-main')?.scrollBy(0, Math.min(20, Math.max(-20, message.dy)))
         return
       }
-      if (message?.type === 'open-health-preview') { window.location.hash = href('/s/health'); return }
+      if (message?.type === 'open-health-preview') {
+        window.location.hash = href('/s/health' + (isKind(message.kind) ? '/' + message.kind : ''))
+        return
+      }
+      if (message?.type === 'refresh-health') { void loadHealth(); return }
       if (message?.type === 'refresh-calendar') {
         void loadCalendar()
         return
@@ -178,11 +211,7 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
     setDashboardPort(channel.port1)
     syncViewport()
     void loadCalendar()
-    void dashboardJournal(userId).then(metrics => {
-      if (port.current === channel.port1) channel.port1.postMessage({ type: 'health', metrics })
-    }, () => {
-      if (port.current === channel.port1) channel.port1.postMessage({ type: 'health', metrics: null })
-    })
+    void loadHealth()
 
   }
 

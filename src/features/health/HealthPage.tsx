@@ -9,7 +9,7 @@ import template from './health.html?raw'
 type Entries = Awaited<ReturnType<typeof readJournal>>
 const validPreferences = (x: any) => x && (x.layout === 'overview' || x.layout === 'tabs') && isKind(x.journal)
 
-export function HealthPage({ userId }: { userId: string }) {
+export function HealthPage({ userId, journal }: { userId: string; journal?: string }) {
   const [result, setResult] = useState<Entries | 'denied' | 'error'>()
   const [attempt, setAttempt] = useState(0)
   const frame = useRef<HTMLIFrameElement>(null)
@@ -61,6 +61,7 @@ export function HealthPage({ userId }: { userId: string }) {
       }
     }
     target.postMessage({type:'health:init',entries:entries.current.map(frameEntry),day:journalDay(),
+      journal: isKind(journal) ? journal : null,
       preferences:validPreferences(preferences) ? preferences : null}, '*', [port2])
   }
 
@@ -71,7 +72,7 @@ export function HealthPage({ userId }: { userId: string }) {
   }} />
   return <div className="sh-dashboard-page sh-health-page">
     <header className="sh-dashboard-header"><a className="sh-dashboard-back" href={href('/')}>← Разделы</a></header>
-    <iframe title="Здоровье" className="sh-dashboard-frame sh-health-frame" sandbox="allow-scripts allow-forms"
+    <iframe key={journal} title="Здоровье" className="sh-dashboard-frame sh-health-frame" sandbox="allow-scripts allow-forms"
       srcDoc={template} ref={frame} onLoad={ready} />
   </div>
 }

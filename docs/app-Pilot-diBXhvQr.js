@@ -1,4 +1,4 @@
-import{_ as e,g as t,h as n,m as r,p as i,r as a,y as o}from"./app-core-DHLmdGU9.js";var s=o(),c=(e,t)=>{if(Object.is(e,t))return!0;if(e===null||t===null||typeof e!=`object`||typeof t!=`object`)return!1;if(Array.isArray(e)||Array.isArray(t))return Array.isArray(e)&&Array.isArray(t)&&e.length===t.length&&e.every((e,n)=>c(e,t[n]));let n=e,r=t;return Object.keys(n).length===Object.keys(r).length&&Object.keys(n).every(e=>Object.prototype.hasOwnProperty.call(r,e)&&c(n[e],r[e]))},l=e=>e&&typeof e==`object`&&!Array.isArray(e)?e:{},u=e=>Array.isArray(e.tasks)?e.tasks.filter(e=>Number.isSafeInteger(l(e).id)):[],d=(e,t)=>Object.prototype.hasOwnProperty.call(e,t)?e[t]:void 0;function f(e,t){let n=[];for(let r of[`views`,`fields`,`goals`,`template`,`tabOrder`,`navOptions`,`goalStepsClosed`,`dashVisible`,`dashCompact`,`dashTodayMode`,`dashStepsClosed`,`dashFinishedOpen`])c(e[r],t[r])||n.push({key:r,before:e[r],after:t[r]});let r=new Map(u(e).map(e=>[e.id,e]));for(let e of u(t)){let t=r.get(e.id);if(!t)n.push({task:e.id,key:`new task`,before:void 0,after:e});else for(let r of new Set([...Object.keys(t),...Object.keys(e)])){if(r===`id`||r===`today`||!/^[a-zA-Z][a-zA-Z0-9_]*$/.test(r)||r===`constructor`||r===`prototype`)continue;let i=d(t,r),a=d(e,r);c(i,a)||n.push({task:e.id,key:r,before:i,after:a})}}return n}function p(e,t){let n=new Map(u(e).map(e=>[e.id,{...e}])),r={...e},i=[];for(let e of t){let t=e.task===void 0?void 0:n.get(e.task),a=e.task===void 0?r:t,o=e.key===`new task`?t:a&&d(a,e.key);c(o,e.after)||(!c(o,e.before)||!a&&e.key!==`new task`?i.push({...e,current:o}):e.key===`new task`&&e.task!==void 0?n.set(e.task,e.after):a&&(e.after===void 0?delete a[e.key]:a[e.key]=e.after))}return r.tasks=[...n.values()],{state:r,conflicts:i}}var m=`<!doctype html>
+import{_ as e,g as t,h as n,m as r,p as i,r as a,y as o}from"./app-core-dkQ0bYDK.js";var s=o(),c=(e,t)=>{if(Object.is(e,t))return!0;if(e===null||t===null||typeof e!=`object`||typeof t!=`object`)return!1;if(Array.isArray(e)||Array.isArray(t))return Array.isArray(e)&&Array.isArray(t)&&e.length===t.length&&e.every((e,n)=>c(e,t[n]));let n=e,r=t;return Object.keys(n).length===Object.keys(r).length&&Object.keys(n).every(e=>Object.prototype.hasOwnProperty.call(r,e)&&c(n[e],r[e]))},l=e=>e&&typeof e==`object`&&!Array.isArray(e)?e:{},u=e=>Array.isArray(e.tasks)?e.tasks.filter(e=>Number.isSafeInteger(l(e).id)):[],d=(e,t)=>Object.prototype.hasOwnProperty.call(e,t)?e[t]:void 0;function f(e,t){let n=[];for(let r of[`views`,`fields`,`goals`,`template`,`tabOrder`,`navOptions`,`goalStepsClosed`,`dashVisible`,`dashCompact`,`dashTodayMode`,`dashStepsClosed`,`dashFinishedOpen`])c(e[r],t[r])||n.push({key:r,before:e[r],after:t[r]});let r=new Map(u(e).map(e=>[e.id,e]));for(let e of u(t)){let t=r.get(e.id);if(!t)n.push({task:e.id,key:`new task`,before:void 0,after:e});else for(let r of new Set([...Object.keys(t),...Object.keys(e)])){if(r===`id`||r===`today`||!/^[a-zA-Z][a-zA-Z0-9_]*$/.test(r)||r===`constructor`||r===`prototype`)continue;let i=d(t,r),a=d(e,r);c(i,a)||n.push({task:e.id,key:r,before:i,after:a})}}return n}function p(e,t){let n=new Map(u(e).map(e=>[e.id,{...e}])),r={...e},i=[];for(let e of t){let t=e.task===void 0?void 0:n.get(e.task),a=e.task===void 0?r:t,o=e.key===`new task`?t:a&&d(a,e.key);c(o,e.after)||(!c(o,e.before)||!a&&e.key!==`new task`?i.push({...e,current:o}):e.key===`new task`&&e.task!==void 0?n.set(e.task,e.after):a&&(e.after===void 0?delete a[e.key]:a[e.key]=e.after))}return r.tasks=[...n.values()],{state:r,conflicts:i}}var m=`<!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Дела · Шатровы</title>
 <style>
@@ -71,7 +71,9 @@ html.dash-theme body{background:#0c0c0c;font-family:Inter,-apple-system,BlinkMac
 .dash-theme .dash-meter h2{font-size:26px}.dash-theme .dash-meter p{margin:5px 0 0;color:#181818;font-size:14px}.dash-theme .dash-meter strong{font-weight:550}
 .dash-theme .dash-ring{width:64px;height:64px;background:conic-gradient(#ff9900 var(--percent),#aaa 0)}.dash-theme .dash-ring span{width:54px;height:54px;background:#e5e5e5;color:#181818;font-size:16px}
 .dash-theme .pill{background:#262626;color:#fafafa;font-size:12px}.dash-theme .dash-toolbar{margin-left:auto;justify-content:flex-end;flex-wrap:nowrap;gap:5px}.dash-theme .dash-toolbar .tool{width:32px;height:34px;background:transparent;color:#ddd;border:0;padding:3px;font-size:19px}
-.dash-theme .dash-toolbar .primary{position:relative;width:35px;height:36px;min-height:0;padding:0;background:transparent;color:#fff;isolation:isolate;display:grid;place-items:center;font-size:24px;font-weight:400}.dash-theme .dash-toolbar .primary::before{content:"";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:24px;height:24px;background:#e5e5e5;border-radius:50%;z-index:-1}.dash-theme .dash-toolbar .primary span{line-height:.75}
+.dash-theme .dash-toolbar .primary{border-radius:50%;width:44px;height:44px;min-height:44px;padding:0;background:#e5e5e5;color:#181818;display:grid;place-items:center}
+.dash-theme .dash-toolbar .primary .nav-glyph{display:block;width:24px;height:24px}
+[data-theme=light] .dash-theme .dash-toolbar .primary,[data-theme=light].dash-theme .dash-toolbar .primary{background:#262322;color:#fff}
 .dash-theme .dash-card{background:#262626;border:0;border-radius:16px}.dash-theme .dash-card-list{gap:7px}.dash-theme .dash-task-head{padding:7px 12px 7px 6px;min-height:58px}.dash-theme .dash-task-title{font-size:15px;line-height:1.32;color:#fafafa}.dash-theme .dash-task-title small{display:block;color:#a3a3a3;font-size:12px;font-weight:400;margin-top:3px}
 .dash-theme .dash-check{width:34px;height:34px}.dash-theme .dash-check input{appearance:none;display:grid;place-items:center;border:1.5px solid #737373;border-radius:50%;background:#181818}
 .dash-theme .dash-check input:checked{background:#e5e5e5;border-color:#e5e5e5}.dash-theme .dash-check input:checked::after{content:"✓";color:#181818;font-size:13px;font-weight:730}
@@ -335,13 +337,20 @@ html[data-integrated=dashboard][data-theme=light] :is(body,.stage){background:tr
 [data-theme=light] :is(.dash-steps-head,.dash-value-choice) .dash-mini-ring::after{background:var(--white)}
 [data-theme=light] .dash-value-choice[aria-pressed=true] .dash-mini-ring::after{background:var(--green)}
 .dash-add-anchor{position:relative;flex:none}
-.dash-add-choices{position:absolute;z-index:12;right:0;top:calc(100% + 6px);display:grid;gap:4px;width:min(224px,calc(100vw - 42px));padding:5px;border:1px solid #454545;border-radius:13px;background:#202020;box-shadow:0 8px 26px #0007}
-.dash-add-choices[hidden]{display:none}
-.dash-add-choices.above{top:auto;bottom:calc(100% + 6px)}
-.dash-add-choices .tool{width:100%;min-height:44px;text-align:left;padding:8px 11px;font-size:14px}
-[data-theme=light] .dash-add-choices{background:#fffcf8;border-color:#dbcfc3;box-shadow:0 8px 26px #6351422b}
+.dash-inline-picker{min-width:0;border-top:1px solid var(--edge);padding-top:8px}
+.dash-inline-picker .tool[data-act=todayFromBoard]{width:100%;min-height:44px;text-align:left}
+.dash-inline-picker .tool[data-act=todayFromBoard]::after{content:"＋";float:right}
+.dash-inline-picker .tool[data-act=todayFromBoard][aria-expanded=true]::after{content:"−"}
+.dash-inline-picker #dash-picker-content{min-width:0;padding:10px 0 0}
+.dash-inline-picker #dash-picker-content :is(input[type=search],button.primary){font-size:16px}
+.dash-inline-picker #dash-picker-content .pickrow input{width:17px;min-height:17px;flex:none}
+.dash-title-edit,.dash-theme .dash-step-edit{display:inline-grid;flex:none;width:44px;min-height:44px;place-items:center;padding:0;background:transparent;color:inherit;border-radius:10px}
+.dash-title-edit:hover,.dash-theme .dash-step-edit:hover{background:#8882}
+.dash-theme .dash-steps-box .step-row label{flex:1;min-width:0;overflow-wrap:anywhere}
+#panel :is(input:not([type=checkbox],[type=radio]),select,textarea){font-size:16px}
 .dash-quick-form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:6px 0 12px;padding:12px;border:1px solid #414141;border-radius:13px;background:#1b1b1b;scroll-margin-block:14px}
 .dash-quick-form[hidden]{display:none}
+.dash-quick-form form{display:grid;gap:8px;padding:0}
 .dash-quick-form label{font-size:13px;font-weight:650}
 .dash-quick-form input{width:100%;min-height:44px;background:#232323;color:inherit;font-size:16px;border:1px solid #505050;border-radius:9px;padding:8px 11px}
 .dash-quick-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
@@ -422,14 +431,16 @@ function runDeeds(mode){
 
 const $=s=>document.querySelector(s), panel=$('#panel');
 const canceledStatus=4;
-const S=['Бэклог','Взять в работу','В процессе','Сделано','Отменено'];
+const S=['Бэклог','В работу','В процессе','Сделано','Отменено'];
 const isActive=t=>!t.archived&&t.status!==3&&t.status!==canceledStatus;
 const baseTags=['Дом','Работа','Покупки','Личное'];
 const tagOptions=()=>[...new Set([...baseTags,...tasks.map(t=>t.tag).filter(v=>typeof v==='string'&&v.trim())])].map(n=>[n,n]);
 const fields={
  status:{name:'Статус',type:'status'},tag:{name:'Тег',type:'tag'},due:{name:'Срок',type:'date'},priority:{name:'Приоритет',type:'priority'},created:{name:'Создано',type:'date'},today:{name:'На сегодня',type:'boolean'}
 };
-const relDate=(d=0)=>{const a=new Date();a.setDate(a.getDate()+d);return [a.getFullYear(),String(a.getMonth()+1).padStart(2,'0'),String(a.getDate()).padStart(2,'0')].join('-')};
+const moscowDayFormat=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'});
+const DAY_MS=24*60*60*1000;
+const relDate=(d=0)=>moscowDayFormat.format(new Date(Date.now()+d*DAY_MS));
 const fmt=v=>v?new Date(v+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}).replace(/\\.$/,''):'';
 let tasks=[
 [1,'Навести порядок на полке',0,'Дом',null,'',0,false],
@@ -449,9 +460,9 @@ let view=0,phone=false, views=[
 {name:'Сегодня',layout:'table',group:'',sort:'due',filter:'',today:true,visible:['status','tag','due']}
 ];
 const esc=v=>String(v??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
-const get=(t,k)=>k==='goal'?(goals.find(g=>g.id===t.goal)?.title||''):k==='progress'?(steps(t).length?doneCount(t)+'/'+steps(t).length:''):k==='status'?S[t.status]:k==='parent'?(tasks.find(p=>p.id===t.parent)?.title||''):k==='today'||fields[k]?.type==='boolean'?(t[k]?'Да':''):t[k]??'';
+const get=(t,k)=>k==='goal'?(goals.find(g=>g.id===t.goal)?.title||''):k==='progress'?(steps(t).length?doneCount(t)+'/'+steps(t).length:''):k==='status'?S[t.status]:k==='parent'?(tasks.find(p=>p.id===t.parent)?.title||''):k==='today'?(t.planned===todayDate()?'Да':''):fields[k]?.type==='boolean'?(t[k]?'Да':''):t[k]??'';
 const vs=()=>views[view];
-function list(){let v=vs(),a=tasks.filter(t=>!t.archived&&(!v.filter||v.filter===t.tag)&&(!v.today||(isActive(t)&&(t.today||(t.due&&t.due<=relDate())))));if(v.sort)a.sort((x,y)=>{const a=get(x,v.sort),b=get(y,v.sort);if(a===''||b==='')return a===''?(b===''?0:1):-1;const n=v.sort==='priority'?['Низкий','Средний','Высокий'].indexOf(b)-['Низкий','Средний','Высокий'].indexOf(a):String(a).localeCompare(String(b),'ru',{numeric:true});return v.desc?-n:n});return a}
+function list(){let v=vs(),a=tasks.filter(t=>!t.archived&&(!v.filter||v.filter===t.tag)&&(!v.today||(isActive(t)&&(t.planned===todayDate()||(t.due&&t.due<=relDate())))));if(v.sort)a.sort((x,y)=>{const a=get(x,v.sort),b=get(y,v.sort);if(a===''||b==='')return a===''?(b===''?0:1):-1;const n=v.sort==='priority'?['Низкий','Средний','Высокий'].indexOf(b)-['Низкий','Средний','Высокий'].indexOf(a):String(a).localeCompare(String(b),'ru',{numeric:true});return v.desc?-n:n});return a}
 function groups(a){const k=vs().group;if(!k)return [['Все дела',a,null]];
 if(k==='status')return S.map((s,i)=>[s,a.filter(t=>t.status===i),i]);
 const keys=[...new Set(a.map(t=>get(t,k)||'Без значения'))];return (keys.length?keys:['Без значения']).map(s=>[s,a.filter(t=>(get(t,k)||'Без значения')===s),null]);}
@@ -486,10 +497,10 @@ function render(save=true){const boardX=$('.board')?.scrollLeft;document.documen
  const addLabel=goalsMode?'Новая цель':'Новая задача';action.innerHTML=navIcon('plus');action.title=addLabel;action.setAttribute('aria-label',addLabel);
  if(screen==='dashboard'){
   $('#summary').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});$('#controls').innerHTML='';$('#caption').textContent='';$('#hint').textContent='';
-  $('.tools').hidden=true;action.hidden=true;const draft=$('#dash-quick-form');
+  $('.tools').hidden=true;action.hidden=true;const draft=$('#dash-composer');
   const keepDraft=draft&&!draft.hidden,focused=keepDraft&&draft.contains(document.activeElement)?document.activeElement:null;
   $('#content').innerHTML=dashboardMarkup();
-  if(keepDraft){$('#dash-quick-form').replaceWith(draft);focused?.focus({preventScroll:true})}const f=$('#finished-day');if(f)f.ontoggle=e=>{if(completedOpen!==e.currentTarget.open){completedOpen=e.currentTarget.open;persist()}};return
+  if(keepDraft){$('#dash-composer').replaceWith(draft);$('[data-act=addTodayMenu]').setAttribute('aria-expanded','true');focused?.focus({preventScroll:true});$('#dash-picker-content').onDashPickerRefresh?.()}const f=$('#finished-day');if(f)f.ontoggle=e=>{if(completedOpen!==e.currentTarget.open){completedOpen=e.currentTarget.open;persist()}};return
  }
  $('.tools').hidden=false;action.hidden=false;
  const config=goalsMode?'':[['filter',v.filter],['sort',v.sort],['group',v.group],['fields',false]].map(([k,on])=>navButton(k,k,null,null,!!on,true)).join('')+'<hr>';
@@ -533,7 +544,9 @@ let goalsMode=false;
 let moving=null, movingStep=null;
 const storageKey='shatrovy.deeds.mock.v2';
 try{const d=JSON.parse(pilotStorage.getItem(storageKey)||'null');if(Array.isArray(d?.tasks)&&Array.isArray(d.views)){tasks=d.tasks;views=d.views;goals.splice(0,goals.length,...d.goals);Object.assign(fields,d.fields);template=d.template;view=Math.max(0,Math.min(d.view||0,views.length-1))}else{views[0].visible.push('goal','progress');views[1].visible.push('goal','progress')}}catch{}
-const todayDate=()=>relDate();
+// The planning date changes at 07:00 Moscow time. Actual calendar dates still
+// change at midnight; rolling the plan forward never changes the stored deadline.
+const todayDate=()=>moscowDayFormat.format(new Date(Date.now()-7*60*60*1000));
 const initialTabOrder=()=>['goals',...views.map((_,i)=>'v'+i)];
 let orderedTabs=initialTabOrder(),screen=mode,goalBucket='active',boardOrigin='0';
 let taskBaseline=new Map(), editorDraft=null;
@@ -648,6 +661,7 @@ const navIcons={
  pin:['Закладка','<path d="M6 3h8v14l-4-3-4 3z"/>'],
  clock:['Часы','<circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/>'],
  plus:['Плюс','<path d="M4 10h12m-6-6v12"/>'],
+ edit:['Редактировать','<path d="m3.5 13.8-1 3.7 3.7-1 9.5-9.5-2.7-2.7-9.5 9.5zm8.3-8.3 2.7 2.7M13 4.3l1.5-1.5 2.7 2.7L15.7 7"/>'],
  order:['Порядок','<path d="M6 16V4M3.5 6.5 6 4l2.5 2.5M14 4v12m-2.5-2.5L14 16l2.5-2.5"/>']
 };
 const navTools={filter:'Фильтр',sort:'Сортировка',group:'Группы',fields:'Поля вида'};
@@ -732,7 +746,7 @@ function dashChip(k,t){
  const str=k==='notes'?String(value).trim().replace(/\\s+/g,' '):k==='progress'?doneCount(t)+' из '+steps(t).length:f?.type==='date'?fmt(value):f?.type==='boolean'?(value?'Да':'Нет'):value;
  if(!str&&str!==0)return '';
  const val=String(str), body=(k==='status'?'<i class="dot tone'+t.status+'"></i>':glyph(k))+'<span>'+esc(val.length>95?val.slice(0,92)+'…':val)+'</span>';
- const cls='dash-prop-chip dash-prop-'+k+(k==='due'&&t.due<todayDate()&&t.status!==3?' dash-prop-late':'');
+ const cls='dash-prop-chip dash-prop-'+k+(k==='due'&&t.due<relDate()&&t.status!==3?' dash-prop-late':'');
  if(k==='created')return '<span class="'+cls+'" title="Создано">'+body+'</span>';
  return '<button class="'+cls+'" type="button" data-act="'+(k==='progress'?'dashsteps':'dashprop')+'" data-key="'+k+'" data-id="'+t.id+'" aria-label="'+esc(dashName(k)+': '+val)+'" title="'+esc(dashName(k))+'">'+body+'</button>';
 }
@@ -741,7 +755,7 @@ function dashChips(keys,t){return keys.filter(k=>dashFieldKeys().includes(k)).ma
 function dashStepBox(t,{independent=false}={}){
  const count=steps(t).length,done=doneCount(t);
  return '<section class="dash-steps-box '+(independent?'dash-steps-only':'')+'" id="dash-steps-'+t.id+'" aria-label="Шаги задачи"><div class="dash-steps-head"><h3>'+glyph('progress')+' Шаги</h3><span>'+done+' из '+count+'</span></div>'+
- (count?'<progress class="dash-step-progress" aria-label="Выполнено шагов" value="'+done+'" max="'+count+'"></progress>'+stepList(t):'<p class="dash-dim">Пока нет шагов</p>')+
+ (count?'<progress class="dash-step-progress" aria-label="Выполнено шагов" value="'+done+'" max="'+count+'"></progress>'+stepList(t,'dashboard'):'<p class="dash-dim">Пока нет шагов</p>')+
  '<button type="button" class="dash-step-add" data-act="dashaddstep" data-id="'+t.id+'">＋ Добавить шаг</button></section>';
 }
 function dashStepsToggle(t,planned,open){
@@ -759,6 +773,7 @@ function dashTask(t,kind,reason=''){
  return '<article class="dash-card '+(closed?'is-done':'')+'" data-dash-card="'+t.id+'"><div class="dash-task-head">'+
  (planned?'<label class="dash-check"><input type="checkbox" data-dash-done="'+t.id+'" aria-label="Выполнено: '+label+'" '+(closed?'checked':'')+'></label>':'')+
  '<button class="dash-task-title" type="button" aria-expanded="'+open+'" aria-controls="dash-body-'+t.id+'" data-act="dashexpand" data-id="'+t.id+'"><span>'+label+'</span><span class="dash-chevron" aria-hidden="true">'+(open?'⌃':'⌄')+'</span></button>'+
+ (open?'<button type="button" class="dash-title-edit" data-act="dashtitle" data-id="'+t.id+'" aria-label="Изменить название дела" title="Изменить название дела">'+navIcon('edit')+'</button>':'')+
  (reason?'<span class="dash-reason '+(reason==='Просрочено'?'':'due-today')+'">'+esc(reason)+'</span>':'')+
  (!planned?'<button class="dash-quick" type="button" data-act="plan" data-id="'+t.id+'" aria-label="На сегодня: '+label+'">＋ На сегодня</button>':'')+'</div>'+
  (open?'<div class="dash-card-body" id="dash-body-'+t.id+'">'+(chips?'<div class="dash-chips">'+chips+'</div>':'')+
@@ -801,73 +816,97 @@ function dashEditProp(id,k){
  }
  show(dashName(k),'',fieldInput(k,t),'Сохранить',d=>commit(d.get(k)));
 }
+function dashEditTitle(id){
+ const t=materialize(id);if(!t)return;
+ const base=clone(t);
+ show('Название дела','',field('Название',inputs('title',t.title,'text','required maxlength="100"')),'Готово',d=>{
+  const title=d.get('title').trim();
+  if(!title){say('Введи название задачи');return false}
+  if(title!==base.title&&applyEdit(id,{title},base)===false)return false;
+ });
+ panel.querySelector('[name=title]')?.focus({preventScroll:true});
+}
 function dashAddStep(id){
  const t=byId(id);if(!t)return;
  show('Новый шаг',t.title,field('Название',inputs('step','','text','required maxlength="100"')),'Добавить',d=>{
   const title=d.get('step').trim();if(!title){say('Введи название шага');return false}
   const latest=materialize(id);if(!latest)return;
+  dashStepsClosed.delete(id);
   (latest.steps??=[]).push({id:nextId(),title,done:false});propagate(latest);persist();
  });
+ panel.querySelector('[name=step]')?.focus({preventScroll:true});
+}
+function dashEditStep(id,stepId){
+ const t=materialize(id),s=t&&steps(t).find(x=>x.id===stepId);
+ if(!s)return;
+ const baseTitle=s.title;
+ const changed=()=>{say('Шаг уже изменён в другом окне. Открой его заново.');return false};
+ show('Редактировать шаг',t.title,field('Название',inputs('step',baseTitle,'text','required maxlength="100"'))+
+   '<button type="button" class="tool danger" data-delete-step>Удалить шаг</button>','Готово',d=>{
+   const title=d.get('step').trim();if(!title){say('Введи название шага');return false}
+   const latest=materialize(id),step=latest&&steps(latest).find(x=>x.id===stepId);
+   if(!step||step.title!==baseTitle&&step.title!==title)return changed();
+   if(step.title!==title){step.title=title;persist();say('Название шага обновлено')}
+ });
+ panel.querySelector('[data-delete-step]').onclick=()=>{
+  show('Удалить шаг?',baseTitle,'<p class="panelnote">Остальные шаги останутся. Прогресс пересчитается.</p>','Удалить',()=>{
+   const latest=materialize(id),step=latest&&steps(latest).find(x=>x.id===stepId);
+   if(!step||step.title!==baseTitle)return changed();
+   latest.steps=steps(latest).filter(x=>x.id!==stepId);
+   propagate(latest);persist();say('Шаг удалён');
+  });
+  panel.querySelector('.cancel').onclick=()=>dashEditStep(id,stepId);
+ };
+ panel.querySelector('[name=step]')?.focus({preventScroll:true});
 }
 function dashboardMarkup(){
- const day=todayDate(),active=tasks.filter(isActive),inDay=active.filter(t=>t.planned===day);
+ const day=todayDate(),calendarDay=relDate(),active=tasks.filter(isActive),inDay=active.filter(t=>t.planned===day);
  const done=tasks.filter(t=>!t.archived&&t.status===3&&(t.completed?t.completed===day:t.planned===day)),planned=inDay.filter(t=>t.status!==3),total=done.length+planned.length,ratio=total?Math.round(done.length/total*100):0;
- const attention=active.filter(t=>t.planned!==day&&((t.due&&t.due<=day)||(t.planned&&t.planned<day))).sort((a,b)=>(a.due&&a.due<=day?a.due:'9999').localeCompare(b.due&&b.due<=day?b.due:'9999'));
- const rows=(arr,kind,empty)=>arr.length?'<div class="dash-card-list">'+arr.map(t=>dashTask(t,kind,kind==='attention'?(t.due&&t.due<day?'Просрочено':t.due===day?'Срок сегодня':'Не сделано в прошлый день'):'')).join('')+'</div>':'<p class="dash-dim">'+empty+'</p>';
+ const attention=active.filter(t=>t.planned!==day&&((t.due&&t.due<=calendarDay)||(t.planned&&t.planned<day))).sort((a,b)=>(a.due&&a.due<=calendarDay?a.due:'9999').localeCompare(b.due&&b.due<=calendarDay?b.due:'9999'));
+ const rows=(arr,kind,empty)=>arr.length?'<div class="dash-card-list">'+arr.map(t=>dashTask(t,kind,kind==='attention'?(t.due&&t.due<calendarDay?'Просрочено':t.due===calendarDay?'Срок сегодня':'Не сделано в прошлый день'):'')).join('')+'</div>':'<p class="dash-dim">'+empty+'</p>';
  return '<div class="dashboard-main">'+
  '<section class="dash-section dash-meter" aria-labelledby="dash-meter-title"><div><h2 id="dash-meter-title">План на день</h2><p aria-live="polite">Выполнено <strong>'+done.length+' из '+total+'</strong></p></div><div class="dash-ring" style="--percent:'+ratio+'%" aria-hidden="true"><span>'+ratio+'%</span></div></section>'+
- '<section class="dash-section dash-today" aria-labelledby="main-plan-heading"><div class="dash-heading"><h2 id="main-plan-heading">Дела на сегодня <span class="pill">'+planned.length+'</span></h2><div class="dash-toolbar"><button class="tool" data-act="dashfields" title="Поля карточек дашборда" aria-label="Поля карточек дашборда">⚙</button><div class="dash-add-anchor"><button class="primary" type="button" data-act="addTodayMenu" title="Добавить дело на сегодня" aria-label="Добавить дело на сегодня" aria-expanded="false" aria-controls="dash-add-choices"><span aria-hidden="true">+</span></button><div class="dash-add-choices" id="dash-add-choices" role="group" aria-label="Добавить дело на сегодня" hidden><button type="button" class="tool" data-act="newToday">Создать новое</button><button type="button" class="tool" data-act="todayFromBoard">Выбрать из канбана</button></div></div></div></div>'+
- '<form id="dash-quick-form" class="dash-quick-form" aria-label="Новое дело на сегодня" hidden><label for="dash-quick-title">Название</label><input id="dash-quick-title" name="title" type="text" required maxlength="100" placeholder="Например, разобрать фото"><details class="dash-quick-options"><summary>Параметры <span>необязательно</span></summary><div id="dash-quick-properties" class="dash-quick-properties"></div></details><div class="dash-quick-actions"><button type="button" class="tool" data-act="cancelNewToday">Отмена</button><button type="submit" class="primary">Добавить на сегодня</button></div></form>'+
+ '<section class="dash-section dash-today" aria-labelledby="main-plan-heading"><div class="dash-heading"><h2 id="main-plan-heading">Дела на сегодня <span class="pill">'+planned.length+'</span></h2><div class="dash-toolbar"><button class="tool" data-act="dashfields" title="Поля карточек дашборда" aria-label="Поля карточек дашборда">⚙</button><div class="dash-add-anchor"><button class="primary" type="button" data-act="addTodayMenu" title="Добавить дело на сегодня" aria-label="Добавить дело на сегодня" aria-expanded="false" aria-controls="dash-composer">'+navIcon('plus')+'</button></div></div></div>'+
+ '<div id="dash-composer" class="dash-quick-form" hidden><form id="dash-quick-form" aria-label="Новое дело на сегодня"><label for="dash-quick-title">Название</label><input id="dash-quick-title" name="title" type="text" required maxlength="100" placeholder="Например, разобрать фото"><details class="dash-quick-options"><summary>Параметры <span>необязательно</span></summary><div id="dash-quick-properties" class="dash-quick-properties"></div></details><div class="dash-quick-actions"><button type="button" class="tool" data-act="cancelNewToday">Отмена</button><button type="submit" class="primary">Добавить на сегодня</button></div></form>'+
+ '<div class="dash-inline-picker"><button type="button" class="tool" data-act="todayFromBoard" aria-label="Выбрать из канбана" aria-controls="dash-picker-content" aria-expanded="false">Выбрать из канбана</button><div id="dash-picker-content" hidden aria-label="Выбрать из канбана"></div></div></div>'+
  rows(planned,'plan','Пока нет дел на сегодня.')+
  (done.length?'<details class="dash-finished" id="finished-day" '+(completedOpen?'open':'')+'><summary>Выполнено · '+done.length+'</summary>'+rows(done,'done','')+'</details>':'')+'</section>'+
  '<section class="dash-section dash-attention" aria-labelledby="dash-attention-title"><div class="dash-heading"><div><h2 id="dash-attention-title">Требуют внимания <span class="pill">'+attention.length+'</span></h2><p class="summary">Вне плана: срок сегодня или уже прошёл, либо дело не закрыто в ранее запланированный день.</p></div></div>'+rows(attention,'attention','На сегодня ничего не требует внимания.')+'</section>'+
  '</div>';
 }
-function closeTodayMenu(restore=false){
- const menu=$('#dash-add-choices'),toggle=$('[data-act=addTodayMenu]');
- if(!menu||menu.hidden)return;
- menu.hidden=true;toggle.setAttribute('aria-expanded','false');
- if(restore)toggle.focus({preventScroll:true});
-}
-function addTodayMenu(){
- const menu=$('#dash-add-choices'),toggle=$('[data-act=addTodayMenu]');
- if(!menu.hidden){closeTodayMenu(true);return}
- menu.hidden=false;toggle.setAttribute('aria-expanded','true');
- const r=toggle.getBoundingClientRect(),v=window.visualViewport;
- const boundBottom=editorViewport?editorViewport.top+editorViewport.height:(v?v.offsetTop+v.height:innerHeight);
- const boundTop=editorViewport?.top??v?.offsetTop??0;
- menu.classList.toggle('above',boundBottom-r.bottom<menu.offsetHeight+12&&r.top-boundTop>boundBottom-r.bottom);
- menu.querySelector('button').focus({preventScroll:true});
-}
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('.dash-add-anchor'))closeTodayMenu()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dash-add-choices')?.hidden===false){closeTodayMenu(true)}});
 function closeNewToday(){
- const form=$('#dash-quick-form');if(!form||form.hidden)return;
- form.hidden=true;form.reset();$('[data-act=addTodayMenu]')?.focus({preventScroll:true});
+ const composer=$('#dash-composer');
+ if(!composer||composer.hidden)return;
+ composer.hidden=true;$('#dash-quick-form').reset();
+ const button=$('[data-act=todayFromBoard]'),picker=$('#dash-picker-content');
+ button.setAttribute('aria-expanded','false');picker.hidden=true;picker.replaceChildren();picker.onDashPickerRefresh=null;
+ const plus=$('[data-act=addTodayMenu]');
+ plus.setAttribute('aria-expanded','false');plus.focus({preventScroll:true});
 }
 function newToday(){
- const form=$('#dash-quick-form'),input=$('#dash-quick-title');
- if(!form||!input)return;
- if(!form.hidden){input.focus({preventScroll:true});return}
+ const form=$('#dash-quick-form'),input=$('#dash-quick-title'),composer=$('#dash-composer');
+ if(!form||!input||!composer)return;
+ if(!composer.hidden){closeNewToday();return}
  const options=form.querySelector('details');
  const properties=$('#dash-quick-properties');
  const keys=['tag','due','priority','goal',...Object.keys(fields).filter(k=>k.startsWith('custom')),'notes'];
  const activeStatuses=[0,1,2];
- properties.innerHTML=field('Статус',sel('status',activeStatuses.map(n=>[n,S[n]]),0))+
+ properties.innerHTML=field('Статус',sel('status',activeStatuses.map(n=>[n,S[n]]),1))+
    keys.map(k=>fieldInput(k,{})).join('');
  options.open=false;
- form.hidden=false;
+ composer.hidden=false;
+ $('[data-act=addTodayMenu]').setAttribute('aria-expanded','true');
  input.focus({preventScroll:true});
- form.scrollIntoView({block:'nearest'});
+ input.scrollIntoView({block:'nearest'});
  form.onsubmit=e=>{
   e.preventDefault();
   const title=input.value.trim();
   if(!title){input.setCustomValidity('Введи название задачи');input.reportValidity();return}
   const d=new FormData(form),requestedStatus=Number(d.get('status'));
   const props=Object.fromEntries(keys.map(k=>[k,k==='goal'?Number(d.get(k)):fields[k]?.type==='boolean'?d.has(k):String(d.get(k)||'').trim()]));
-  tasks.push({...props,id:nextId(),title,status:activeStatuses.includes(requestedStatus)?requestedStatus:0,
+  tasks.push({...props,id:nextId(),title,status:activeStatuses.includes(requestedStatus)?requestedStatus:1,
     planned:todayDate(),today:true,parent:0,created:relDate(),steps:[]});
-  form.hidden=true;
+  closeNewToday();
   persist();render(false);say('Добавлено на сегодня');
   $('[data-act=addTodayMenu]')?.focus({preventScroll:true});
  };
@@ -876,15 +915,37 @@ function newToday(){
  form.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();closeNewToday()}};
 }
 function picker(){
- let stage=1;const chosen=new Set(),day=todayDate();
- const fill=()=>{const q=panel.querySelector('[name=q]').value.trim().toLocaleLowerCase('ru');panel.querySelectorAll('[data-pick-stage]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.pickStage===stage)));
- panel.querySelector('#pickrows').innerHTML=tasks.filter(t=>isActive(t)&&t.planned!==day&&(stage===-1||t.status===stage)&&t.title.toLocaleLowerCase('ru').includes(q)).map(t=>'<label class="pickrow"><input type="checkbox" value="'+t.id+'" '+(chosen.has(t.id)?'checked':'')+'><span>'+esc(t.title)+'<small>'+S[t.status]+'</small></span></label>').join('')||'<p class="panelnote">В этой колонке нет подходящих задач вне плана.</p>';
- panel.querySelector('#pickselected').textContent=chosen.size?'Выбрано: '+chosen.size:'';};
- show('Добавить в план','Сначала показываю «Взять в работу». Добавление не меняет ни статус, ни срок.',
- '<div class="dash-picker-tabs" role="group" aria-label="Колонки доски">'+[1,2,0,-1].map(n=>'<button type="button" class="chip" data-pick-stage="'+n+'" aria-pressed="'+(stage===n)+'">'+(n===-1?'Все открытые':S[n])+'</button>').join('')+'</div>'+
- field('Найти в выбранной колонке',inputs('q','','search','placeholder="Название задачи"'))+'<div id="pickrows"></div><p class="dash-dim" id="pickselected" aria-live="polite"></p>','Добавить на сегодня',()=>{if(!chosen.size){say('Выбери хотя бы одну задачу');return false}chosen.forEach(id=>{const t=materialize(id);if(t&&isActive(t)){t.planned=todayDate();t.today=true}});persist();say('Задачи добавлены в план')});
- fill();panel.querySelector('[name=q]').oninput=fill;panel.querySelectorAll('[data-pick-stage]').forEach(b=>b.onclick=()=>{stage=+b.dataset.pickStage;fill()});
- panel.querySelector('#pickrows').onchange=e=>{const id=+e.target.value;if(e.target.checked)chosen.add(id);else chosen.delete(id);panel.querySelector('#pickselected').textContent=chosen.size?'Выбрано: '+chosen.size:''};
+ const box=$('#dash-picker-content'),toggle=$('[data-act=todayFromBoard]');
+ if(!box||!toggle)return;
+ if(!box.hidden){box.hidden=true;toggle.setAttribute('aria-expanded','false');return}
+ if(!box.childElementCount){
+  let stage=1;const chosen=new Set();
+  box.innerHTML='<div class="dash-picker-tabs" role="group" aria-label="Колонки доски">'+[1,2,0,-1].map(n=>'<button type="button" class="chip" data-pick-stage="'+n+'" aria-pressed="'+(stage===n)+'">'+(n===-1?'Все открытые':esc(S[n]))+'</button>').join('')+'</div>'+
+   field('Найти в выбранной колонке',inputs('q','','search','placeholder="Название задачи"'))+
+   '<div id="pickrows"></div><p class="dash-dim" id="pickselected" aria-live="polite"></p><button class="primary" type="button" id="dash-pick-submit">Добавить выбранные</button>';
+  const rows=box.querySelector('#pickrows'),query=box.querySelector('[name=q]'),submit=box.querySelector('#dash-pick-submit');
+  const updateCount=()=>{box.querySelector('#pickselected').textContent=chosen.size?'Выбрано: '+chosen.size:'';submit.disabled=!chosen.size};
+  const fill=()=>{
+   const q=query.value.trim().toLocaleLowerCase('ru'),day=todayDate();
+   box.querySelectorAll('[data-pick-stage]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.pickStage===stage)));
+   rows.innerHTML=tasks.filter(t=>isActive(t)&&t.planned!==day&&(stage===-1||t.status===stage)&&t.title.toLocaleLowerCase('ru').includes(q)).map(t=>'<label class="pickrow"><input type="checkbox" value="'+t.id+'" '+(chosen.has(t.id)?'checked':'')+'><span>'+esc(t.title)+'<small>'+esc(S[t.status])+'</small></span></label>').join('')||'<p class="panelnote">В этой колонке нет подходящих задач вне плана.</p>';
+   updateCount();
+  };
+  query.oninput=fill;box.querySelectorAll('[data-pick-stage]').forEach(b=>b.onclick=()=>{stage=+b.dataset.pickStage;fill()});
+  rows.onchange=e=>{const id=+e.target.value;if(e.target.checked)chosen.add(id);else chosen.delete(id);updateCount()};
+  submit.onclick=()=>{
+   const day=todayDate();let changed=false;
+   for(const id of chosen){const t=materialize(id);if(t&&isActive(t)&&t.planned!==day){t.planned=day;t.today=true;changed=true}}
+   if(!changed){chosen.clear();fill();say('Выбранные дела уже в плане или недоступны');return}
+   // A half-entered new task is independent of the picker.
+   if($('#dash-quick-title').value.trim()){box.replaceChildren();box.hidden=true;box.onDashPickerRefresh=null;toggle.setAttribute('aria-expanded','false')}
+   else closeNewToday();
+   persist();render(false);say('Задачи добавлены в план');
+  };
+  box.onDashPickerRefresh=fill;
+  fill();
+ }else box.onDashPickerRefresh?.();
+ box.hidden=false;toggle.setAttribute('aria-expanded','true');
 }
 function byId(id){return tasks.find(t=>t.id===id)}
 function steps(t){return t.steps||[]}
@@ -896,7 +957,7 @@ function statusMove(t,status,other=null){if(!t)return;t=materialize(t.id);
  if(status!==3&&status!==canceledStatus&&t.status===3&&steps(t).length){show('Вернуть задачу?','Чтобы открыть завершённую задачу, сниму галочку с последнего шага. Остальные отметки останутся.','','Вернуть задачу',commit);return false}
  commit();return true
 }
-function stepList(t, mode='board'){const edit=mode==='detail';return '<div class="step-list">'+steps(t).map((s,i)=>'<div class="step-row" data-step="'+s.id+'" data-task="'+t.id+'" draggable="true"><label><input type="checkbox" data-task="'+t.id+'" data-toggle-step="'+s.id+'" '+(s.done?'checked':'')+'><span>'+esc(s.title)+'</span></label>'+(edit?'<button type="button" class="mini" data-panel-act="up" data-task="'+t.id+'" data-step-id="'+s.id+'" aria-label="Поднять шаг" '+(i===0?'disabled':'')+'>↑</button><button type="button" class="mini" data-panel-act="down" data-task="'+t.id+'" data-step-id="'+s.id+'" aria-label="Опустить шаг" '+(i===steps(t).length-1?'disabled':'')+'>↓</button>':'')+'</div>').join('')+(steps(t).length?'':'<p class="panelnote">Пока нет шагов.</p>')+(edit?'<button type="button" class="tool" data-panel-act="addstep" data-task="'+t.id+'">＋ Добавить шаг</button>':'')+'</div>'}
+function stepList(t, mode='board'){const edit=mode==='detail',dashboard=mode==='dashboard';return '<div class="step-list">'+steps(t).map((s,i)=>'<div class="step-row" data-step="'+s.id+'" data-task="'+t.id+'" draggable="true"><label><input type="checkbox" data-task="'+t.id+'" data-toggle-step="'+s.id+'" '+(s.done?'checked':'')+'><span>'+esc(s.title)+'</span></label>'+(edit?'<button type="button" class="mini" data-panel-act="up" data-task="'+t.id+'" data-step-id="'+s.id+'" aria-label="Поднять шаг" '+(i===0?'disabled':'')+'>↑</button><button type="button" class="mini" data-panel-act="down" data-task="'+t.id+'" data-step-id="'+s.id+'" aria-label="Опустить шаг" '+(i===steps(t).length-1?'disabled':'')+'>↓</button>':'')+(dashboard?'<button type="button" class="dash-step-edit" data-act="dashstepedit" data-id="'+t.id+'" data-key="'+s.id+'" aria-label="Редактировать шаг: '+esc(s.title)+'" title="Редактировать шаг">'+navIcon('edit')+'</button>':'')+'</div>').join('')+(steps(t).length?'':'<p class="panelnote">Пока нет шагов.</p>')+(edit?'<button type="button" class="tool" data-panel-act="addstep" data-task="'+t.id+'">＋ Добавить шаг</button>':'')+'</div>'}
 
 
 const goalStepsClosed=new Set(Array.isArray(archive?.goalStepsClosed)?archive.goalStepsClosed:[]);
@@ -1238,14 +1299,15 @@ function act(k,id,key){const v=vs(); if(k==='view'){goalsMode=false;view=id;rend
  if(['taborder','addview','filter','sort','group','fields','history'].includes(k))setViewOptions(false,true);
  if(k==='taborder'){tabOrderDialog();return}
  if(k==='goalactive'||k==='goalclosed'){goalBucket=k==='goalclosed'?'closed':'active';render();return}
- if(k==='addTodayMenu'){addTodayMenu();return}
- if(k==='newToday'){closeTodayMenu();newToday();return}
+ if(k==='addTodayMenu'){newToday();return}
  if(k==='cancelNewToday'){closeNewToday();return}
- if(k==='picker'||k==='todayFromBoard'){closeTodayMenu(true);picker();return}
+ if(k==='picker'||k==='todayFromBoard'){picker();return}
  if(k==='dashfields'){dashSettings();return}
  if(k==='dashprop'){dashEditProp(id,key);return}
  if(k==='dashsteps'){if(dashStepsClosed.has(id))dashStepsClosed.delete(id);else dashStepsClosed.add(id);persist();render(false);document.querySelector('[data-dash-card="'+id+'"] .dash-steps-toggle')?.focus({preventScroll:true});return}
  if(k==='dashaddstep'){dashAddStep(id);return}
+ if(k==='dashtitle'){dashEditTitle(id);return}
+ if(k==='dashstepedit'){dashEditStep(id,Number(key));return}
  if(k==='dashexpand'){if(dashOpen.has(id))dashOpen.delete(id);else dashOpen.add(id);render(false);document.querySelector('[data-act=dashexpand][data-id="'+id+'"]')?.focus({preventScroll:true});return}
  if(['plan','unplan','starttoday','donetoday'].includes(k)){const t=materialize(id);if(!t)return;if(k==='plan'||k==='unplan'){setPlan(t,k==='plan');return}if(isActive(t))statusMove(t,k==='starttoday'?2:3);return}
 
@@ -1276,6 +1338,18 @@ $('#device').onclick=e=>{phone=!phone;$('#stage').classList.toggle('phone',phone
 $('main').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.navEdit&&navSuppress?.key===b.dataset.navEdit&&navSuppress.until>Date.now()){navSuppress=null;return}act(b.dataset.act,Number(b.dataset.id),b.dataset.key)};
 $('#nav-deeds').onclick=()=>{screen='deeds';render()};$('#nav-dash').onclick=()=>{screen='dashboard';render()};
 deedsNotify=say;render(false);
+let seenDay=relDate(),seenPlan=todayDate();
+function refreshDates(){
+ const day=relDate(),plan=todayDate();
+ if(seenDay===day&&seenPlan===plan)return;
+ seenDay=day;seenPlan=plan;render(false);
+}
+// Focus/visibility aren't guaranteed for a nested iframe while the app resumes.
+window.addEventListener('focus',refreshDates);
+window.addEventListener('pageshow',refreshDates);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDates()});
+function refreshAtMinute(){setTimeout(()=>{refreshDates();refreshAtMinute()},60_000-Date.now()%60_000+5)}
+refreshAtMinute();
 const stage=document.querySelector('.stage');
 const reportHeight=()=>bridge.postMessage({type:'deeds:height',height:Math.ceil(stage.getBoundingClientRect().height)});
 new ResizeObserver(reportHeight).observe(stage);reportHeight();
@@ -1356,7 +1430,9 @@ html.dash-theme body{background:#0c0c0c;font-family:Inter,-apple-system,BlinkMac
 .dash-theme .dash-meter h2{font-size:26px}.dash-theme .dash-meter p{margin:5px 0 0;color:#181818;font-size:14px}.dash-theme .dash-meter strong{font-weight:550}
 .dash-theme .dash-ring{width:64px;height:64px;background:conic-gradient(#ff9900 var(--percent),#aaa 0)}.dash-theme .dash-ring span{width:54px;height:54px;background:#e5e5e5;color:#181818;font-size:16px}
 .dash-theme .pill{background:#262626;color:#fafafa;font-size:12px}.dash-theme .dash-toolbar{margin-left:auto;justify-content:flex-end;flex-wrap:nowrap;gap:5px}.dash-theme .dash-toolbar .tool{width:32px;height:34px;background:transparent;color:#ddd;border:0;padding:3px;font-size:19px}
-.dash-theme .dash-toolbar .primary{position:relative;width:35px;height:36px;min-height:0;padding:0;background:transparent;color:#fff;isolation:isolate;display:grid;place-items:center;font-size:24px;font-weight:400}.dash-theme .dash-toolbar .primary::before{content:"";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:24px;height:24px;background:#e5e5e5;border-radius:50%;z-index:-1}.dash-theme .dash-toolbar .primary span{line-height:.75}
+.dash-theme .dash-toolbar .primary{border-radius:50%;width:44px;height:44px;min-height:44px;padding:0;background:#e5e5e5;color:#181818;display:grid;place-items:center}
+.dash-theme .dash-toolbar .primary .nav-glyph{display:block;width:24px;height:24px}
+[data-theme=light] .dash-theme .dash-toolbar .primary,[data-theme=light].dash-theme .dash-toolbar .primary{background:#262322;color:#fff}
 .dash-theme .dash-card{background:#262626;border:0;border-radius:16px}.dash-theme .dash-card-list{gap:7px}.dash-theme .dash-task-head{padding:7px 12px 7px 6px;min-height:58px}.dash-theme .dash-task-title{font-size:15px;line-height:1.32;color:#fafafa}.dash-theme .dash-task-title small{display:block;color:#a3a3a3;font-size:12px;font-weight:400;margin-top:3px}
 .dash-theme .dash-check{width:34px;height:34px}.dash-theme .dash-check input{appearance:none;display:grid;place-items:center;border:1.5px solid #737373;border-radius:50%;background:#181818}
 .dash-theme .dash-check input:checked{background:#e5e5e5;border-color:#e5e5e5}.dash-theme .dash-check input:checked::after{content:"✓";color:#181818;font-size:13px;font-weight:730}
@@ -1620,13 +1696,20 @@ html[data-integrated=dashboard][data-theme=light] :is(body,.stage){background:tr
 [data-theme=light] :is(.dash-steps-head,.dash-value-choice) .dash-mini-ring::after{background:var(--white)}
 [data-theme=light] .dash-value-choice[aria-pressed=true] .dash-mini-ring::after{background:var(--green)}
 .dash-add-anchor{position:relative;flex:none}
-.dash-add-choices{position:absolute;z-index:12;right:0;top:calc(100% + 6px);display:grid;gap:4px;width:min(224px,calc(100vw - 42px));padding:5px;border:1px solid #454545;border-radius:13px;background:#202020;box-shadow:0 8px 26px #0007}
-.dash-add-choices[hidden]{display:none}
-.dash-add-choices.above{top:auto;bottom:calc(100% + 6px)}
-.dash-add-choices .tool{width:100%;min-height:44px;text-align:left;padding:8px 11px;font-size:14px}
-[data-theme=light] .dash-add-choices{background:#fffcf8;border-color:#dbcfc3;box-shadow:0 8px 26px #6351422b}
+.dash-inline-picker{min-width:0;border-top:1px solid var(--edge);padding-top:8px}
+.dash-inline-picker .tool[data-act=todayFromBoard]{width:100%;min-height:44px;text-align:left}
+.dash-inline-picker .tool[data-act=todayFromBoard]::after{content:"＋";float:right}
+.dash-inline-picker .tool[data-act=todayFromBoard][aria-expanded=true]::after{content:"−"}
+.dash-inline-picker #dash-picker-content{min-width:0;padding:10px 0 0}
+.dash-inline-picker #dash-picker-content :is(input[type=search],button.primary){font-size:16px}
+.dash-inline-picker #dash-picker-content .pickrow input{width:17px;min-height:17px;flex:none}
+.dash-title-edit,.dash-theme .dash-step-edit{display:inline-grid;flex:none;width:44px;min-height:44px;place-items:center;padding:0;background:transparent;color:inherit;border-radius:10px}
+.dash-title-edit:hover,.dash-theme .dash-step-edit:hover{background:#8882}
+.dash-theme .dash-steps-box .step-row label{flex:1;min-width:0;overflow-wrap:anywhere}
+#panel :is(input:not([type=checkbox],[type=radio]),select,textarea){font-size:16px}
 .dash-quick-form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:6px 0 12px;padding:12px;border:1px solid #414141;border-radius:13px;background:#1b1b1b;scroll-margin-block:14px}
 .dash-quick-form[hidden]{display:none}
+.dash-quick-form form{display:grid;gap:8px;padding:0}
 .dash-quick-form label{font-size:13px;font-weight:650}
 .dash-quick-form input{width:100%;min-height:44px;background:#232323;color:inherit;font-size:16px;border:1px solid #505050;border-radius:9px;padding:8px 11px}
 .dash-quick-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
@@ -1707,14 +1790,16 @@ function runDeeds(mode){
 
 const $=s=>document.querySelector(s), panel=$('#panel');
 const canceledStatus=4;
-const S=['Бэклог','Взять в работу','В процессе','Сделано','Отменено'];
+const S=['Бэклог','В работу','В процессе','Сделано','Отменено'];
 const isActive=t=>!t.archived&&t.status!==3&&t.status!==canceledStatus;
 const baseTags=['Дом','Работа','Покупки','Личное'];
 const tagOptions=()=>[...new Set([...baseTags,...tasks.map(t=>t.tag).filter(v=>typeof v==='string'&&v.trim())])].map(n=>[n,n]);
 const fields={
  status:{name:'Статус',type:'status'},tag:{name:'Тег',type:'tag'},due:{name:'Срок',type:'date'},priority:{name:'Приоритет',type:'priority'},created:{name:'Создано',type:'date'},today:{name:'На сегодня',type:'boolean'}
 };
-const relDate=(d=0)=>{const a=new Date();a.setDate(a.getDate()+d);return [a.getFullYear(),String(a.getMonth()+1).padStart(2,'0'),String(a.getDate()).padStart(2,'0')].join('-')};
+const moscowDayFormat=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'});
+const DAY_MS=24*60*60*1000;
+const relDate=(d=0)=>moscowDayFormat.format(new Date(Date.now()+d*DAY_MS));
 const fmt=v=>v?new Date(v+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}).replace(/\\.$/,''):'';
 let tasks=[
 [1,'Навести порядок на полке',0,'Дом',null,'',0,false],
@@ -1734,9 +1819,9 @@ let view=0,phone=false, views=[
 {name:'Сегодня',layout:'table',group:'',sort:'due',filter:'',today:true,visible:['status','tag','due']}
 ];
 const esc=v=>String(v??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
-const get=(t,k)=>k==='goal'?(goals.find(g=>g.id===t.goal)?.title||''):k==='progress'?(steps(t).length?doneCount(t)+'/'+steps(t).length:''):k==='status'?S[t.status]:k==='parent'?(tasks.find(p=>p.id===t.parent)?.title||''):k==='today'||fields[k]?.type==='boolean'?(t[k]?'Да':''):t[k]??'';
+const get=(t,k)=>k==='goal'?(goals.find(g=>g.id===t.goal)?.title||''):k==='progress'?(steps(t).length?doneCount(t)+'/'+steps(t).length:''):k==='status'?S[t.status]:k==='parent'?(tasks.find(p=>p.id===t.parent)?.title||''):k==='today'?(t.planned===todayDate()?'Да':''):fields[k]?.type==='boolean'?(t[k]?'Да':''):t[k]??'';
 const vs=()=>views[view];
-function list(){let v=vs(),a=tasks.filter(t=>!t.archived&&(!v.filter||v.filter===t.tag)&&(!v.today||(isActive(t)&&(t.today||(t.due&&t.due<=relDate())))));if(v.sort)a.sort((x,y)=>{const a=get(x,v.sort),b=get(y,v.sort);if(a===''||b==='')return a===''?(b===''?0:1):-1;const n=v.sort==='priority'?['Низкий','Средний','Высокий'].indexOf(b)-['Низкий','Средний','Высокий'].indexOf(a):String(a).localeCompare(String(b),'ru',{numeric:true});return v.desc?-n:n});return a}
+function list(){let v=vs(),a=tasks.filter(t=>!t.archived&&(!v.filter||v.filter===t.tag)&&(!v.today||(isActive(t)&&(t.planned===todayDate()||(t.due&&t.due<=relDate())))));if(v.sort)a.sort((x,y)=>{const a=get(x,v.sort),b=get(y,v.sort);if(a===''||b==='')return a===''?(b===''?0:1):-1;const n=v.sort==='priority'?['Низкий','Средний','Высокий'].indexOf(b)-['Низкий','Средний','Высокий'].indexOf(a):String(a).localeCompare(String(b),'ru',{numeric:true});return v.desc?-n:n});return a}
 function groups(a){const k=vs().group;if(!k)return [['Все дела',a,null]];
 if(k==='status')return S.map((s,i)=>[s,a.filter(t=>t.status===i),i]);
 const keys=[...new Set(a.map(t=>get(t,k)||'Без значения'))];return (keys.length?keys:['Без значения']).map(s=>[s,a.filter(t=>(get(t,k)||'Без значения')===s),null]);}
@@ -1771,10 +1856,10 @@ function render(save=true){const boardX=$('.board')?.scrollLeft;document.documen
  const addLabel=goalsMode?'Новая цель':'Новая задача';action.innerHTML=navIcon('plus');action.title=addLabel;action.setAttribute('aria-label',addLabel);
  if(screen==='dashboard'){
   $('#summary').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});$('#controls').innerHTML='';$('#caption').textContent='';$('#hint').textContent='';
-  $('.tools').hidden=true;action.hidden=true;const draft=$('#dash-quick-form');
+  $('.tools').hidden=true;action.hidden=true;const draft=$('#dash-composer');
   const keepDraft=draft&&!draft.hidden,focused=keepDraft&&draft.contains(document.activeElement)?document.activeElement:null;
   $('#content').innerHTML=dashboardMarkup();
-  if(keepDraft){$('#dash-quick-form').replaceWith(draft);focused?.focus({preventScroll:true})}const f=$('#finished-day');if(f)f.ontoggle=e=>{if(completedOpen!==e.currentTarget.open){completedOpen=e.currentTarget.open;persist()}};return
+  if(keepDraft){$('#dash-composer').replaceWith(draft);$('[data-act=addTodayMenu]').setAttribute('aria-expanded','true');focused?.focus({preventScroll:true});$('#dash-picker-content').onDashPickerRefresh?.()}const f=$('#finished-day');if(f)f.ontoggle=e=>{if(completedOpen!==e.currentTarget.open){completedOpen=e.currentTarget.open;persist()}};return
  }
  $('.tools').hidden=false;action.hidden=false;
  const config=goalsMode?'':[['filter',v.filter],['sort',v.sort],['group',v.group],['fields',false]].map(([k,on])=>navButton(k,k,null,null,!!on,true)).join('')+'<hr>';
@@ -1818,7 +1903,9 @@ let goalsMode=false;
 let moving=null, movingStep=null;
 const storageKey='shatrovy.deeds.mock.v2';
 try{const d=JSON.parse(pilotStorage.getItem(storageKey)||'null');if(Array.isArray(d?.tasks)&&Array.isArray(d.views)){tasks=d.tasks;views=d.views;goals.splice(0,goals.length,...d.goals);Object.assign(fields,d.fields);template=d.template;view=Math.max(0,Math.min(d.view||0,views.length-1))}else{views[0].visible.push('goal','progress');views[1].visible.push('goal','progress')}}catch{}
-const todayDate=()=>relDate();
+// The planning date changes at 07:00 Moscow time. Actual calendar dates still
+// change at midnight; rolling the plan forward never changes the stored deadline.
+const todayDate=()=>moscowDayFormat.format(new Date(Date.now()-7*60*60*1000));
 const initialTabOrder=()=>['goals',...views.map((_,i)=>'v'+i)];
 let orderedTabs=initialTabOrder(),screen=mode,goalBucket='active',boardOrigin='0';
 let taskBaseline=new Map(), editorDraft=null;
@@ -1933,6 +2020,7 @@ const navIcons={
  pin:['Закладка','<path d="M6 3h8v14l-4-3-4 3z"/>'],
  clock:['Часы','<circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/>'],
  plus:['Плюс','<path d="M4 10h12m-6-6v12"/>'],
+ edit:['Редактировать','<path d="m3.5 13.8-1 3.7 3.7-1 9.5-9.5-2.7-2.7-9.5 9.5zm8.3-8.3 2.7 2.7M13 4.3l1.5-1.5 2.7 2.7L15.7 7"/>'],
  order:['Порядок','<path d="M6 16V4M3.5 6.5 6 4l2.5 2.5M14 4v12m-2.5-2.5L14 16l2.5-2.5"/>']
 };
 const navTools={filter:'Фильтр',sort:'Сортировка',group:'Группы',fields:'Поля вида'};
@@ -2017,7 +2105,7 @@ function dashChip(k,t){
  const str=k==='notes'?String(value).trim().replace(/\\s+/g,' '):k==='progress'?doneCount(t)+' из '+steps(t).length:f?.type==='date'?fmt(value):f?.type==='boolean'?(value?'Да':'Нет'):value;
  if(!str&&str!==0)return '';
  const val=String(str), body=(k==='status'?'<i class="dot tone'+t.status+'"></i>':glyph(k))+'<span>'+esc(val.length>95?val.slice(0,92)+'…':val)+'</span>';
- const cls='dash-prop-chip dash-prop-'+k+(k==='due'&&t.due<todayDate()&&t.status!==3?' dash-prop-late':'');
+ const cls='dash-prop-chip dash-prop-'+k+(k==='due'&&t.due<relDate()&&t.status!==3?' dash-prop-late':'');
  if(k==='created')return '<span class="'+cls+'" title="Создано">'+body+'</span>';
  return '<button class="'+cls+'" type="button" data-act="'+(k==='progress'?'dashsteps':'dashprop')+'" data-key="'+k+'" data-id="'+t.id+'" aria-label="'+esc(dashName(k)+': '+val)+'" title="'+esc(dashName(k))+'">'+body+'</button>';
 }
@@ -2026,7 +2114,7 @@ function dashChips(keys,t){return keys.filter(k=>dashFieldKeys().includes(k)).ma
 function dashStepBox(t,{independent=false}={}){
  const count=steps(t).length,done=doneCount(t);
  return '<section class="dash-steps-box '+(independent?'dash-steps-only':'')+'" id="dash-steps-'+t.id+'" aria-label="Шаги задачи"><div class="dash-steps-head"><h3>'+glyph('progress')+' Шаги</h3><span>'+done+' из '+count+'</span></div>'+
- (count?'<progress class="dash-step-progress" aria-label="Выполнено шагов" value="'+done+'" max="'+count+'"></progress>'+stepList(t):'<p class="dash-dim">Пока нет шагов</p>')+
+ (count?'<progress class="dash-step-progress" aria-label="Выполнено шагов" value="'+done+'" max="'+count+'"></progress>'+stepList(t,'dashboard'):'<p class="dash-dim">Пока нет шагов</p>')+
  '<button type="button" class="dash-step-add" data-act="dashaddstep" data-id="'+t.id+'">＋ Добавить шаг</button></section>';
 }
 function dashStepsToggle(t,planned,open){
@@ -2044,6 +2132,7 @@ function dashTask(t,kind,reason=''){
  return '<article class="dash-card '+(closed?'is-done':'')+'" data-dash-card="'+t.id+'"><div class="dash-task-head">'+
  (planned?'<label class="dash-check"><input type="checkbox" data-dash-done="'+t.id+'" aria-label="Выполнено: '+label+'" '+(closed?'checked':'')+'></label>':'')+
  '<button class="dash-task-title" type="button" aria-expanded="'+open+'" aria-controls="dash-body-'+t.id+'" data-act="dashexpand" data-id="'+t.id+'"><span>'+label+'</span><span class="dash-chevron" aria-hidden="true">'+(open?'⌃':'⌄')+'</span></button>'+
+ (open?'<button type="button" class="dash-title-edit" data-act="dashtitle" data-id="'+t.id+'" aria-label="Изменить название дела" title="Изменить название дела">'+navIcon('edit')+'</button>':'')+
  (reason?'<span class="dash-reason '+(reason==='Просрочено'?'':'due-today')+'">'+esc(reason)+'</span>':'')+
  (!planned?'<button class="dash-quick" type="button" data-act="plan" data-id="'+t.id+'" aria-label="На сегодня: '+label+'">＋ На сегодня</button>':'')+'</div>'+
  (open?'<div class="dash-card-body" id="dash-body-'+t.id+'">'+(chips?'<div class="dash-chips">'+chips+'</div>':'')+
@@ -2086,73 +2175,97 @@ function dashEditProp(id,k){
  }
  show(dashName(k),'',fieldInput(k,t),'Сохранить',d=>commit(d.get(k)));
 }
+function dashEditTitle(id){
+ const t=materialize(id);if(!t)return;
+ const base=clone(t);
+ show('Название дела','',field('Название',inputs('title',t.title,'text','required maxlength="100"')),'Готово',d=>{
+  const title=d.get('title').trim();
+  if(!title){say('Введи название задачи');return false}
+  if(title!==base.title&&applyEdit(id,{title},base)===false)return false;
+ });
+ panel.querySelector('[name=title]')?.focus({preventScroll:true});
+}
 function dashAddStep(id){
  const t=byId(id);if(!t)return;
  show('Новый шаг',t.title,field('Название',inputs('step','','text','required maxlength="100"')),'Добавить',d=>{
   const title=d.get('step').trim();if(!title){say('Введи название шага');return false}
   const latest=materialize(id);if(!latest)return;
+  dashStepsClosed.delete(id);
   (latest.steps??=[]).push({id:nextId(),title,done:false});propagate(latest);persist();
  });
+ panel.querySelector('[name=step]')?.focus({preventScroll:true});
+}
+function dashEditStep(id,stepId){
+ const t=materialize(id),s=t&&steps(t).find(x=>x.id===stepId);
+ if(!s)return;
+ const baseTitle=s.title;
+ const changed=()=>{say('Шаг уже изменён в другом окне. Открой его заново.');return false};
+ show('Редактировать шаг',t.title,field('Название',inputs('step',baseTitle,'text','required maxlength="100"'))+
+   '<button type="button" class="tool danger" data-delete-step>Удалить шаг</button>','Готово',d=>{
+   const title=d.get('step').trim();if(!title){say('Введи название шага');return false}
+   const latest=materialize(id),step=latest&&steps(latest).find(x=>x.id===stepId);
+   if(!step||step.title!==baseTitle&&step.title!==title)return changed();
+   if(step.title!==title){step.title=title;persist();say('Название шага обновлено')}
+ });
+ panel.querySelector('[data-delete-step]').onclick=()=>{
+  show('Удалить шаг?',baseTitle,'<p class="panelnote">Остальные шаги останутся. Прогресс пересчитается.</p>','Удалить',()=>{
+   const latest=materialize(id),step=latest&&steps(latest).find(x=>x.id===stepId);
+   if(!step||step.title!==baseTitle)return changed();
+   latest.steps=steps(latest).filter(x=>x.id!==stepId);
+   propagate(latest);persist();say('Шаг удалён');
+  });
+  panel.querySelector('.cancel').onclick=()=>dashEditStep(id,stepId);
+ };
+ panel.querySelector('[name=step]')?.focus({preventScroll:true});
 }
 function dashboardMarkup(){
- const day=todayDate(),active=tasks.filter(isActive),inDay=active.filter(t=>t.planned===day);
+ const day=todayDate(),calendarDay=relDate(),active=tasks.filter(isActive),inDay=active.filter(t=>t.planned===day);
  const done=tasks.filter(t=>!t.archived&&t.status===3&&(t.completed?t.completed===day:t.planned===day)),planned=inDay.filter(t=>t.status!==3),total=done.length+planned.length,ratio=total?Math.round(done.length/total*100):0;
- const attention=active.filter(t=>t.planned!==day&&((t.due&&t.due<=day)||(t.planned&&t.planned<day))).sort((a,b)=>(a.due&&a.due<=day?a.due:'9999').localeCompare(b.due&&b.due<=day?b.due:'9999'));
- const rows=(arr,kind,empty)=>arr.length?'<div class="dash-card-list">'+arr.map(t=>dashTask(t,kind,kind==='attention'?(t.due&&t.due<day?'Просрочено':t.due===day?'Срок сегодня':'Не сделано в прошлый день'):'')).join('')+'</div>':'<p class="dash-dim">'+empty+'</p>';
+ const attention=active.filter(t=>t.planned!==day&&((t.due&&t.due<=calendarDay)||(t.planned&&t.planned<day))).sort((a,b)=>(a.due&&a.due<=calendarDay?a.due:'9999').localeCompare(b.due&&b.due<=calendarDay?b.due:'9999'));
+ const rows=(arr,kind,empty)=>arr.length?'<div class="dash-card-list">'+arr.map(t=>dashTask(t,kind,kind==='attention'?(t.due&&t.due<calendarDay?'Просрочено':t.due===calendarDay?'Срок сегодня':'Не сделано в прошлый день'):'')).join('')+'</div>':'<p class="dash-dim">'+empty+'</p>';
  return '<div class="dashboard-main">'+
  '<section class="dash-section dash-meter" aria-labelledby="dash-meter-title"><div><h2 id="dash-meter-title">План на день</h2><p aria-live="polite">Выполнено <strong>'+done.length+' из '+total+'</strong></p></div><div class="dash-ring" style="--percent:'+ratio+'%" aria-hidden="true"><span>'+ratio+'%</span></div></section>'+
- '<section class="dash-section dash-today" aria-labelledby="main-plan-heading"><div class="dash-heading"><h2 id="main-plan-heading">Дела на сегодня <span class="pill">'+planned.length+'</span></h2><div class="dash-toolbar"><button class="tool" data-act="dashfields" title="Поля карточек дашборда" aria-label="Поля карточек дашборда">⚙</button><div class="dash-add-anchor"><button class="primary" type="button" data-act="addTodayMenu" title="Добавить дело на сегодня" aria-label="Добавить дело на сегодня" aria-expanded="false" aria-controls="dash-add-choices"><span aria-hidden="true">+</span></button><div class="dash-add-choices" id="dash-add-choices" role="group" aria-label="Добавить дело на сегодня" hidden><button type="button" class="tool" data-act="newToday">Создать новое</button><button type="button" class="tool" data-act="todayFromBoard">Выбрать из канбана</button></div></div></div></div>'+
- '<form id="dash-quick-form" class="dash-quick-form" aria-label="Новое дело на сегодня" hidden><label for="dash-quick-title">Название</label><input id="dash-quick-title" name="title" type="text" required maxlength="100" placeholder="Например, разобрать фото"><details class="dash-quick-options"><summary>Параметры <span>необязательно</span></summary><div id="dash-quick-properties" class="dash-quick-properties"></div></details><div class="dash-quick-actions"><button type="button" class="tool" data-act="cancelNewToday">Отмена</button><button type="submit" class="primary">Добавить на сегодня</button></div></form>'+
+ '<section class="dash-section dash-today" aria-labelledby="main-plan-heading"><div class="dash-heading"><h2 id="main-plan-heading">Дела на сегодня <span class="pill">'+planned.length+'</span></h2><div class="dash-toolbar"><button class="tool" data-act="dashfields" title="Поля карточек дашборда" aria-label="Поля карточек дашборда">⚙</button><div class="dash-add-anchor"><button class="primary" type="button" data-act="addTodayMenu" title="Добавить дело на сегодня" aria-label="Добавить дело на сегодня" aria-expanded="false" aria-controls="dash-composer">'+navIcon('plus')+'</button></div></div></div>'+
+ '<div id="dash-composer" class="dash-quick-form" hidden><form id="dash-quick-form" aria-label="Новое дело на сегодня"><label for="dash-quick-title">Название</label><input id="dash-quick-title" name="title" type="text" required maxlength="100" placeholder="Например, разобрать фото"><details class="dash-quick-options"><summary>Параметры <span>необязательно</span></summary><div id="dash-quick-properties" class="dash-quick-properties"></div></details><div class="dash-quick-actions"><button type="button" class="tool" data-act="cancelNewToday">Отмена</button><button type="submit" class="primary">Добавить на сегодня</button></div></form>'+
+ '<div class="dash-inline-picker"><button type="button" class="tool" data-act="todayFromBoard" aria-label="Выбрать из канбана" aria-controls="dash-picker-content" aria-expanded="false">Выбрать из канбана</button><div id="dash-picker-content" hidden aria-label="Выбрать из канбана"></div></div></div>'+
  rows(planned,'plan','Пока нет дел на сегодня.')+
  (done.length?'<details class="dash-finished" id="finished-day" '+(completedOpen?'open':'')+'><summary>Выполнено · '+done.length+'</summary>'+rows(done,'done','')+'</details>':'')+'</section>'+
  '<section class="dash-section dash-attention" aria-labelledby="dash-attention-title"><div class="dash-heading"><div><h2 id="dash-attention-title">Требуют внимания <span class="pill">'+attention.length+'</span></h2><p class="summary">Вне плана: срок сегодня или уже прошёл, либо дело не закрыто в ранее запланированный день.</p></div></div>'+rows(attention,'attention','На сегодня ничего не требует внимания.')+'</section>'+
  '</div>';
 }
-function closeTodayMenu(restore=false){
- const menu=$('#dash-add-choices'),toggle=$('[data-act=addTodayMenu]');
- if(!menu||menu.hidden)return;
- menu.hidden=true;toggle.setAttribute('aria-expanded','false');
- if(restore)toggle.focus({preventScroll:true});
-}
-function addTodayMenu(){
- const menu=$('#dash-add-choices'),toggle=$('[data-act=addTodayMenu]');
- if(!menu.hidden){closeTodayMenu(true);return}
- menu.hidden=false;toggle.setAttribute('aria-expanded','true');
- const r=toggle.getBoundingClientRect(),v=window.visualViewport;
- const boundBottom=editorViewport?editorViewport.top+editorViewport.height:(v?v.offsetTop+v.height:innerHeight);
- const boundTop=editorViewport?.top??v?.offsetTop??0;
- menu.classList.toggle('above',boundBottom-r.bottom<menu.offsetHeight+12&&r.top-boundTop>boundBottom-r.bottom);
- menu.querySelector('button').focus({preventScroll:true});
-}
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('.dash-add-anchor'))closeTodayMenu()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dash-add-choices')?.hidden===false){closeTodayMenu(true)}});
 function closeNewToday(){
- const form=$('#dash-quick-form');if(!form||form.hidden)return;
- form.hidden=true;form.reset();$('[data-act=addTodayMenu]')?.focus({preventScroll:true});
+ const composer=$('#dash-composer');
+ if(!composer||composer.hidden)return;
+ composer.hidden=true;$('#dash-quick-form').reset();
+ const button=$('[data-act=todayFromBoard]'),picker=$('#dash-picker-content');
+ button.setAttribute('aria-expanded','false');picker.hidden=true;picker.replaceChildren();picker.onDashPickerRefresh=null;
+ const plus=$('[data-act=addTodayMenu]');
+ plus.setAttribute('aria-expanded','false');plus.focus({preventScroll:true});
 }
 function newToday(){
- const form=$('#dash-quick-form'),input=$('#dash-quick-title');
- if(!form||!input)return;
- if(!form.hidden){input.focus({preventScroll:true});return}
+ const form=$('#dash-quick-form'),input=$('#dash-quick-title'),composer=$('#dash-composer');
+ if(!form||!input||!composer)return;
+ if(!composer.hidden){closeNewToday();return}
  const options=form.querySelector('details');
  const properties=$('#dash-quick-properties');
  const keys=['tag','due','priority','goal',...Object.keys(fields).filter(k=>k.startsWith('custom')),'notes'];
  const activeStatuses=[0,1,2];
- properties.innerHTML=field('Статус',sel('status',activeStatuses.map(n=>[n,S[n]]),0))+
+ properties.innerHTML=field('Статус',sel('status',activeStatuses.map(n=>[n,S[n]]),1))+
    keys.map(k=>fieldInput(k,{})).join('');
  options.open=false;
- form.hidden=false;
+ composer.hidden=false;
+ $('[data-act=addTodayMenu]').setAttribute('aria-expanded','true');
  input.focus({preventScroll:true});
- form.scrollIntoView({block:'nearest'});
+ input.scrollIntoView({block:'nearest'});
  form.onsubmit=e=>{
   e.preventDefault();
   const title=input.value.trim();
   if(!title){input.setCustomValidity('Введи название задачи');input.reportValidity();return}
   const d=new FormData(form),requestedStatus=Number(d.get('status'));
   const props=Object.fromEntries(keys.map(k=>[k,k==='goal'?Number(d.get(k)):fields[k]?.type==='boolean'?d.has(k):String(d.get(k)||'').trim()]));
-  tasks.push({...props,id:nextId(),title,status:activeStatuses.includes(requestedStatus)?requestedStatus:0,
+  tasks.push({...props,id:nextId(),title,status:activeStatuses.includes(requestedStatus)?requestedStatus:1,
     planned:todayDate(),today:true,parent:0,created:relDate(),steps:[]});
-  form.hidden=true;
+  closeNewToday();
   persist();render(false);say('Добавлено на сегодня');
   $('[data-act=addTodayMenu]')?.focus({preventScroll:true});
  };
@@ -2161,15 +2274,37 @@ function newToday(){
  form.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();closeNewToday()}};
 }
 function picker(){
- let stage=1;const chosen=new Set(),day=todayDate();
- const fill=()=>{const q=panel.querySelector('[name=q]').value.trim().toLocaleLowerCase('ru');panel.querySelectorAll('[data-pick-stage]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.pickStage===stage)));
- panel.querySelector('#pickrows').innerHTML=tasks.filter(t=>isActive(t)&&t.planned!==day&&(stage===-1||t.status===stage)&&t.title.toLocaleLowerCase('ru').includes(q)).map(t=>'<label class="pickrow"><input type="checkbox" value="'+t.id+'" '+(chosen.has(t.id)?'checked':'')+'><span>'+esc(t.title)+'<small>'+S[t.status]+'</small></span></label>').join('')||'<p class="panelnote">В этой колонке нет подходящих задач вне плана.</p>';
- panel.querySelector('#pickselected').textContent=chosen.size?'Выбрано: '+chosen.size:'';};
- show('Добавить в план','Сначала показываю «Взять в работу». Добавление не меняет ни статус, ни срок.',
- '<div class="dash-picker-tabs" role="group" aria-label="Колонки доски">'+[1,2,0,-1].map(n=>'<button type="button" class="chip" data-pick-stage="'+n+'" aria-pressed="'+(stage===n)+'">'+(n===-1?'Все открытые':S[n])+'</button>').join('')+'</div>'+
- field('Найти в выбранной колонке',inputs('q','','search','placeholder="Название задачи"'))+'<div id="pickrows"></div><p class="dash-dim" id="pickselected" aria-live="polite"></p>','Добавить на сегодня',()=>{if(!chosen.size){say('Выбери хотя бы одну задачу');return false}chosen.forEach(id=>{const t=materialize(id);if(t&&isActive(t)){t.planned=todayDate();t.today=true}});persist();say('Задачи добавлены в план')});
- fill();panel.querySelector('[name=q]').oninput=fill;panel.querySelectorAll('[data-pick-stage]').forEach(b=>b.onclick=()=>{stage=+b.dataset.pickStage;fill()});
- panel.querySelector('#pickrows').onchange=e=>{const id=+e.target.value;if(e.target.checked)chosen.add(id);else chosen.delete(id);panel.querySelector('#pickselected').textContent=chosen.size?'Выбрано: '+chosen.size:''};
+ const box=$('#dash-picker-content'),toggle=$('[data-act=todayFromBoard]');
+ if(!box||!toggle)return;
+ if(!box.hidden){box.hidden=true;toggle.setAttribute('aria-expanded','false');return}
+ if(!box.childElementCount){
+  let stage=1;const chosen=new Set();
+  box.innerHTML='<div class="dash-picker-tabs" role="group" aria-label="Колонки доски">'+[1,2,0,-1].map(n=>'<button type="button" class="chip" data-pick-stage="'+n+'" aria-pressed="'+(stage===n)+'">'+(n===-1?'Все открытые':esc(S[n]))+'</button>').join('')+'</div>'+
+   field('Найти в выбранной колонке',inputs('q','','search','placeholder="Название задачи"'))+
+   '<div id="pickrows"></div><p class="dash-dim" id="pickselected" aria-live="polite"></p><button class="primary" type="button" id="dash-pick-submit">Добавить выбранные</button>';
+  const rows=box.querySelector('#pickrows'),query=box.querySelector('[name=q]'),submit=box.querySelector('#dash-pick-submit');
+  const updateCount=()=>{box.querySelector('#pickselected').textContent=chosen.size?'Выбрано: '+chosen.size:'';submit.disabled=!chosen.size};
+  const fill=()=>{
+   const q=query.value.trim().toLocaleLowerCase('ru'),day=todayDate();
+   box.querySelectorAll('[data-pick-stage]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.pickStage===stage)));
+   rows.innerHTML=tasks.filter(t=>isActive(t)&&t.planned!==day&&(stage===-1||t.status===stage)&&t.title.toLocaleLowerCase('ru').includes(q)).map(t=>'<label class="pickrow"><input type="checkbox" value="'+t.id+'" '+(chosen.has(t.id)?'checked':'')+'><span>'+esc(t.title)+'<small>'+esc(S[t.status])+'</small></span></label>').join('')||'<p class="panelnote">В этой колонке нет подходящих задач вне плана.</p>';
+   updateCount();
+  };
+  query.oninput=fill;box.querySelectorAll('[data-pick-stage]').forEach(b=>b.onclick=()=>{stage=+b.dataset.pickStage;fill()});
+  rows.onchange=e=>{const id=+e.target.value;if(e.target.checked)chosen.add(id);else chosen.delete(id);updateCount()};
+  submit.onclick=()=>{
+   const day=todayDate();let changed=false;
+   for(const id of chosen){const t=materialize(id);if(t&&isActive(t)&&t.planned!==day){t.planned=day;t.today=true;changed=true}}
+   if(!changed){chosen.clear();fill();say('Выбранные дела уже в плане или недоступны');return}
+   // A half-entered new task is independent of the picker.
+   if($('#dash-quick-title').value.trim()){box.replaceChildren();box.hidden=true;box.onDashPickerRefresh=null;toggle.setAttribute('aria-expanded','false')}
+   else closeNewToday();
+   persist();render(false);say('Задачи добавлены в план');
+  };
+  box.onDashPickerRefresh=fill;
+  fill();
+ }else box.onDashPickerRefresh?.();
+ box.hidden=false;toggle.setAttribute('aria-expanded','true');
 }
 function byId(id){return tasks.find(t=>t.id===id)}
 function steps(t){return t.steps||[]}
@@ -2181,7 +2316,7 @@ function statusMove(t,status,other=null){if(!t)return;t=materialize(t.id);
  if(status!==3&&status!==canceledStatus&&t.status===3&&steps(t).length){show('Вернуть задачу?','Чтобы открыть завершённую задачу, сниму галочку с последнего шага. Остальные отметки останутся.','','Вернуть задачу',commit);return false}
  commit();return true
 }
-function stepList(t, mode='board'){const edit=mode==='detail';return '<div class="step-list">'+steps(t).map((s,i)=>'<div class="step-row" data-step="'+s.id+'" data-task="'+t.id+'" draggable="true"><label><input type="checkbox" data-task="'+t.id+'" data-toggle-step="'+s.id+'" '+(s.done?'checked':'')+'><span>'+esc(s.title)+'</span></label>'+(edit?'<button type="button" class="mini" data-panel-act="up" data-task="'+t.id+'" data-step-id="'+s.id+'" aria-label="Поднять шаг" '+(i===0?'disabled':'')+'>↑</button><button type="button" class="mini" data-panel-act="down" data-task="'+t.id+'" data-step-id="'+s.id+'" aria-label="Опустить шаг" '+(i===steps(t).length-1?'disabled':'')+'>↓</button>':'')+'</div>').join('')+(steps(t).length?'':'<p class="panelnote">Пока нет шагов.</p>')+(edit?'<button type="button" class="tool" data-panel-act="addstep" data-task="'+t.id+'">＋ Добавить шаг</button>':'')+'</div>'}
+function stepList(t, mode='board'){const edit=mode==='detail',dashboard=mode==='dashboard';return '<div class="step-list">'+steps(t).map((s,i)=>'<div class="step-row" data-step="'+s.id+'" data-task="'+t.id+'" draggable="true"><label><input type="checkbox" data-task="'+t.id+'" data-toggle-step="'+s.id+'" '+(s.done?'checked':'')+'><span>'+esc(s.title)+'</span></label>'+(edit?'<button type="button" class="mini" data-panel-act="up" data-task="'+t.id+'" data-step-id="'+s.id+'" aria-label="Поднять шаг" '+(i===0?'disabled':'')+'>↑</button><button type="button" class="mini" data-panel-act="down" data-task="'+t.id+'" data-step-id="'+s.id+'" aria-label="Опустить шаг" '+(i===steps(t).length-1?'disabled':'')+'>↓</button>':'')+(dashboard?'<button type="button" class="dash-step-edit" data-act="dashstepedit" data-id="'+t.id+'" data-key="'+s.id+'" aria-label="Редактировать шаг: '+esc(s.title)+'" title="Редактировать шаг">'+navIcon('edit')+'</button>':'')+'</div>').join('')+(steps(t).length?'':'<p class="panelnote">Пока нет шагов.</p>')+(edit?'<button type="button" class="tool" data-panel-act="addstep" data-task="'+t.id+'">＋ Добавить шаг</button>':'')+'</div>'}
 
 
 const goalStepsClosed=new Set(Array.isArray(archive?.goalStepsClosed)?archive.goalStepsClosed:[]);
@@ -2523,14 +2658,15 @@ function act(k,id,key){const v=vs(); if(k==='view'){goalsMode=false;view=id;rend
  if(['taborder','addview','filter','sort','group','fields','history'].includes(k))setViewOptions(false,true);
  if(k==='taborder'){tabOrderDialog();return}
  if(k==='goalactive'||k==='goalclosed'){goalBucket=k==='goalclosed'?'closed':'active';render();return}
- if(k==='addTodayMenu'){addTodayMenu();return}
- if(k==='newToday'){closeTodayMenu();newToday();return}
+ if(k==='addTodayMenu'){newToday();return}
  if(k==='cancelNewToday'){closeNewToday();return}
- if(k==='picker'||k==='todayFromBoard'){closeTodayMenu(true);picker();return}
+ if(k==='picker'||k==='todayFromBoard'){picker();return}
  if(k==='dashfields'){dashSettings();return}
  if(k==='dashprop'){dashEditProp(id,key);return}
  if(k==='dashsteps'){if(dashStepsClosed.has(id))dashStepsClosed.delete(id);else dashStepsClosed.add(id);persist();render(false);document.querySelector('[data-dash-card="'+id+'"] .dash-steps-toggle')?.focus({preventScroll:true});return}
  if(k==='dashaddstep'){dashAddStep(id);return}
+ if(k==='dashtitle'){dashEditTitle(id);return}
+ if(k==='dashstepedit'){dashEditStep(id,Number(key));return}
  if(k==='dashexpand'){if(dashOpen.has(id))dashOpen.delete(id);else dashOpen.add(id);render(false);document.querySelector('[data-act=dashexpand][data-id="'+id+'"]')?.focus({preventScroll:true});return}
  if(['plan','unplan','starttoday','donetoday'].includes(k)){const t=materialize(id);if(!t)return;if(k==='plan'||k==='unplan'){setPlan(t,k==='plan');return}if(isActive(t))statusMove(t,k==='starttoday'?2:3);return}
 
@@ -2561,6 +2697,18 @@ $('#device').onclick=e=>{phone=!phone;$('#stage').classList.toggle('phone',phone
 $('main').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.navEdit&&navSuppress?.key===b.dataset.navEdit&&navSuppress.until>Date.now()){navSuppress=null;return}act(b.dataset.act,Number(b.dataset.id),b.dataset.key)};
 $('#nav-deeds').onclick=()=>{screen='deeds';render()};$('#nav-dash').onclick=()=>{screen='dashboard';render()};
 deedsNotify=say;render(false);
+let seenDay=relDate(),seenPlan=todayDate();
+function refreshDates(){
+ const day=relDate(),plan=todayDate();
+ if(seenDay===day&&seenPlan===plan)return;
+ seenDay=day;seenPlan=plan;render(false);
+}
+// Focus/visibility aren't guaranteed for a nested iframe while the app resumes.
+window.addEventListener('focus',refreshDates);
+window.addEventListener('pageshow',refreshDates);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDates()});
+function refreshAtMinute(){setTimeout(()=>{refreshDates();refreshAtMinute()},60_000-Date.now()%60_000+5)}
+refreshAtMinute();
 const stage=document.querySelector('.stage');
 const reportHeight=()=>bridge.postMessage({type:'deeds:height',height:Math.ceil(stage.getBoundingClientRect().height)});
 new ResizeObserver(reportHeight).observe(stage);reportHeight();

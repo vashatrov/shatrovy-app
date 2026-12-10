@@ -55,8 +55,8 @@ export function App({ root }: { root: HTMLElement }) {
     case 'section':
       if (route.key === 'dashboard' && !route.sub) {
         page = <DashboardPage key={family.me.userId} userId={family.me.userId} name={family.me.displayName} dark={theme.dark} />
-      } else if (route.key === 'health' && !route.sub) {
-        page = <HealthPage key={family.me.userId} userId={family.me.userId} />
+      } else if (route.key === 'health' && (!route.sub || ['food', 'weight', 'sleep', 'run'].includes(route.sub))) {
+        page = <HealthPage key={family.me.userId} userId={family.me.userId} journal={route.sub} />
       } else if (route.key === 'deeds' && !route.sub) {
         page = <Pilot key={family.me.userId} userId={family.me.userId} dark={theme.dark} mode="deeds" />
       } else if (route.key === 'products') {

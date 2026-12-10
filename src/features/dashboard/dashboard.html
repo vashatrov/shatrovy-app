@@ -68,6 +68,12 @@ section { border-color:var(--edge); border-radius:22px; }
 .habit-heading { margin:16px 0 8px; }
 .habit-task { display:flex; align-items:center; min-height:48px; }
 .habit-task.is-done .habit-title { text-decoration:line-through; color:var(--muted); }
+.habit-source { margin-left:auto; padding-left:6px; color:var(--muted); font-size:.75rem; white-space:nowrap; }
+#latest article { position:relative; }
+.health-metric-link { position:absolute; inset:0; border:0; border-radius:inherit; background:transparent; color:inherit; padding:0; }
+.health-metric-link:focus-visible { outline:2px solid var(--preset-ring); outline-offset:-2px; }
+.health-metric-open { padding-inline-start:4px; color:var(--muted); font-size:.8em; }
+
 .period-range { color:var(--muted); font-size:13px; margin:8px 0 14px; }
 .plan-heading { flex-wrap:wrap; }
 .plan-tools { display:flex; align-items:center; gap:7px; margin-inline-start:auto; }
@@ -670,6 +676,33 @@ function inPeriod(value) {
 let entry;
 let checks;
 const habitSettings = state.habits ??= [['read', 'Читал вслух'], ['meal', 'Приёмы пищи записаны']];
+const journalDefaults = [
+  ['journal-sleep', 'Сон записан', 'sleep', ['сон','записал сон','внёс сон','отметил сон']],
+  ['journal-weight', 'Вес записан', 'weight', ['вес','записал вес','внёс вес','отметил вес']],
+  ['journal-run', 'Пробежка записана', 'run', ['бег','пробежка','бег записан','записал бег','записал пробежку','отметил бег']],
+];
+const journalKinds = Object.create(null);
+const habitTitle = title => String(title).toLocaleLowerCase('ru').replace(/[^а-яёa-z0-9]+/g,' ').trim();
+for (const [id,title,kind,aliases] of journalDefaults) {
+  const match = habitSettings.find(row => row[0] === id || row[3] === kind) ??
+    habitSettings.find(row => row[0] === kind || [habitTitle(title), ...aliases].includes(habitTitle(row[1])));
+  if (match) {
+    // Reuse a corresponding manual habit rather than add a second row.
+    match[3] = kind;
+    journalKinds[match[0]] = kind;
+  } else {
+    habitSettings.push([id,title,false,kind]);
+    journalKinds[id] = kind;
+  }
+}
+let healthDays = {};
+function journalHabit(id) { return Object.hasOwn(journalKinds, id); }
+function habitDone(id, value = day) {
+  if (journalHabit(id)) return Boolean(healthDays[journalKinds[id]]?.has(value));
+  const row = state.days[value];
+  return Boolean(row?.habitChecks?.[id] ?? row?.[id]);
+}
+
 const activeHabits = () => habitSettings.filter(([, , archived]) => !archived);
 let wasComplete;
 function openDay() {
@@ -788,12 +821,10 @@ function editTask(id) {
   $('task-editor').showModal();
 }
 
-function render() {
-  const planned = tasks.filter(t => entry.plan.includes(t[0]));
+function renderPlanSummary(planned, habits) {
   const completed = planned.filter(t => status(t) === stages.at(-1)).length;
-  const habits = activeHabits();
   const total = planned.length + habits.length;
-  const totalDone = completed + habits.filter(([id]) => checks[id]).length;
+  const totalDone = completed + habits.filter(([id]) => habitDone(id)).length;
   const complete = total > 0 && totalDone === total;
   const percent = total ? Math.round(totalDone / total * 100) : 0;
   const summary = $('plan-success');
@@ -805,13 +836,25 @@ function render() {
   $('plan-ring').style.setProperty('--done', percent + '%');
   $('plan-percent').textContent = percent + '%';
   $('plan-count').textContent = planned.length;
+}
+function renderHabitList(habits) {
   $('habit-count').textContent = habits.length;
+  $('plan-habits').innerHTML = habits.map(([id, title]) => {
+    const complete = habitDone(id);
+    const automatic = journalHabit(id);
+    return '<label class="plan-task habit-task' + (complete ? ' is-done' : '') + '">' +
+      '<span class="task-check"><input type="checkbox" data-habit="' + esc(id) + '"' +
+      (complete ? ' checked' : '') + (automatic ? ' disabled' : '') +
+      '></span><span class="habit-title">' + esc(title) + '</span>' +
+      (automatic ? '<small class="habit-source">Из журнала</small>' : '') + '</label>';
+  }).join('');
+}
+function render() {
+  const planned = tasks.filter(t => entry.plan.includes(t[0]));
+  const habits = activeHabits();
+  renderPlanSummary(planned, habits);
+  renderHabitList(habits);
   $('plan').innerHTML = planned.map(t => renderTask(t, true)).join('');
-  $('plan-habits').innerHTML = habits.map(([id, title]) =>
-    '<label class="plan-task habit-task' + (checks[id] ? ' is-done' : '') + '">' +
-    '<span class="task-check"><input type="checkbox" data-habit="' + id + '"' +
-    (checks[id] ? ' checked' : '') + '></span><span class="habit-title">' + esc(title) + '</span></label>'
-  ).join('');
   $('groups').innerHTML = boardContent();
   $('other-help').hidden = activeFilter !== 4;
   renderEvents();
@@ -859,16 +902,14 @@ function shiftDay(value, offset) {
 function renderHabitStats() {
   const dates = Array.from({length:periodDays}, (_, index) => shiftDay(day, index + 1 - periodDays));
   $('habit-stats').innerHTML = habitSettings.map(([id, title, archived]) => {
-    const days = dates.map(value => {
-      const row = state.days[value];
-      return Boolean(row?.habitChecks?.[id] ?? row?.[id]);
-    });
+    const days = dates.map(value => habitDone(id,value));
     const total = days.filter(Boolean).length;
     if (archived && !total) return '';
     const cells = dates.map((value, index) => {
       const label = title + ' · ' + date(value) + ' · ' + (days[index] ? 'Отмечено' : 'Нет отметки');
       return '<button type="button" class="' + (days[index] ? 'checked' : '') + '" data-habit-date="' + value +
-        '" data-stat-habit="' + esc(id) + '" aria-pressed="' + days[index] + '" aria-label="' + esc(label) +
+        '" data-stat-habit="' + esc(id) + '"' + (journalHabit(id) ? ' disabled' : '') +
+        ' aria-pressed="' + days[index] + '" aria-label="' + esc(label) +
         '" title="' + esc(label) + '">' + (periodDays === 7 ? Number(value.slice(-2)) : '') + '</button>';
     }).join('');
     return '<div class="habit-stat"><div class="line"><h3>' + esc(title) + '</h3><small>' + total + ' из ' +
@@ -893,11 +934,13 @@ document.onclick = event => {
   const button = event.target.closest('button');
   if (!button) return;
   const {plan, mood, choose, archiveHabit, archiveMood, habitDate, statHabit, editTask: editId, newTask, closeEditor, addEvent, openTask: selectedTask} = button.dataset;
-  if (choose !== undefined) {
+  if (button.dataset.openHealth) {
+    channel.postMessage({type:'open-health-preview',kind:button.dataset.openHealth});
+  } else if (choose !== undefined) {
     navigate('picker');
   } else if (newTask !== undefined) {
     editTask('');
-  } else if (habitDate && statHabit && inPeriod(habitDate)) {
+  } else if (habitDate && statHabit && !journalHabit(statHabit) && inPeriod(habitDate)) {
     const row = state.days[habitDate] ??= {plan:[], moods:[]};
     const history = row.habitChecks ??= {read:Boolean(row.read), meal:Boolean(row.meal)};
     history[statHabit] = !history[statHabit];
@@ -1022,7 +1065,7 @@ document.onchange = event => {
     renderPlots();
   } else {
     const habit = input.dataset.habit;
-    if (habit) {
+    if (habit && !journalHabit(habit)) {
       checks[habit] = input.checked;
       save();
     }
@@ -1177,6 +1220,7 @@ function updateClock(now = new Date()) {
     calendarOffset = 0;
     calendarResult = undefined;
     channel.postMessage({type:'refresh-calendar'});
+    channel.postMessage({type:'refresh-health'});
     openTask = null;
     render();
     renderPlots();
@@ -1222,9 +1266,14 @@ function updateHealth(metrics) {
     const valid = current?.status === 'ok' && Number.isFinite(Date.parse(current.updatedAt)) && Array.isArray(current.readings);
     healthStatus[key] = valid ? current.updatedAt : 'unavailable';
     source[key].splice(0, source[key].length, ...(valid ? current.readings : []));
+    healthDays[key] = new Set(source[key].map(row => row.d));
   }
   renderHealth();
   renderPlots();
+  const habits = activeHabits();
+  renderPlanSummary(tasks.filter(t => entry.plan.includes(t[0])), habits);
+  renderHabitList(habits);
+  renderHabitStats();
 }
 function weightFeedback(current, previous) {
   if (!current) return '';
@@ -1296,11 +1345,12 @@ function renderHealth() {
       source.food, row => row.v, '', 'food'],
   ];
   $('latest').innerHTML = healthCards.map(([title, record, value, details, rows, measure, note, metric]) =>
-    '<article>' + sparkline(rows, measure) + '<h3>' + title + '</h3><b>' + esc(value || '—') + '</b>' +
+    '<article>' + sparkline(rows, measure) + '<h3>' + title + ' <span aria-hidden="true" class="health-metric-open">↗</span></h3><b>' + esc(value || '—') + '</b>' +
     details.filter(Boolean).map(detail => '<span class="metric-detail">' + esc(detail) + '</span>').join('') +
     (record ? '<time datetime="' + esc(record.d) + '">' + date(record.d) + '</time>' : '') +
     (note ? '<p class="metric-note">' + esc(note) + '</p>' : '') +
-    '<p class="metric-source">' + esc(healthStatusText(metric)) + '</p></article>'
+    '<p class="metric-source">' + esc(healthStatusText(metric)) + '</p><button class="health-metric-link" type="button" data-open-health="' +
+    metric + '" aria-label="Открыть дневник: ' + esc(title) + '"></button></article>'
   ).join('');
 }
 renderHealth();

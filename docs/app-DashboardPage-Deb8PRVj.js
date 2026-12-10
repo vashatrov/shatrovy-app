@@ -1,4 +1,4 @@
-import{Pilot as e}from"./app-Pilot-BjSJ0ADs.js";import{t}from"./app-journal-DF2vlsD-.js";import{_ as n,g as r,h as i,m as a,p as o,r as s,y as c}from"./app-core-DHLmdGU9.js";var l=c(),u=`<!doctype html><html lang="ru"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:;"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Сегодня · Шатровы</title><style>
+import{Pilot as e}from"./app-Pilot-diBXhvQr.js";import{r as t,t as n}from"./app-journal-BWOKQJ5X.js";import{_ as r,g as i,h as a,m as o,p as s,r as c,y as l}from"./app-core-dkQ0bYDK.js";var u=l(),d=`<!doctype html><html lang="ru"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:;"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Сегодня · Шатровы</title><style>
 *{box-sizing:border-box}body{margin:0;background:#e9e9e3;color:#252923;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif}main{max-width:740px;margin:auto;padding:24px 18px 48px;background:#f6f5f1;min-height:100vh}header,nav,.line,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.line{justify-content:space-between}small,.muted{color:#62675e}h1{font-size:clamp(38px,7vw,54px);letter-spacing:-.06em;margin:24px 0 12px}h2{font-size:21px;letter-spacing:-.035em;margin:0 0 12px}h3{font-size:16px}nav{position:sticky;top:0;background:#343633;padding:4px;border-radius:16px;z-index:2;margin:16px 0}nav a{flex:1;text-align:center;padding:9px;color:white;text-decoration:none;border-radius:12px}nav a[aria-current=true]{background:white;color:#242823;font-weight:650}section,details.group{background:white;border-radius:26px;padding:18px;margin:12px 0;border:1px solid #e3e5db}.dark{background:#242823;color:white}.dark h2,.dark small{color:#d8fd83}button,select,input{font:inherit}button,select{border:1px solid #c7cbbc;background:#fff;color:#242823;border-radius:12px;padding:7px 10px}button{cursor:pointer}button[aria-pressed=true]{background:#d8fd83}.task{padding:10px 0;border-top:1px solid #aeb49e55}.task strong{display:block;margin-bottom:8px}.controls{gap:6px}.controls>*{font-size:14px}.line{padding:8px 0}.health{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.health article{background:#f1f3eb;border-radius:16px;padding:12px}.health b,.health small{display:block;margin-top:5px}.switch{display:block;padding:9px 0}.switch input{width:18px;height:18px;vertical-align:middle;accent-color:#537833}.moods{display:flex;flex-wrap:wrap;gap:6px}svg{display:block;width:100%;height:90px}summary{cursor:pointer;font-weight:700}footer{margin-top:16px;font-size:13px;color:#62675e}[hidden]{display:none!important}
 [hidden] { display: none !important; }
 #sections .health { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -68,6 +68,12 @@ section { border-color:var(--edge); border-radius:22px; }
 .habit-heading { margin:16px 0 8px; }
 .habit-task { display:flex; align-items:center; min-height:48px; }
 .habit-task.is-done .habit-title { text-decoration:line-through; color:var(--muted); }
+.habit-source { margin-left:auto; padding-left:6px; color:var(--muted); font-size:.75rem; white-space:nowrap; }
+#latest article { position:relative; }
+.health-metric-link { position:absolute; inset:0; border:0; border-radius:inherit; background:transparent; color:inherit; padding:0; }
+.health-metric-link:focus-visible { outline:2px solid var(--preset-ring); outline-offset:-2px; }
+.health-metric-open { padding-inline-start:4px; color:var(--muted); font-size:.8em; }
+
 .period-range { color:var(--muted); font-size:13px; margin:8px 0 14px; }
 .plan-heading { flex-wrap:wrap; }
 .plan-tools { display:flex; align-items:center; gap:7px; margin-inline-start:auto; }
@@ -670,6 +676,33 @@ function inPeriod(value) {
 let entry;
 let checks;
 const habitSettings = state.habits ??= [['read', 'Читал вслух'], ['meal', 'Приёмы пищи записаны']];
+const journalDefaults = [
+  ['journal-sleep', 'Сон записан', 'sleep', ['сон','записал сон','внёс сон','отметил сон']],
+  ['journal-weight', 'Вес записан', 'weight', ['вес','записал вес','внёс вес','отметил вес']],
+  ['journal-run', 'Пробежка записана', 'run', ['бег','пробежка','бег записан','записал бег','записал пробежку','отметил бег']],
+];
+const journalKinds = Object.create(null);
+const habitTitle = title => String(title).toLocaleLowerCase('ru').replace(/[^а-яёa-z0-9]+/g,' ').trim();
+for (const [id,title,kind,aliases] of journalDefaults) {
+  const match = habitSettings.find(row => row[0] === id || row[3] === kind) ??
+    habitSettings.find(row => row[0] === kind || [habitTitle(title), ...aliases].includes(habitTitle(row[1])));
+  if (match) {
+    // Reuse a corresponding manual habit rather than add a second row.
+    match[3] = kind;
+    journalKinds[match[0]] = kind;
+  } else {
+    habitSettings.push([id,title,false,kind]);
+    journalKinds[id] = kind;
+  }
+}
+let healthDays = {};
+function journalHabit(id) { return Object.hasOwn(journalKinds, id); }
+function habitDone(id, value = day) {
+  if (journalHabit(id)) return Boolean(healthDays[journalKinds[id]]?.has(value));
+  const row = state.days[value];
+  return Boolean(row?.habitChecks?.[id] ?? row?.[id]);
+}
+
 const activeHabits = () => habitSettings.filter(([, , archived]) => !archived);
 let wasComplete;
 function openDay() {
@@ -788,12 +821,10 @@ function editTask(id) {
   $('task-editor').showModal();
 }
 
-function render() {
-  const planned = tasks.filter(t => entry.plan.includes(t[0]));
+function renderPlanSummary(planned, habits) {
   const completed = planned.filter(t => status(t) === stages.at(-1)).length;
-  const habits = activeHabits();
   const total = planned.length + habits.length;
-  const totalDone = completed + habits.filter(([id]) => checks[id]).length;
+  const totalDone = completed + habits.filter(([id]) => habitDone(id)).length;
   const complete = total > 0 && totalDone === total;
   const percent = total ? Math.round(totalDone / total * 100) : 0;
   const summary = $('plan-success');
@@ -805,13 +836,25 @@ function render() {
   $('plan-ring').style.setProperty('--done', percent + '%');
   $('plan-percent').textContent = percent + '%';
   $('plan-count').textContent = planned.length;
+}
+function renderHabitList(habits) {
   $('habit-count').textContent = habits.length;
+  $('plan-habits').innerHTML = habits.map(([id, title]) => {
+    const complete = habitDone(id);
+    const automatic = journalHabit(id);
+    return '<label class="plan-task habit-task' + (complete ? ' is-done' : '') + '">' +
+      '<span class="task-check"><input type="checkbox" data-habit="' + esc(id) + '"' +
+      (complete ? ' checked' : '') + (automatic ? ' disabled' : '') +
+      '></span><span class="habit-title">' + esc(title) + '</span>' +
+      (automatic ? '<small class="habit-source">Из журнала</small>' : '') + '</label>';
+  }).join('');
+}
+function render() {
+  const planned = tasks.filter(t => entry.plan.includes(t[0]));
+  const habits = activeHabits();
+  renderPlanSummary(planned, habits);
+  renderHabitList(habits);
   $('plan').innerHTML = planned.map(t => renderTask(t, true)).join('');
-  $('plan-habits').innerHTML = habits.map(([id, title]) =>
-    '<label class="plan-task habit-task' + (checks[id] ? ' is-done' : '') + '">' +
-    '<span class="task-check"><input type="checkbox" data-habit="' + id + '"' +
-    (checks[id] ? ' checked' : '') + '></span><span class="habit-title">' + esc(title) + '</span></label>'
-  ).join('');
   $('groups').innerHTML = boardContent();
   $('other-help').hidden = activeFilter !== 4;
   renderEvents();
@@ -859,16 +902,14 @@ function shiftDay(value, offset) {
 function renderHabitStats() {
   const dates = Array.from({length:periodDays}, (_, index) => shiftDay(day, index + 1 - periodDays));
   $('habit-stats').innerHTML = habitSettings.map(([id, title, archived]) => {
-    const days = dates.map(value => {
-      const row = state.days[value];
-      return Boolean(row?.habitChecks?.[id] ?? row?.[id]);
-    });
+    const days = dates.map(value => habitDone(id,value));
     const total = days.filter(Boolean).length;
     if (archived && !total) return '';
     const cells = dates.map((value, index) => {
       const label = title + ' · ' + date(value) + ' · ' + (days[index] ? 'Отмечено' : 'Нет отметки');
       return '<button type="button" class="' + (days[index] ? 'checked' : '') + '" data-habit-date="' + value +
-        '" data-stat-habit="' + esc(id) + '" aria-pressed="' + days[index] + '" aria-label="' + esc(label) +
+        '" data-stat-habit="' + esc(id) + '"' + (journalHabit(id) ? ' disabled' : '') +
+        ' aria-pressed="' + days[index] + '" aria-label="' + esc(label) +
         '" title="' + esc(label) + '">' + (periodDays === 7 ? Number(value.slice(-2)) : '') + '</button>';
     }).join('');
     return '<div class="habit-stat"><div class="line"><h3>' + esc(title) + '</h3><small>' + total + ' из ' +
@@ -893,11 +934,13 @@ document.onclick = event => {
   const button = event.target.closest('button');
   if (!button) return;
   const {plan, mood, choose, archiveHabit, archiveMood, habitDate, statHabit, editTask: editId, newTask, closeEditor, addEvent, openTask: selectedTask} = button.dataset;
-  if (choose !== undefined) {
+  if (button.dataset.openHealth) {
+    channel.postMessage({type:'open-health-preview',kind:button.dataset.openHealth});
+  } else if (choose !== undefined) {
     navigate('picker');
   } else if (newTask !== undefined) {
     editTask('');
-  } else if (habitDate && statHabit && inPeriod(habitDate)) {
+  } else if (habitDate && statHabit && !journalHabit(statHabit) && inPeriod(habitDate)) {
     const row = state.days[habitDate] ??= {plan:[], moods:[]};
     const history = row.habitChecks ??= {read:Boolean(row.read), meal:Boolean(row.meal)};
     history[statHabit] = !history[statHabit];
@@ -1022,7 +1065,7 @@ document.onchange = event => {
     renderPlots();
   } else {
     const habit = input.dataset.habit;
-    if (habit) {
+    if (habit && !journalHabit(habit)) {
       checks[habit] = input.checked;
       save();
     }
@@ -1177,6 +1220,7 @@ function updateClock(now = new Date()) {
     calendarOffset = 0;
     calendarResult = undefined;
     channel.postMessage({type:'refresh-calendar'});
+    channel.postMessage({type:'refresh-health'});
     openTask = null;
     render();
     renderPlots();
@@ -1222,9 +1266,14 @@ function updateHealth(metrics) {
     const valid = current?.status === 'ok' && Number.isFinite(Date.parse(current.updatedAt)) && Array.isArray(current.readings);
     healthStatus[key] = valid ? current.updatedAt : 'unavailable';
     source[key].splice(0, source[key].length, ...(valid ? current.readings : []));
+    healthDays[key] = new Set(source[key].map(row => row.d));
   }
   renderHealth();
   renderPlots();
+  const habits = activeHabits();
+  renderPlanSummary(tasks.filter(t => entry.plan.includes(t[0])), habits);
+  renderHabitList(habits);
+  renderHabitStats();
 }
 function weightFeedback(current, previous) {
   if (!current) return '';
@@ -1296,11 +1345,12 @@ function renderHealth() {
       source.food, row => row.v, '', 'food'],
   ];
   $('latest').innerHTML = healthCards.map(([title, record, value, details, rows, measure, note, metric]) =>
-    '<article>' + sparkline(rows, measure) + '<h3>' + title + '</h3><b>' + esc(value || '—') + '</b>' +
+    '<article>' + sparkline(rows, measure) + '<h3>' + title + ' <span aria-hidden="true" class="health-metric-open">↗</span></h3><b>' + esc(value || '—') + '</b>' +
     details.filter(Boolean).map(detail => '<span class="metric-detail">' + esc(detail) + '</span>').join('') +
     (record ? '<time datetime="' + esc(record.d) + '">' + date(record.d) + '</time>' : '') +
     (note ? '<p class="metric-note">' + esc(note) + '</p>' : '') +
-    '<p class="metric-source">' + esc(healthStatusText(metric)) + '</p></article>'
+    '<p class="metric-source">' + esc(healthStatusText(metric)) + '</p><button class="health-metric-link" type="button" data-open-health="' +
+    metric + '" aria-label="Открыть дневник: ' + esc(title) + '"></button></article>'
   ).join('');
 }
 renderHealth();
@@ -1455,4 +1505,4 @@ render();
 navigate('home');
 });
 <\/script></html>
-`,d=i(),f=`Не удалось сохранить. Нажми «Повторить» или продолжи редактирование.`,p=`Дашборд изменился в другом окне. Обнови страницу, чтобы загрузить актуальные данные.`;function m({userId:i,name:c,dark:m}){let h=(0,l.useRef)(null),[g,_]=(0,l.useState)(),[v,y]=(0,l.useState)(0),[b,x]=(0,l.useState)(0),[S,C]=(0,l.useState)(!1),[w,T]=(0,l.useState)(!1),[E,D]=(0,l.useState)(),O=(0,l.useMemo)(()=>E&&{mount:(e,t,n)=>E.postMessage({type:`mount-deeds`,html:e,init:t},[n]),overlay:T,height:e=>E.postMessage({type:`deeds-height`,height:e}),access:e=>E.postMessage({type:`deeds-access`,status:e})},[E]),k=(0,l.useRef)(null),A=(0,l.useRef)(null),j=(0,l.useRef)(!1),M=(0,l.useRef)(0),N=(0,l.useRef)(!1);(0,l.useEffect)(()=>{let e=!0;return n.from(`private_dashboards`).select(`snapshot,state,revision`).eq(`owner_id`,i).maybeSingle().then(({data:t,error:n})=>{e&&_(n?`error`:t??`denied`)}),()=>{e=!1}},[v,i]),(0,l.useEffect)(()=>()=>{k.current?.close(),k.current=null},[]),(0,l.useEffect)(()=>{let e=h.current?.closest(`.sh-main`);if(e&&(S||w))return e.setAttribute(`data-frame-overlay`,`true`),()=>e.removeAttribute(`data-frame-overlay`)},[S,w]);function P(){let e=h.current,t=e?.closest(`.sh-main`);if(!e||!t)return;let n=t.getBoundingClientRect(),r=e.getBoundingClientRect().top,i=n.bottom;k.current?.postMessage({type:`viewport`,offset:Math.max(0,n.top-r),height:Math.max(200,i-Math.max(n.top,r))})}(0,l.useEffect)(()=>{let e=h.current?.closest(`.sh-main`);if(e)return e.addEventListener(`scroll`,P,{passive:!0}),window.addEventListener(`resize`,P),()=>{e.removeEventListener(`scroll`,P),window.removeEventListener(`resize`,P)}},[g]),(0,l.useEffect)(()=>{k.current?.postMessage({type:`theme`,dark:m})},[m]);async function F(){if(!(j.current||N.current||!A.current)){for(j.current=!0;A.current&&!N.current;){let e=A.current;A.current=null;let{data:t,error:r}=await n.from(`private_dashboards`).update({state:e}).eq(`owner_id`,i).eq(`revision`,M.current).select(`revision`).maybeSingle();if(r||!t){A.current??(A.current=e),N.current=!r,k.current?.postMessage({type:`save-status`,message:N.current?p:f,retry:!N.current});break}M.current=t.revision,k.current?.postMessage({type:`save-status`,message:``})}j.current=!1}}function I(e){let a=h.current?.contentWindow;if(!a)return;k.current?.close();let o=new MessageChannel;k.current=o.port1,M.current=e.revision;let s=!1;async function l(){if(!s){s=!0;try{let{data:e,error:t}=await n.functions.invoke(`dashboard-calendar`);k.current===o.port1&&o.port1.postMessage({type:`calendar`,result:t?null:e})}catch{k.current===o.port1&&o.port1.postMessage({type:`calendar`,result:null})}finally{s=!1}}}let u=`shatrovy.dashboard.block-order.`+i,d=[`calendar`,`habits`,`mood`,`shooting`,`health`],f=e=>Array.isArray(e)&&e.length===d.length&&new Set(e).size===d.length&&e.every(e=>d.includes(e)),p=null;try{p=JSON.parse(localStorage.getItem(u)??`null`)}catch{}o.port1.onmessage=({data:e})=>{if(e?.type===`block-order`){if(f(e.order))try{localStorage.setItem(u,JSON.stringify(e.order))}catch{}}else if(e?.type===`block-scroll`)Number.isFinite(e.dy)&&h.current?.closest(`.sh-main`)?.scrollBy(0,Math.min(20,Math.max(-20,e.dy)));else if(e?.type===`open-health-preview`)window.location.hash=r(`/s/health`);else if(e?.type===`refresh-calendar`)l();else if(e?.type===`overlay`)C(e.open===!0);else if(e?.type===`resize`)Number.isFinite(e.height)&&e.height>0&&x(Math.ceil(e.height));else if(e?.type===`scroll-to-top`)h.current?.closest(`.sh-main`)?.scrollTo(0,0),P();else{if(e?.type===`save`&&e.state&&typeof e.state==`object`&&!Array.isArray(e.state))A.current=e.state;else if(e?.type!==`retry`)return;F()}};let g={...e.snapshot,sleep:[],weight:[],run:[],food:[],events:[]};a.postMessage({type:`dashboard:init`,snapshot:g,state:e.state,name:c,dark:m,blockOrder:f(p)?p:null},`*`,[o.port2]),C(!1),T(!1),D(o.port1),P(),l(),t(i).then(e=>{k.current===o.port1&&o.port1.postMessage({type:`health`,metrics:e})},()=>{k.current===o.port1&&o.port1.postMessage({type:`health`,metrics:null})})}return g?g===`denied`?(0,d.jsx)(s,{}):g===`error`?(0,d.jsx)(o,{message:`Не удалось загрузить личный дашборд.`,onRetry:()=>{_(void 0),y(e=>e+1)}}):(0,d.jsxs)(`div`,{className:`sh-dashboard-page`,children:[(0,d.jsxs)(`header`,{className:`sh-dashboard-header`,children:[(0,d.jsx)(`a`,{className:`sh-dashboard-back`,href:r(`/`),children:`← Разделы`}),(0,d.jsx)(`h1`,{className:`sh-page-title`,children:`Мой дашборд`})]}),O&&(0,d.jsx)(e,{userId:i,dark:m,mode:`dashboard`,embedded:O}),(0,d.jsx)(`iframe`,{ref:h,title:`Мой дашборд`,sandbox:`allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox`,srcDoc:u,onLoad:()=>I(g),height:b,className:`sh-dashboard-frame`})]}):(0,d.jsx)(a,{layout:`dashboard`})}export{m as DashboardPage};
+`,f=a(),p=`Не удалось сохранить. Нажми «Повторить» или продолжи редактирование.`,m=`Дашборд изменился в другом окне. Обнови страницу, чтобы загрузить актуальные данные.`;function h({userId:a,name:l,dark:h}){let g=(0,u.useRef)(null),[_,v]=(0,u.useState)(),[y,b]=(0,u.useState)(0),[x,S]=(0,u.useState)(0),[C,w]=(0,u.useState)(!1),[T,E]=(0,u.useState)(!1),[D,O]=(0,u.useState)(),k=(0,u.useMemo)(()=>D&&{mount:(e,t,n)=>D.postMessage({type:`mount-deeds`,html:e,init:t},[n]),overlay:E,height:e=>D.postMessage({type:`deeds-height`,height:e}),access:e=>D.postMessage({type:`deeds-access`,status:e})},[D]),A=(0,u.useRef)(null),j=(0,u.useRef)(null),M=(0,u.useRef)(null),N=(0,u.useRef)(!1),P=(0,u.useRef)(0),F=(0,u.useRef)(!1);(0,u.useEffect)(()=>{let e=!0;return r.from(`private_dashboards`).select(`snapshot,state,revision`).eq(`owner_id`,a).maybeSingle().then(({data:t,error:n})=>{e&&v(n?`error`:t??`denied`)}),()=>{e=!1}},[y,a]),(0,u.useEffect)(()=>()=>{A.current?.close(),A.current=null},[]),(0,u.useEffect)(()=>{let e=g.current?.closest(`.sh-main`);if(e&&(C||T))return e.setAttribute(`data-frame-overlay`,`true`),()=>e.removeAttribute(`data-frame-overlay`)},[C,T]);function I(){let e=g.current,t=e?.closest(`.sh-main`);if(!e||!t)return;let n=t.getBoundingClientRect(),r=e.getBoundingClientRect().top,i=n.bottom;A.current?.postMessage({type:`viewport`,offset:Math.max(0,n.top-r),height:Math.max(200,i-Math.max(n.top,r))})}(0,u.useEffect)(()=>{let e=g.current?.closest(`.sh-main`);if(e)return e.addEventListener(`scroll`,I,{passive:!0}),window.addEventListener(`resize`,I),()=>{e.removeEventListener(`scroll`,I),window.removeEventListener(`resize`,I)}},[_]),(0,u.useEffect)(()=>{A.current?.postMessage({type:`theme`,dark:h})},[h]);async function L(){if(!(N.current||F.current||!M.current)){for(N.current=!0;M.current&&!F.current;){let e=M.current;M.current=null;let{data:t,error:n}=await r.from(`private_dashboards`).update({state:e}).eq(`owner_id`,a).eq(`revision`,P.current).select(`revision`).maybeSingle();if(n||!t){M.current??(M.current=e),F.current=!n,A.current?.postMessage({type:`save-status`,message:F.current?m:p,retry:!F.current});break}P.current=t.revision,A.current?.postMessage({type:`save-status`,message:``})}N.current=!1}}(0,u.useEffect)(()=>{let e=()=>{document.hidden||j.current?.()};return document.addEventListener(`visibilitychange`,e),window.addEventListener(`focus`,e),window.addEventListener(`pageshow`,e),()=>{document.removeEventListener(`visibilitychange`,e),window.removeEventListener(`focus`,e),window.removeEventListener(`pageshow`,e)}},[]);function R(e){let o=g.current?.contentWindow;if(!o)return;A.current?.close();let s=new MessageChannel;A.current=s.port1,P.current=e.revision;let c=!1;async function u(){if(!(c||A.current!==s.port1)){c=!0;try{let e=await n(a);A.current===s.port1&&s.port1.postMessage({type:`health`,metrics:e})}catch{A.current===s.port1&&s.port1.postMessage({type:`health`,metrics:null})}finally{c=!1}}}j.current=()=>void u();let d=!1;async function f(){if(!d){d=!0;try{let{data:e,error:t}=await r.functions.invoke(`dashboard-calendar`);A.current===s.port1&&s.port1.postMessage({type:`calendar`,result:t?null:e})}catch{A.current===s.port1&&s.port1.postMessage({type:`calendar`,result:null})}finally{d=!1}}}let p=`shatrovy.dashboard.block-order.`+a,m=[`calendar`,`habits`,`mood`,`shooting`,`health`],_=e=>Array.isArray(e)&&e.length===m.length&&new Set(e).size===m.length&&e.every(e=>m.includes(e)),v=null;try{v=JSON.parse(localStorage.getItem(p)??`null`)}catch{}s.port1.onmessage=({data:e})=>{if(e?.type===`block-order`){if(_(e.order))try{localStorage.setItem(p,JSON.stringify(e.order))}catch{}}else if(e?.type===`block-scroll`)Number.isFinite(e.dy)&&g.current?.closest(`.sh-main`)?.scrollBy(0,Math.min(20,Math.max(-20,e.dy)));else if(e?.type===`open-health-preview`)window.location.hash=i(`/s/health`+(t(e.kind)?`/`+e.kind:``));else if(e?.type===`refresh-health`)u();else if(e?.type===`refresh-calendar`)f();else if(e?.type===`overlay`)w(e.open===!0);else if(e?.type===`resize`)Number.isFinite(e.height)&&e.height>0&&S(Math.ceil(e.height));else if(e?.type===`scroll-to-top`)g.current?.closest(`.sh-main`)?.scrollTo(0,0),I();else{if(e?.type===`save`&&e.state&&typeof e.state==`object`&&!Array.isArray(e.state))M.current=e.state;else if(e?.type!==`retry`)return;L()}};let y={...e.snapshot,sleep:[],weight:[],run:[],food:[],events:[]};o.postMessage({type:`dashboard:init`,snapshot:y,state:e.state,name:l,dark:h,blockOrder:_(v)?v:null},`*`,[s.port2]),w(!1),E(!1),O(s.port1),I(),f(),u()}return _?_===`denied`?(0,f.jsx)(c,{}):_===`error`?(0,f.jsx)(s,{message:`Не удалось загрузить личный дашборд.`,onRetry:()=>{v(void 0),b(e=>e+1)}}):(0,f.jsxs)(`div`,{className:`sh-dashboard-page`,children:[(0,f.jsxs)(`header`,{className:`sh-dashboard-header`,children:[(0,f.jsx)(`a`,{className:`sh-dashboard-back`,href:i(`/`),children:`← Разделы`}),(0,f.jsx)(`h1`,{className:`sh-page-title`,children:`Мой дашборд`})]}),k&&(0,f.jsx)(e,{userId:a,dark:h,mode:`dashboard`,embedded:k}),(0,f.jsx)(`iframe`,{ref:g,title:`Мой дашборд`,sandbox:`allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox`,srcDoc:d,onLoad:()=>R(_),height:x,className:`sh-dashboard-frame`})]}):(0,f.jsx)(o,{layout:`dashboard`})}export{h as DashboardPage};

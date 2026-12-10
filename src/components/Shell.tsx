@@ -50,7 +50,7 @@ export function Shell({ route, householdName, children }: { route: Route; househ
   }
 
   return (
-    <div className="sh-shell">
+    <div className="sh-shell" data-section={activeKey ?? undefined}>
       <aside className="sh-sidebar" aria-label="Разделы">
         <a className="sh-sidebar-title" href={href('/')}>{householdName}</a>
         <nav>
