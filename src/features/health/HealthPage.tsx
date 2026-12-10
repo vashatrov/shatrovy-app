@@ -4,6 +4,7 @@ import { href } from '../../lib/router'
 import { supabase } from '../../lib/supabase'
 import { NotFoundPage } from '../section/NotFoundPage'
 import { frameEntry, isKind, journalDay, readJournal, saveJournalEntry } from './journal'
+import { getFoodReminder, isPushReady, scheduleFoodReminder, cancelFoodReminder, type FoodReminder } from '../reminders/api'
 import { pairedFrame, type Appearance } from '../../lib/appearance'
 import rawTemplate from './health.html?raw'
 
@@ -18,6 +19,7 @@ export function HealthPage({ userId, journal, appearance }: { userId: string; jo
   const frame = useRef<HTMLIFrameElement>(null)
   const port = useRef<MessagePort | null>(null)
   const entries = useRef<Entries>([])
+  const reminders = useRef<{available:boolean;ready:boolean;current:FoodReminder|null}>({available:false,ready:false,current:null})
   const key = 'shatrovy.health.preferences.' + userId
 
   useEffect(() => {
@@ -29,7 +31,14 @@ export function HealthPage({ userId, journal, appearance }: { userId: string; jo
         if (error) throw error
         if (data?.owner_id !== userId) { setResult('denied'); return }
         const rows = await readJournal(userId)
-        if (active) { entries.current = rows; setResult(rows) }
+        if (!active) return
+        entries.current = rows
+        setResult(rows)
+        void Promise.all([getFoodReminder(),isPushReady()]).then(([current,ready])=>{
+          if (!active) return
+          reminders.current = {available:true,ready,current}
+          port.current?.postMessage({type:'meal-reminder-config',mealReminders:true,mealPushReady:ready,mealReminder:current})
+        }).catch(()=>{ /* The journal works even when reminders are unavailable. */ })
       } catch { if (active) setResult('error') }
     })()
     return () => { active = false; port.current?.close(); port.current = null }
@@ -76,17 +85,43 @@ export function HealthPage({ userId, journal, appearance }: { userId: string; jo
     let preferences: unknown = null
     try { preferences = JSON.parse(localStorage.getItem(key) ?? 'null') } catch { /* optional storage */ }
     let pending = false
+    let reminderPending = false
     port1.onmessage = async ({ data }) => {
       if (!data || typeof data !== 'object') return
       if (data.type === 'preferences' && validPreferences(data)) {
         try { localStorage.setItem(key,JSON.stringify({layout:data.layout,journal:data.journal})) } catch { /* optional storage */ }
+      }
+      if (data.type === 'meal-reminder-settings' && reminders.current.available) window.location.hash = href('/profile')
+      if (data.type === 'meal-reminder' && reminders.current.available && !reminderPending &&
+        Number.isSafeInteger(data.request) && typeof data.entryId === 'string') {
+        reminderPending = true
+        try {
+          if (data.action === 'schedule' && entries.current.some(x=>x.kind==='food' && x.id===data.entryId)) {
+            reminders.current.current = await scheduleFoodReminder(data.entryId)
+          } else if (data.action === 'cancel') {
+            await cancelFoodReminder(data.entryId)
+            reminders.current.current = await getFoodReminder()
+          } else throw new Error('Напоминание не найдено.')
+          if (port.current===port1) port1.postMessage({type:'meal-reminder-result',request:data.request,mealReminder:reminders.current.current})
+        } catch (e) {
+          if (port.current===port1) port1.postMessage({type:'meal-reminder-result',request:data.request,
+            message:e instanceof Error ? e.message : 'Не удалось изменить напоминание.'})
+        } finally { reminderPending = false }
       }
       if (data.type === 'save' && !pending && Number.isSafeInteger(data.request) && data.entry && typeof data.entry === 'object') {
         pending = true
         try {
           const saved = await saveJournalEntry(userId, data.entry, entries.current.find(x => x.id === data.entry.id))
           entries.current = [saved, ...entries.current.filter(x => x.id !== saved.id)]
-          if (port.current === port1) port1.postMessage({type:'saved',request:data.request,entry:frameEntry(saved)})
+          let reminderUpdate = {}
+          if (saved.kind==='food' && reminders.current.available && reminders.current.current) {
+            // A newer meal invalidates the older timer inside the journal write transaction.
+            try {
+              reminders.current.current = await getFoodReminder()
+              reminderUpdate = {mealReminder:reminders.current.current}
+            } catch { /* Do not treat an optional refresh failure as a journal write failure. */ }
+          }
+          if (port.current === port1) port1.postMessage({type:'saved',request:data.request,entry:frameEntry(saved),...reminderUpdate})
         } catch (e) {
           if (port.current === port1) port1.postMessage({type:'saved',request:data.request,
             message:e instanceof Error && e.message === 'Conflict'
@@ -97,6 +132,7 @@ export function HealthPage({ userId, journal, appearance }: { userId: string; jo
     }
     target.postMessage({type:'health:init',appearance,entries:entries.current.map(frameEntry),day:journalDay(),
       journal: isKind(journal) ? journal : null,
+      mealReminders:reminders.current.available, mealPushReady:reminders.current.ready, mealReminder:reminders.current.current,
       preferences:validPreferences(preferences) ? preferences : null}, '*', [port2])
     syncJournalViewport()
   }

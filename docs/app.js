@@ -1,1 +1,1 @@
-import './app-core-CottsKuP.js';
+import './app-core-DtLPjarU.js';
