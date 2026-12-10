@@ -27,6 +27,18 @@ function prepareDocument() {
   ensureMeta('apple-mobile-web-app-title', APP_NAME)
   ensureMeta('apple-mobile-web-app-status-bar-style', 'black-translucent')
   ensureMeta('robots', 'noindex, nofollow')
+  document.title = APP_NAME
+
+  // Keep the 180 px icon from the same origin as the app bundle, also on Tilda.
+  let touchIcon = document.head.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"][sizes="180x180"]')
+  if (!touchIcon) {
+    touchIcon = document.createElement('link')
+    touchIcon.rel = 'apple-touch-icon'
+    touchIcon.setAttribute('sizes', '180x180')
+    document.head.appendChild(touchIcon)
+  }
+  touchIcon.href = import.meta.env.DEV ? '/icon-180.png' : new URL('./icon-180.png', import.meta.url).href
+
 
   const style = document.createElement('style')
   style.id = 'sh-styles'

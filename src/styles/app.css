@@ -852,8 +852,21 @@ html.sh-page-lock body {
   margin-inline: auto;
   padding: var(--space-4) var(--space-2);
 }
-#sh-root .sh-skeleton-boot {
-  padding: calc(var(--safe-top) + 60px) var(--space-4) var(--space-6);
+/* Brand only during initial app bootstrap; lazy screens keep their skeletons. */
+#sh-root .sh-launch {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background-color: #faefd9;
+  background-size: 128px 128px;
+}
+#sh-root .sh-launch img {
+  display: block;
+  width: min(33vw, 124px);
+  height: auto;
+  -webkit-mask-image: radial-gradient(circle, #000 68%, transparent 95%);
+  mask-image: radial-gradient(circle, #000 68%, transparent 95%);
 }
 #sh-root .sh-skeleton-heading,
 #sh-root .sh-skeleton i {
