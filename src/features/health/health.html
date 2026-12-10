@@ -168,13 +168,14 @@ function cells(r){
 }
 const kindList=['run','weight','sleep','food'];
 
-let journalLayout=matchMedia('(max-width:760px)').matches?'tabs':'overview',activeJournal='run';
+let journalLayout=matchMedia('(max-width:760px)').matches?'tabs':'overview',activeJournal='run',directedJournal=false;
 let parentPort,pendingSave=null,requestCounter=0;
 window.addEventListener('message',function init(event){
  if(event.source!==parent||event.data?.type!=='health:init'||!event.ports[0])return;
  window.removeEventListener('message',init);parentPort=event.ports[0];
  const p=event.data.preferences;
  if(p){if(['overview','tabs'].includes(p.layout))journalLayout=p.layout;if(kindList.includes(p.journal))current=activeJournal=p.journal;}
+ if(kindList.includes(event.data.journal)){journalLayout='tabs';current=activeJournal=event.data.journal;directedJournal=true;}
  if(Array.isArray(event.data.entries))data.splice(0,data.length,...event.data.entries);
  if(/^\d{4}-\d{2}-\d{2}$/.test(event.data.day))day=event.data.day;
  parentPort.onmessage=({data:r})=>{
@@ -189,7 +190,7 @@ window.addEventListener('message',function init(event){
  };
  draw();
 });
-function rememberLayout(){parentPort?.postMessage({type:'preferences',layout:journalLayout,journal:activeJournal});}
+function rememberLayout(){if(!directedJournal)parentPort?.postMessage({type:'preferences',layout:journalLayout,journal:activeJournal});}
 function persistEntry(dialog,error,entry){
  if(pendingSave)return;
  if(!parentPort){error.hidden=false;error.textContent='Журнал не подключился. Обнови страницу.';return;}
@@ -457,10 +458,10 @@ document.addEventListener('click',e=>{
  if(b.dataset.details){showDetails(b.dataset.details,b);return;}
  if(b.dataset.scope){scope=b.dataset.scope;draw();return;}
  if(b.dataset.layout){
-  journalLayout=b.dataset.layout;rememberLayout();draw();return;
+  journalLayout=b.dataset.layout;directedJournal=false;rememberLayout();draw();return;
  }
  if(b.dataset.journalTab){
-  current=activeJournal=b.dataset.journalTab;rememberLayout();draw();$('#health-tabs [data-journal-tab="'+activeJournal+'"]').focus({preventScroll:true});return;
+  current=activeJournal=b.dataset.journalTab;directedJournal=false;rememberLayout();draw();$('#health-tabs [data-journal-tab="'+activeJournal+'"]').focus({preventScroll:true});return;
  }
  if(b.dataset.metric){
   current=activeJournal=b.dataset.metric;

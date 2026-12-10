@@ -24,6 +24,17 @@ def main():
             mock(page, OWNER, state)
             login(page, url)
             page.get_by_role('link', name='Мой дашборд').click()
+            heading = page.get_by_role('heading', name='Мой дашборд', exact=True)
+            menu = page.get_by_role('button', name='Меню', exact=True)
+            expect(heading).to_be_visible()
+            expect(menu).to_be_visible()
+            assert menu.bounding_box()['y'] < heading.bounding_box()['y'] + heading.bounding_box()['height']
+            assert menu.bounding_box()['x'] >= heading.bounding_box()['x'] + heading.bounding_box()['width']
+            assert page.locator('.sh-mobile-toolbar').evaluate("el => getComputedStyle(el).position") == 'absolute'
+            menu.tap()
+            expect(page.get_by_role('navigation', name='Навигация')).to_be_visible()
+            page.keyboard.press('Escape')
+            expect(menu).to_be_focused()
             frame = page.frame_locator('iframe[title="Мой дашборд"]')
             root = frame.locator('#dashboard-blocks')
             calendar = root.locator('[data-dashboard-block="calendar"]')

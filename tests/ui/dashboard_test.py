@@ -194,6 +194,45 @@ def main():
             expect(frame.locator('#events')).to_have_text('Google Календарь временно недоступен.')
             expect(frame.get_by_text('Старый снимок календаря', exact=True)).to_have_count(0)
 
+            # The plan day remains December 9 at 03:15 Moscow. Only journal
+            # entries for that shown day can complete the three automatic habits.
+            owner.clock.set_fixed_time(datetime(2026, 12, 10, 0, 15, tzinfo=ZoneInfo('UTC')))
+            day = '2026-12-09'
+            stored['state']['habits'] = [['read', 'Читал вслух'], ['legacy-test-sleep', '😴 Записал сон']]
+            stored['health_rows'] = [
+                {'id': 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'kind': 'sleep',
+                 'entry_day': day, 'fields': {'bed': '00:05', 'wake': '07:30', 'dur': '7:25'}, 'revision': 0},
+                {'id': 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'kind': 'weight',
+                 'entry_day': '2026-12-08', 'fields': {'weight': 89}, 'revision': 0},
+                {'id': 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'kind': 'run',
+                 'entry_day': '2026-12-10', 'fields': {'km': 4, 'dur': '17:55'}, 'revision': 0},
+            ]
+            owner.reload()
+            habits = frame.locator('#plan-habits')
+            expect(habits.get_by_role('checkbox', name='Записал сон')).to_be_checked()
+            expect(habits.get_by_role('checkbox', name='Записал сон')).to_be_disabled()
+            expect(habits.get_by_role('checkbox', name='Сон записан')).to_have_count(0)
+            expect(habits.get_by_role('checkbox', name='Вес записан')).not_to_be_checked()
+            expect(habits.get_by_role('checkbox', name='Пробежка записана')).not_to_be_checked()
+
+            # An external entry (e.g. Shortcut) appears on return to the
+            # existing dashboard without changing any manual checkbox state.
+            stored['health_rows'][1]['entry_day'] = day
+            with owner.expect_response(lambda response: '/rest/v1/private_health_entries?' in response.url):
+                owner.evaluate("window.dispatchEvent(new Event('focus'))")
+            expect(habits.get_by_role('checkbox', name='Вес записан')).to_be_checked()
+            assert not stored['state'].get('days', {}).get(day, {}).get('habitChecks', {}).get('journal-weight')
+            for kind, title in [('food', 'Питание'), ('weight', 'Вес'), ('sleep', 'Сон'), ('run', 'Бег')]:
+                frame.get_by_role('button', name='Открыть дневник: ' + title).click()
+                expect(owner).to_have_url(url + '#/s/health/' + kind)
+                health = owner.frame_locator('iframe[title="Здоровье"]')
+                expect(health.locator('#health-tabs [data-journal-tab="' + kind + '"]')).to_have_attribute('aria-pressed', 'true')
+                expect(health.locator('#health-blocks .tracker')).to_have_count(1)
+                expect(health.locator('#block-' + kind)).to_be_visible()
+                owner.go_back()
+                expect(habits.get_by_role('checkbox', name='Вес записан')).to_be_checked()
+            assert not errors, errors
+
             partner = browser.new_page(viewport={'width': 402, 'height': 874}, is_mobile=True, has_touch=True)
             requests = []
             partner.on('request', lambda request: requests.append(request.url))

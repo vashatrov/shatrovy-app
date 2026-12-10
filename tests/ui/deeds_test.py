@@ -1,4 +1,5 @@
 """Private pilot: one task across two screens and concurrent form submissions."""
+from datetime import datetime, timezone
 import functools
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
@@ -117,7 +118,7 @@ def archive_and_cancellation_are_distinct(phone, url):
     board.get_by_role('button', name='История без исходного статуса', exact=True).tap()
     expect(board.get_by_role('link', name='Открыть исходник в Notion', exact=False)).to_have_attribute('href', 'https://app.notion.com/p/'+'a'*32)
     board.get_by_role('button', name='Вернуть из архива', exact=True).tap()
-    board.locator('#panel [name=status]').select_option(label='Взять в работу')
+    board.locator('#panel [name=status]').select_option(label='В работу')
     with phone.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
         board.get_by_role('button', name='Вернуть', exact=True).tap()
     expect(board.locator('[data-lane="1"]').get_by_role('button', name='История без исходного статуса', exact=False)).to_be_visible()
@@ -177,14 +178,21 @@ def quick_today(page, url):
     login(page, url)
     page.get_by_role('link', name='Мой дашборд', exact=True).click()
     dash = page.frame_locator('iframe[title="Мой дашборд"]').frame_locator('iframe[title="Дела на сегодня"]')
+    page.set_default_timeout(7000)
+    def scroll_to(locator):
+        expect(locator).to_be_visible()
+        page.locator('.sh-main').evaluate('(m, y) => m.scrollTop += y - 270',locator.bounding_box()['y'])
     plus = dash.get_by_role('button', name='Добавить дело на сегодня', exact=True)
     expect(plus).to_be_visible()
     page.locator('.sh-main').evaluate('(m, y) => m.scrollTop += y - 220', plus.bounding_box()['y'])
     plus.click()
-    chooser = dash.locator('#dash-add-choices')
-    expect(chooser).to_be_visible()
-    assert abs(chooser.bounding_box()['y'] - (plus.bounding_box()['y'] + plus.bounding_box()['height'])) < 12
-    dash.get_by_role('button', name='Создать новое', exact=True).click()
+    for theme in ['light', 'dark']:
+        offsets = plus.evaluate('''(button, theme) => {
+            button.ownerDocument.documentElement.dataset.theme = theme;
+            const a = button.getBoundingClientRect(), b = button.querySelector('svg').getBoundingClientRect();
+            return [a.width, a.height, Math.abs(a.x+a.width/2-b.x-b.width/2), Math.abs(a.y+a.height/2-b.y-b.height/2)];
+        }''', theme)
+        assert offsets[0:2] == [44, 44] and max(offsets[2:]) < 1, (theme, offsets)
     form = dash.get_by_role('form', name='Новое дело на сегодня')
     expect(form.get_by_label('Название')).to_be_focused()
     expect(dash.locator('#panel[open]')).to_have_count(0)
@@ -193,10 +201,9 @@ def quick_today(page, url):
     with page.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
         form.get_by_role('button', name='Добавить на сегодня', exact=True).click()
     quick = next(t for t in state['state']['tasks'] if t['title'] == 'Быстрое тестовое дело')
-    assert quick['status'] == 0 and not quick['due'] and quick['planned'] == quick['created']
+    assert quick['status'] == 1 and not quick['due'] and quick['planned']
 
     plus.click()
-    dash.get_by_role('button', name='Создать новое', exact=True).click()
     form.get_by_label('Название').fill('Тестовое дело с параметрами')
     form.locator('summary').click()
     form.locator('[name=status]').select_option('2')
@@ -204,7 +211,9 @@ def quick_today(page, url):
     tag = form.locator('[name=tag]').input_value()
     form.locator('[name=priority]').select_option('Высокий')
     form.locator('[name=due]').fill('2026-12-10')
-    form.locator('[name=notes]').fill('Проверить титры и звук')
+    notes = form.locator('[name=notes]')
+    scroll_to(notes)
+    notes.fill('Проверить титры и звук')
     for theme in ['dark', 'light']:
         contrasts = form.evaluate("""(f, theme) => {
           f.ownerDocument.documentElement.dataset.theme = theme;
@@ -224,23 +233,118 @@ def quick_today(page, url):
         form.get_by_role('button', name='Добавить на сегодня', exact=True).click()
     rich = next(t for t in state['state']['tasks'] if t['title'] == 'Тестовое дело с параметрами')
     assert (rich['status'],rich['tag'],rich['priority'],rich['due'],rich['notes']) == (2,tag,'Высокий','2026-12-10','Проверить титры и звук')
-    assert rich['planned'] == rich['created']
+    assert rich['planned'] == quick['planned']
 
     page.locator('.sh-main').evaluate('(m, y) => m.scrollTop += y - 220', plus.bounding_box()['y'])
     plus.click()
-    dash.get_by_role('button', name='Выбрать из канбана', exact=True).click()
-    dialog = dash.get_by_role('dialog', name='Добавить в план')
-    expect(dialog).to_be_visible()
+    picker_toggle = dash.locator('[data-act=todayFromBoard]')
+    scroll_to(picker_toggle)
+    picker_toggle.click()
+    picker = dash.locator('#dash-picker-content')
+    expect(picker).to_be_visible()
+    expect(dash.locator('#panel[open]')).to_have_count(0)
+    # The inline picker is independent of the partially typed new task.
+    form.get_by_label('Название').fill('Незаконченный ввод')
+    selector = picker.locator('#pickrows input').first
+    scroll_to(selector)
+    picked_id = int(selector.get_attribute('value'))
+    current = next(t for t in state['state']['tasks'] if t['id'] == picked_id)
+    old_status, old_due = current['status'], current.get('due')
     with page.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
-        dialog.locator('#pickrows input').first.check()
-        dialog.get_by_role('button', name='Добавить на сегодня', exact=True).click()
+        selector.check()
+        add_selected = picker.get_by_role('button', name='Добавить выбранные', exact=True)
+        scroll_to(add_selected)
+        add_selected.click()
+    picked = next(t for t in state['state']['tasks'] if t['id'] == picked_id)
+    assert (picked['status'],picked.get('due'),picked['planned']) == (old_status,old_due,quick['planned'])
+    expect(form.get_by_label('Название')).to_have_value('Незаконченный ввод')
+    expect(picker).to_be_hidden()
+    form.get_by_role('button', name='Отмена', exact=True).click()
+
+    card = dash.locator(f'[data-dash-card="{quick["id"]}"]')
+    scroll_to(card.locator('[data-act=dashexpand]'))
+    card.locator('[data-act=dashexpand]').click()
+    card.get_by_role('button', name='Изменить название дела').click()
+    panel = dash.locator('#panel')
+    panel.get_by_label('Название', exact=True).fill('Переименованное дело')
+    with page.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
+        panel.get_by_role('button', name='Готово').click()
+    expect(card.locator('[data-act=dashexpand]')).to_contain_text('Переименованное дело')
+    add_step = card.locator('[data-act=dashaddstep]')
+    scroll_to(add_step)
+    add_step.click()
+    field = panel.get_by_label('Название', exact=True)
+    expect(field).to_be_focused()
+    assert field.evaluate('(input) => getComputedStyle(input).fontSize') == '16px'
+    field.fill('Первый шаг')
+    with page.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
+        panel.get_by_role('button', name='Добавить', exact=True).click()
+    saved = next(t for t in state['state']['tasks'] if t['id'] == quick['id'])
+    step_id = saved['steps'][0]['id']
+    edit = card.get_by_role('button', name='Редактировать шаг: Первый шаг', exact=True)
+    scroll_to(edit)
+    edit.click()
+    field.fill('Уточнённый шаг')
+    with page.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
+        panel.get_by_role('button', name='Готово').click()
+    saved = next(t for t in state['state']['tasks'] if t['id'] == quick['id'])
+    assert saved['steps'] == [{'id':step_id,'title':'Уточнённый шаг','done':False}]
     page.goto(url+'#/s/deeds')
     board = page.frame_locator('iframe[title="Дела"]')
-    expect(board.locator('[data-drag-task="%s"]' % quick['id'])).to_have_count(1)
+    shared = board.locator('[data-lane="1"] [data-drag-task="%s"]' % quick['id'])
+    expect(shared).to_have_count(1)
+    expect(shared).to_contain_text('Переименованное дело')
+    expect(shared).to_contain_text('Уточнённый шаг')
     expect(board.locator('[data-drag-task="%s"]' % rich['id'])).to_have_count(1)
     page.goto(url+'#/s/dashboard')
+    page.reload()
     expect(dash.get_by_text('Тестовое дело с параметрами', exact=True)).to_have_count(1)
-    print('Quick Today: both paths, optional data, contrast and single persisted card: PASS')
+    edit = card.get_by_role('button', name='Редактировать шаг: Уточнённый шаг', exact=True)
+    scroll_to(edit)
+    edit.click()
+    panel.get_by_role('button', name='Удалить шаг', exact=True).click()
+    expect(panel.get_by_role('heading', name='Удалить шаг?')).to_be_visible()
+    panel.get_by_role('button', name='Отмена', exact=True).click()
+    expect(panel.get_by_role('heading', name='Редактировать шаг')).to_be_visible()
+    panel.get_by_role('button', name='Удалить шаг', exact=True).click()
+    with page.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
+        panel.get_by_role('button', name='Удалить', exact=True).click()
+    saved = next(t for t in state['state']['tasks'] if t['id'] == quick['id'])
+    assert saved['steps'] == [] and saved['status'] == 1
+    page.goto(url+'#/s/deeds')
+    expect(shared).to_be_visible()
+    expect(shared.locator(f'[data-toggle-step="{step_id}"]')).to_have_count(0)
+    print('Quick Today: direct input, separate inline picker, shared titles and steps, 16px controls: PASS')
+
+
+def plan_rollover(page, url):
+    # 06:59:59 on the 10th in Moscow, although the emulated phone is in another zone.
+    page.clock.set_fixed_time(datetime(2026, 12, 10, 3, 59, 59, tzinfo=timezone.utc))
+    tasks = [
+        {'id':11,'title':'Незакрытое дело','planned':'2026-12-09','status':1,'due':'2026-12-11','steps':[]},
+        {'id':12,'title':'Закрыто ночью','planned':'2026-12-09','status':3,'completed':'2026-12-09','steps':[]},
+        {'id':13,'title':'Реально просрочено','planned':'','status':2,'due':'2026-12-09','steps':[]},
+        {'id':14,'title':'Запланировано на утро','planned':'2026-12-10','status':1,'steps':[]},
+    ]
+    state = {'state': {'tasks':tasks, 'views':[{'name':'Канбан','layout':'board','group':'status','visible':['tag','due']}],
+                       'goals':[], 'fields':{}, 'template': {'visible':[], 'values':{}}}, 'revision':0}
+    pilot_mock(page, OWNER, state)
+    login(page, url)
+    page.get_by_role('link', name='Мой дашборд', exact=True).click()
+    dash=page.frame_locator('iframe[title="Мой дашборд"]').frame_locator('iframe[title="Дела на сегодня"]')
+    expect(dash.locator('.dash-today [data-dash-card="11"]')).to_be_visible()
+    expect(dash.locator('.dash-finished [data-dash-card="12"]')).to_be_visible()
+    expect(dash.locator('.dash-attention [data-dash-card="13"]')).to_contain_text('Просрочено')
+    expect(dash.locator('[data-dash-card="14"]')).to_have_count(0)
+    page.clock.set_fixed_time(datetime(2026, 12, 10, 4, 0, tzinfo=timezone.utc))
+    # Simulate return to the still-mounted app without a reload.
+    dash.locator('.dash-today').evaluate("(el) => el.ownerDocument.defaultView.dispatchEvent(new Event('focus'))")
+    expect(dash.locator('.dash-today [data-dash-card="14"]')).to_be_visible()
+    expect(dash.locator('.dash-attention [data-dash-card="11"]')).to_contain_text('Не сделано в прошлый день')
+    expect(dash.locator('[data-dash-card="12"]')).to_have_count(0)
+    assert state['revision'] == 0
+    assert (tasks[0]['status'],tasks[0]['due'],tasks[0]['planned']) == (1,'2026-12-11','2026-12-09')
+    print('Today plan rollover at 07:00 MSK without data writes: PASS')
 
 
 def main():
@@ -253,6 +357,9 @@ def main():
             engine=os.getenv('DEEDS_BROWSER','chromium')
             args={'executable_path':os.environ['CHROME']} if engine=='chromium' and os.getenv('CHROME') else {}
             browser=getattr(p,engine).launch(**args)
+            if os.getenv('DEEDS_ROLLOVER_ONLY'):
+                plan_rollover(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,timezone_id='Asia/Yekaterinburg'),url)
+                return
             if os.getenv('DEEDS_QUICK_ONLY'):
                 quick_today(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
                 return
@@ -285,7 +392,11 @@ def main():
             board.get_by_role('button',name='Закрыть',exact=True).click()
             row=board.locator('[data-drag-task="7"]')
             expect(row.locator('[data-toggle-step="103"]')).to_be_visible()
-            row.locator('[data-act=plan]').click()
+            def persisted(page, matches):
+                return page.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok and
+                    any(t.get('id')==7 and matches(t) for t in r.request.post_data_json.get('p_state',{}).get('tasks',[])))
+            with persisted(mac, lambda t: bool(t.get('planned'))):
+                row.locator('[data-act=plan]').click()
             expect(row.locator('[data-act=unplan]')).to_be_visible()
 
             phone.get_by_role('link',name='Мой дашборд',exact=True).click()
@@ -298,7 +409,8 @@ def main():
             # Set different properties through autosaving editors in separate views.
             row.locator('[data-act=task]').click()
             board.locator('[data-task-field=due]').click()
-            board.locator('[name=due]').fill('2027-01-19')
+            with persisted(mac, lambda t: t.get('due')=='2027-01-19'):
+                board.locator('[name=due]').fill('2027-01-19')
             board.get_by_role('button',name='Назад к карточке').click()
             board.get_by_role('button',name='Закрыть',exact=True).click()
             card=dash.locator('[data-dash-card="7"]')
@@ -314,7 +426,8 @@ def main():
                 phone.locator('.sh-main').evaluate('(main, delta) => main.scrollTop += delta', locator.bounding_box()['y']-360)
             step=card.locator('[data-toggle-step="103"]')
             reveal(step)
-            step.check()
+            with persisted(phone, lambda t: t.get('status')==3):
+                step.check()
             expect(dash.locator('#finished-day')).to_have_attribute('open','')
             expect(dash.locator('#finished-day [data-dash-card="7"]')).to_be_visible()
             expect(board.locator('[data-lane="3"] [data-drag-task="7"]')).to_be_attached(timeout=15000)
@@ -346,6 +459,7 @@ def main():
             expect(partner.locator('iframe[title="Дела"]')).to_have_count(0)
             assert not errors, errors
             quick_today(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
+            plan_rollover(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,timezone_id='Asia/Yekaterinburg'),url)
             calendar_flows_into_deeds(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
             custom_fields_survive_reload(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
             archive_and_cancellation_are_distinct(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
