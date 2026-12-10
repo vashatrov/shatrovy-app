@@ -1,11 +1,21 @@
 import { supabase } from '../lib/supabase'
+import stamp from '../assets/startup-stamp.webp?inline'
+import paper from '../assets/startup-paper.webp?inline'
 
 export type LoadingLayout = 'tiles' | 'list' | 'board' | 'health' | 'dashboard'
 
 export function FullLoading({ layout = 'list', boot = false }: { layout?: LoadingLayout; boot?: boolean }) {
+  if (boot) {
+    return (
+      <div className="sh-launch" role="status" aria-busy="true" aria-label="Загрузка Shatrovs"
+        style={{ backgroundImage: `url("${paper}")` }}>
+        <img src={stamp} alt="" width={124} height={124} />
+      </div>
+    )
+  }
   const count = layout === 'tiles' ? 6 : layout === 'board' ? 3 : 4
   return (
-    <div className={`sh-skeleton${boot ? ' sh-skeleton-boot' : ''}`} data-layout={layout}
+    <div className="sh-skeleton" data-layout={layout}
       aria-busy="true" role="status" aria-label="Загрузка">
       <div className="sh-skeleton-heading" aria-hidden="true" />
       {layout !== 'tiles' && <div className="sh-skeleton-controls" aria-hidden="true"><i /><i /><i /></div>}

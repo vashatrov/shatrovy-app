@@ -64,16 +64,28 @@ def main():
             page.route('**/rest/v1/household_members?*', fulfilled_only_together)
             page.route('**/rest/v1/profiles?*', fulfilled_only_together)
             page.reload()
-            expect(page.locator('.sh-skeleton[data-layout="health"]')).to_be_visible()
+            launch = page.get_by_role('status', name='Загрузка Shatrovs')
+            expect(launch).to_be_visible()
+            seal = launch.locator('img')
+            expect(seal).to_be_visible()
+            assert seal.evaluate('img => img.complete && img.naturalWidth > 0')
+            bounds = seal.bounding_box()
+            assert bounds and 90 <= bounds['width'] <= 130, bounds
+            assert abs(bounds['x'] + bounds['width'] / 2 - 195) < 2, bounds
+            expect(page.locator('meta[name="apple-mobile-web-app-title"]')).to_have_attribute('content', 'Shatrovs')
+            expect(page.locator('link[rel="apple-touch-icon"][sizes="180x180"]')).to_have_attribute('href', url.replace('tilda-sim.html', 'icon-180.png'))
+            if os.environ.get('STARTUP_SCREENSHOT'):
+                page.screenshot(path=os.environ['STARTUP_SCREENSHOT'])
             deadline = monotonic() + 5
             while not initial and monotonic() < deadline:
                 page.wait_for_timeout(20)
             assert len(initial) == 1
             initial.pop().fulfill(json=replies['households'])
             expect(frame.get_by_role('heading', name='Здоровье')).to_be_visible()
+            expect(launch).to_have_count(0)
             assert family_reads[0] == 'households', family_reads
             assert sorted(family_reads) == sorted(replies), family_reads
-            print('PASS: health code is deferred, route skeleton visible, one bootstrap, parallel membership/profile reads')
+            print('PASS: health code is deferred, branded splash and touch icon, one bootstrap, parallel membership/profile reads')
 
             frame.get_by_role('button', name='Добавить запись', exact=True).click()
             expect(frame.get_by_role('heading', name='Что записать?')).to_be_visible()
