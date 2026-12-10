@@ -358,10 +358,19 @@ const choiceStep=(title,hint,key,values,scale=false)=>({title,hint,key,values,sc
 const wizardInput=(label,key,type,d,attr='',wide=true)=>field(label,key,type,d[key],attr,wide);
 const moodStates=['Не указано','Выспался','Почти выспался','Норм','Не выспался'];
 const scaled=Array.from({length:11},(_,i)=>String(i));
+function validateRunDistance(d){
+ const raw=String(d.km??'').trim();
+ const km=Number(raw.replace(',','.'));
+ if(!/^(?:[0-9]+(?:[.,][0-9]{1,2})?|[.,][0-9]{1,2})$/.test(raw)||km<0.05||km>999){
+  return 'Введи дистанцию от 0,05 до 999 км с точкой или запятой (до двух знаков после неё).';
+ }
+ d.km=String(km);
+ return '';
+}
 const wizardSteps={
  run:[
   choiceStep('Какой был бег?','Выбери тип пробежки.','type',['Улица','Дорожка','Другое']),
-  fieldStep('Какая дистанция?','Например, 4,5 км.',d=>wizardInput('Дистанция, км','km','number',d,'required inputmode="decimal" min="0.05" step=".01" placeholder="4,5"')),
+  fieldStep('Какая дистанция?','Например, 4,5 км.',d=>wizardInput('Дистанция, км','km','text',d,'required inputmode="decimal" placeholder="4,5"'),validateRunDistance),
   fieldStep('Сколько бежал?','Укажи минуты и секунды.',d=>wizardInput('Минуты','runMin','number',d,'required inputmode="numeric" min="0" max="999" step="1"',false)+wizardInput('Секунды','runSec','number',d,'required inputmode="numeric" min="0" max="59" step="1"',false),
     d=>Number(d.runMin)*60+Number(d.runSec)>0?'':'Время пробежки должно быть больше нуля.'),
  ],

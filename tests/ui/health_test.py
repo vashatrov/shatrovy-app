@@ -131,6 +131,33 @@ def main():
             assert reply.value.ok
             expect(form).to_be_hidden()
             expect(frame.locator('#block-weight tbody').get_by_text('87,1', exact=True)).to_be_visible()
+            # The iPhone decimal keyboard can emit a comma, which number inputs may drop.
+            owner.goto(url + '#/s/health/run')
+            expect(frame.locator('#block-run')).to_be_visible()
+            for raw, km in [('2,31', 2.31), ('4.50', 4.5)]:
+                frame.get_by_role('button', name='Добавить: бег', exact=True).click()
+                wiz.get_by_role('button', name='Улица', exact=True).click()
+                distance = wiz.get_by_label('Дистанция, км', exact=True)
+                expect(distance).to_have_attribute('type', 'text')
+                expect(distance).to_have_attribute('inputmode', 'decimal')
+                if raw == '2,31':
+                    distance.press_sequentially('0,01')
+                    wiz.get_by_role('button', name='Дальше', exact=True).click()
+                    expect(wiz.locator('#wizard-error')).to_contain_text('0,05')
+                    expect(distance).to_have_value('0,01')
+                    distance.fill('')
+                distance.press_sequentially(raw)
+                expect(distance).to_have_value(raw)
+                wiz.get_by_role('button', name='Дальше', exact=True).click()
+                wiz.get_by_label('Минуты', exact=True).fill('16')
+                wiz.get_by_role('button', name='Дальше', exact=True).click()
+                expect(wiz.locator('.wizard-summary')).not_to_contain_text('NaN')
+                with owner.expect_response(lambda r: r.request.method=='POST' and 'private_health_entries' in r.url) as reply:
+                    wiz.get_by_role('button', name='Сохранить', exact=True).click()
+                assert reply.value.ok and reply.value.request.post_data_json['fields']['km'] == km
+                expect(wiz).to_be_hidden()
+            owner.goto(url + '#/s/health')
+            expect(frame.locator('#block-weight')).to_be_visible()
             assert frame.locator('html').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
             owner.screenshot(path='/tmp/shatrovy-health-journal-ui.png')
             owner.goto(url + '#/s/dashboard')
