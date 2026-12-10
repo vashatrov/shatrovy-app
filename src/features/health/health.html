@@ -21,7 +21,7 @@ dialog{background:var(--paper);border:1px solid var(--line);border-radius:23px;c
 .weight{background:#23352a;color:#a6d5aa}.sleep{background:#282d42;color:#b1c7f7}.food{background:#392e22;color:#e8bc83}.run{background:#3c2938;color:#ecc0e1}
 .icon-add{width:44px;height:44px;min-height:44px;padding:0!important;display:grid;place-items:center;font-size:23px!important;line-height:1}.intro .icon-add,.save{background:#f2eee7;color:#232220}.save:hover,.icon-add:hover{filter:brightness(.88)}
 dialog{background:#1c1c1b}.close{background:#333231;color:#eee}.inputs :is(input,textarea,select){background:#252524;border-color:#464443}.type button{background:#272625}.type button[aria-pressed=true]{background:#3f352a;border-color:#a67548}.toast{background:#f2eee7;color:#232220}
-.health-blocks{display:grid;gap:14px}.tracker{scroll-margin-top:68px;padding:17px 19px}.tracker-head,.tracker-name,.plot-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.tracker-name{justify-content:flex-start}.tracker-name>.icon{width:38px;height:38px;border-radius:12px}.tracker-name>.icon svg{width:20px;height:20px}.tracker h2{font-size:27px}.tracker-content{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.28fr);gap:17px;margin-top:13px}.plot,.log{min-width:0;background:#151515;border:1px solid #2d2c2b;border-radius:15px}.plot{padding:10px 12px 1px}.plot h3{font-size:15px;font-weight:720;letter-spacing:-.02em}.plot .sub{font-size:11px}.plot .period button{font-size:11px;min-height:27px;padding:3px 6px}.plot .chart{min-height:120px;max-height:184px}.plot .chart-foot{min-height:25px;padding-top:6px;color:#b7afa4}.chart-empty{min-height:134px;display:grid;place-items:center;color:var(--dim)}.chart [data-point]:focus{stroke:#fff}
+.health-blocks{display:grid;gap:14px}.tracker{scroll-margin-top:68px;padding:17px 19px}.tracker-head,.tracker-name,.plot-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.tracker-name{justify-content:flex-start}.tracker-name>.icon{width:38px;height:38px;border-radius:12px}.tracker-name>.icon svg{width:20px;height:20px}.tracker h2{font-size:27px}.tracker-content{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.28fr);gap:17px;margin-top:13px}.plot,.log{min-width:0;background:#151515;border:1px solid #2d2c2b;border-radius:15px}.plot{padding:10px 12px 1px}.plot h3{font-size:15px;font-weight:720;letter-spacing:-.02em}.plot .sub{font-size:11px}.plot .period button{font-size:11px;min-height:27px;padding:3px 6px}.plot .chart{min-height:120px;max-height:184px}.plot .chart-foot{min-height:25px;padding-top:6px;color:#b7afa4}#block-weight .plot-head{display:block}#block-weight .plot-head .period{display:inline-flex;flex-wrap:wrap;max-width:100%;margin-top:7px}#block-weight .plot .period button{min-height:32px}.chart-empty{min-height:134px;display:grid;place-items:center;color:var(--dim)}.chart [data-point]:focus{stroke:#fff}
 .table-wrap{position:relative;overflow:auto;max-height:282px;border-radius:15px 15px 0 0;scrollbar-color:#55504b #191918}
 table{width:100%;border-spacing:0;border-collapse:separate;text-align:left;font-size:12px;line-height:1.28}
 th,td{padding:7px 8px;white-space:nowrap;border-bottom:1px solid #31302e}th{position:sticky;top:0;z-index:2;background:#262523;color:#dad2c7;font-weight:720}
@@ -290,9 +290,20 @@ function foodChart(){
  const summary=last.score.map((v,i)=>v===null?'':cols[i][1]+' '+n(v)).filter(Boolean).join(' · ');
  return '<div class="chart-legend"><span><i></i>Голод до</span><span><i></i>Сытость после</span></div>'+svg+'</svg><p class="chart-foot">'+dateText(last.d)+' · '+summary+'<br>Пунктир соединяет дни с оценками; в пропусках оценок нет.</p>';
 }
+const chartPeriods=[[7,'7 д'],[30,'30 д'],[90,'90 д']];
+const weightPeriods=[...chartPeriods,[6,'Полгода'],[12,'Год']];
+function periodLength(period, end) {
+ if(period!==6&&period!==12)return period;
+ const last=new Date(end+'T12:00:00Z'), first=new Date(last);
+ first.setUTCDate(1);
+ first.setUTCMonth(first.getUTCMonth()-period);
+ const daysInMonth=new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth()+1, 0)).getUTCDate();
+ first.setUTCDate(Math.min(last.getUTCDate(),daysInMonth));
+ return Math.round((last-first)/86400000)+1;
+}
 function chartFor(key){
  if(key==='food')return foodChart();
- const k=kinds[key], range=ranges[key];
+ const k=kinds[key], range=periodLength(ranges[key],day);
  const dates=Array.from({length:range},(_,i)=>from(i-range+1,day));
  const vals=dates.map((d,i)=>{const a=journal(key,d).filter(r=>key==='weight'?r.weight!=null:key==='sleep'?!!r.dur:true);return {d,i,v:!a.length?null:key==='weight'?Number(a.at(-1).weight):key==='sleep'?mins(a.at(-1).dur)/60:key==='run'?a.reduce((s,x)=>s+Number(x.km),0):a.length}});
  const points=vals.filter(x=>x.v!==null);
@@ -351,7 +362,7 @@ $('#edit-from-details').onclick=()=>{
 function sectionFor(key){
  const k=kinds[key];
  return '<section class="card tracker" id="block-'+key+'" aria-labelledby="heading-'+key+'"><header class="tracker-head"><div class="tracker-name">'+icon(key)+'<div><h2 id="heading-'+key+'">'+k[0]+'</h2><p class="sub">'+kindNotes[key]+'</p></div></div><button class="soft icon-add" type="button" data-add-key="'+key+'" aria-label="Добавить: '+k[0].toLowerCase()+'" title="Добавить: '+k[0].toLowerCase()+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></header>'+
- '<div class="tracker-content"><div class="plot"><div class="plot-head"><div><h3>'+k[1]+'</h3><p class="sub">'+k[2]+'</p></div><div class="period" aria-label="Период: '+k[0]+'">'+[7,30,90].map(n=>'<button data-range="'+n+'" data-range-key="'+key+'" aria-pressed="'+(ranges[key]===n)+'">'+n+' д</button>').join('')+'</div></div>'+chartFor(key)+'</div><div class="log">'+tableFor(key)+'</div></div></section>';
+ '<div class="tracker-content"><div class="plot"><div class="plot-head"><div><h3>'+k[1]+'</h3><p class="sub">'+k[2]+'</p></div><div class="period" aria-label="Период: '+k[0]+'">'+(key==='weight'?weightPeriods:chartPeriods).map(([n,label])=>'<button data-range="'+n+'" data-range-key="'+key+'" aria-pressed="'+(ranges[key]===n)+'">'+label+'</button>').join('')+'</div></div>'+chartFor(key)+'</div><div class="log">'+tableFor(key)+'</div></div></section>';
 }
 function draw(){
 
