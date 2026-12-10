@@ -1,4 +1,4 @@
-import{Pilot as e}from"./app-Pilot--TueeQ_Y.js";import{r as t,t as n}from"./app-journal-ChDGaEsN.js";import{_ as r,g as i,h as a,m as o,p as s,r as c,y as l}from"./app-core-DiHedwv1.js";var u=l(),d=`<!doctype html><html lang="ru"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:;"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Сегодня · Шатровы</title><style>
+import{Pilot as e}from"./app-Pilot-tg8zKCQQ.js";import{r as t,t as n}from"./app-journal-CxPKcSAo.js";import{_ as r,g as i,h as a,m as o,p as s,r as c,y as l}from"./app-core-SeCu7gsz.js";var u=l(),d=`<!doctype html><html lang="ru"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:;"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Сегодня · Шатровы</title><style>
 *{box-sizing:border-box}body{margin:0;background:#e9e9e3;color:#252923;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif}main{max-width:740px;margin:auto;padding:24px 18px 48px;background:#f6f5f1;min-height:100vh}header,nav,.line,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.line{justify-content:space-between}small,.muted{color:#62675e}h1{font-size:clamp(38px,7vw,54px);letter-spacing:-.06em;margin:24px 0 12px}h2{font-size:21px;letter-spacing:-.035em;margin:0 0 12px}h3{font-size:16px}nav{position:sticky;top:0;background:#343633;padding:4px;border-radius:16px;z-index:2;margin:16px 0}nav a{flex:1;text-align:center;padding:9px;color:white;text-decoration:none;border-radius:12px}nav a[aria-current=true]{background:white;color:#242823;font-weight:650}section,details.group{background:white;border-radius:26px;padding:18px;margin:12px 0;border:1px solid #e3e5db}.dark{background:#242823;color:white}.dark h2,.dark small{color:#d8fd83}button,select,input{font:inherit}button,select{border:1px solid #c7cbbc;background:#fff;color:#242823;border-radius:12px;padding:7px 10px}button{cursor:pointer}button[aria-pressed=true]{background:#d8fd83}.task{padding:10px 0;border-top:1px solid #aeb49e55}.task strong{display:block;margin-bottom:8px}.controls{gap:6px}.controls>*{font-size:14px}.line{padding:8px 0}.health{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.health article{background:#f1f3eb;border-radius:16px;padding:12px}.health b,.health small{display:block;margin-top:5px}.switch{display:block;padding:9px 0}.switch input{width:18px;height:18px;vertical-align:middle;accent-color:#537833}.moods{display:flex;flex-wrap:wrap;gap:6px}svg{display:block;width:100%;height:90px}summary{cursor:pointer;font-weight:700}footer{margin-top:16px;font-size:13px;color:#62675e}[hidden]{display:none!important}
 [hidden] { display: none !important; }
 #sections .health { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -674,7 +674,6 @@ function inPeriod(value) {
   return elapsed >= 0 && elapsed < periodDays;
 }
 let entry;
-let checks;
 const habitSettings = state.habits ??= [['read', 'Читал вслух'], ['meal', 'Приёмы пищи записаны']];
 const journalDefaults = [
   ['journal-sleep', 'Сон записан', 'sleep', ['сон','записал сон','внёс сон','отметил сон']],
@@ -697,17 +696,26 @@ for (const [id,title,kind,aliases] of journalDefaults) {
 }
 let healthDays = {};
 function journalHabit(id) { return Object.hasOwn(journalKinds, id); }
+function journalHas(id, value) { return Boolean(healthDays[journalKinds[id]]?.has(value)); }
 function habitDone(id, value = day) {
-  if (journalHabit(id)) return Boolean(healthDays[journalKinds[id]]?.has(value));
   const row = state.days[value];
-  return Boolean(row?.habitChecks?.[id] ?? row?.[id]);
+  const manual = Boolean(row?.habitChecks?.[id] ?? row?.[id]);
+  return journalHabit(id) ? row?.journalHabitChecks?.[id] ?? (manual || journalHas(id,value)) : manual;
+}
+function setHabitDone(id, value, done) {
+  const row = state.days[value] ??= {plan:[], moods:[]};
+  const history = row.habitChecks ??= {read:Boolean(row.read), meal:Boolean(row.meal)};
+  if (!journalHabit(id)) { history[id] = done; return; }
+  const override = row.journalHabitChecks ??= {};
+  const fallback = Boolean(history[id] ?? row[id]) || journalHas(id,value);
+  if (done === fallback) delete override[id];
+  else override[id] = done;
 }
 
 const activeHabits = () => habitSettings.filter(([, , archived]) => !archived);
 let wasComplete;
 function openDay() {
   entry = state.days[day] ??= {plan:[], moods:[]};
-  checks = entry.habitChecks ??= {read:Boolean(entry.read),meal:Boolean(entry.meal)};
   wasComplete = undefined;
   for (const id of entry.plan) {
     const original = tasks.find(task => task[0] === id)?.[2];
@@ -841,12 +849,12 @@ function renderHabitList(habits) {
   $('habit-count').textContent = habits.length;
   $('plan-habits').innerHTML = habits.map(([id, title]) => {
     const complete = habitDone(id);
-    const automatic = journalHabit(id);
+    const fromJournal = journalHabit(id) && complete && entry.journalHabitChecks?.[id] !== true && journalHas(id,day);
     return '<label class="plan-task habit-task' + (complete ? ' is-done' : '') + '">' +
       '<span class="task-check"><input type="checkbox" data-habit="' + esc(id) + '"' +
-      (complete ? ' checked' : '') + (automatic ? ' disabled' : '') +
+      (complete ? ' checked' : '') +
       '></span><span class="habit-title">' + esc(title) + '</span>' +
-      (automatic ? '<small class="habit-source">Из журнала</small>' : '') + '</label>';
+      (fromJournal ? '<small class="habit-source">Из журнала</small>' : '') + '</label>';
   }).join('');
 }
 function render() {
@@ -908,7 +916,7 @@ function renderHabitStats() {
     const cells = dates.map((value, index) => {
       const label = title + ' · ' + date(value) + ' · ' + (days[index] ? 'Отмечено' : 'Нет отметки');
       return '<button type="button" class="' + (days[index] ? 'checked' : '') + '" data-habit-date="' + value +
-        '" data-stat-habit="' + esc(id) + '"' + (journalHabit(id) ? ' disabled' : '') +
+        '" data-stat-habit="' + esc(id) + '"' +
         ' aria-pressed="' + days[index] + '" aria-label="' + esc(label) +
         '" title="' + esc(label) + '">' + (periodDays === 7 ? Number(value.slice(-2)) : '') + '</button>';
     }).join('');
@@ -940,10 +948,8 @@ document.onclick = event => {
     navigate('picker');
   } else if (newTask !== undefined) {
     editTask('');
-  } else if (habitDate && statHabit && !journalHabit(statHabit) && inPeriod(habitDate)) {
-    const row = state.days[habitDate] ??= {plan:[], moods:[]};
-    const history = row.habitChecks ??= {read:Boolean(row.read), meal:Boolean(row.meal)};
-    history[statHabit] = !history[statHabit];
+  } else if (habitDate && statHabit && inPeriod(habitDate)) {
+    setHabitDone(statHabit,habitDate,!habitDone(statHabit,habitDate));
     save();
     document.querySelectorAll('[data-habit-date]').forEach(cell => {
       if (cell.dataset.habitDate === habitDate && cell.dataset.statHabit === statHabit) cell.focus({preventScroll:true});
@@ -1065,9 +1071,10 @@ document.onchange = event => {
     renderPlots();
   } else {
     const habit = input.dataset.habit;
-    if (habit && !journalHabit(habit)) {
-      checks[habit] = input.checked;
+    if (habit) {
+      setHabitDone(habit,day,input.checked);
       save();
+      Array.from($('plan-habits').querySelectorAll('[data-habit]')).find(el=>el.dataset.habit===habit)?.focus({preventScroll:true});
     }
   }
 };

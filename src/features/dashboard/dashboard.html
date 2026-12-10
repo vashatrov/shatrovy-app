@@ -674,7 +674,6 @@ function inPeriod(value) {
   return elapsed >= 0 && elapsed < periodDays;
 }
 let entry;
-let checks;
 const habitSettings = state.habits ??= [['read', 'Читал вслух'], ['meal', 'Приёмы пищи записаны']];
 const journalDefaults = [
   ['journal-sleep', 'Сон записан', 'sleep', ['сон','записал сон','внёс сон','отметил сон']],
@@ -697,17 +696,26 @@ for (const [id,title,kind,aliases] of journalDefaults) {
 }
 let healthDays = {};
 function journalHabit(id) { return Object.hasOwn(journalKinds, id); }
+function journalHas(id, value) { return Boolean(healthDays[journalKinds[id]]?.has(value)); }
 function habitDone(id, value = day) {
-  if (journalHabit(id)) return Boolean(healthDays[journalKinds[id]]?.has(value));
   const row = state.days[value];
-  return Boolean(row?.habitChecks?.[id] ?? row?.[id]);
+  const manual = Boolean(row?.habitChecks?.[id] ?? row?.[id]);
+  return journalHabit(id) ? row?.journalHabitChecks?.[id] ?? (manual || journalHas(id,value)) : manual;
+}
+function setHabitDone(id, value, done) {
+  const row = state.days[value] ??= {plan:[], moods:[]};
+  const history = row.habitChecks ??= {read:Boolean(row.read), meal:Boolean(row.meal)};
+  if (!journalHabit(id)) { history[id] = done; return; }
+  const override = row.journalHabitChecks ??= {};
+  const fallback = Boolean(history[id] ?? row[id]) || journalHas(id,value);
+  if (done === fallback) delete override[id];
+  else override[id] = done;
 }
 
 const activeHabits = () => habitSettings.filter(([, , archived]) => !archived);
 let wasComplete;
 function openDay() {
   entry = state.days[day] ??= {plan:[], moods:[]};
-  checks = entry.habitChecks ??= {read:Boolean(entry.read),meal:Boolean(entry.meal)};
   wasComplete = undefined;
   for (const id of entry.plan) {
     const original = tasks.find(task => task[0] === id)?.[2];
@@ -841,12 +849,12 @@ function renderHabitList(habits) {
   $('habit-count').textContent = habits.length;
   $('plan-habits').innerHTML = habits.map(([id, title]) => {
     const complete = habitDone(id);
-    const automatic = journalHabit(id);
+    const fromJournal = journalHabit(id) && complete && entry.journalHabitChecks?.[id] !== true && journalHas(id,day);
     return '<label class="plan-task habit-task' + (complete ? ' is-done' : '') + '">' +
       '<span class="task-check"><input type="checkbox" data-habit="' + esc(id) + '"' +
-      (complete ? ' checked' : '') + (automatic ? ' disabled' : '') +
+      (complete ? ' checked' : '') +
       '></span><span class="habit-title">' + esc(title) + '</span>' +
-      (automatic ? '<small class="habit-source">Из журнала</small>' : '') + '</label>';
+      (fromJournal ? '<small class="habit-source">Из журнала</small>' : '') + '</label>';
   }).join('');
 }
 function render() {
@@ -908,7 +916,7 @@ function renderHabitStats() {
     const cells = dates.map((value, index) => {
       const label = title + ' · ' + date(value) + ' · ' + (days[index] ? 'Отмечено' : 'Нет отметки');
       return '<button type="button" class="' + (days[index] ? 'checked' : '') + '" data-habit-date="' + value +
-        '" data-stat-habit="' + esc(id) + '"' + (journalHabit(id) ? ' disabled' : '') +
+        '" data-stat-habit="' + esc(id) + '"' +
         ' aria-pressed="' + days[index] + '" aria-label="' + esc(label) +
         '" title="' + esc(label) + '">' + (periodDays === 7 ? Number(value.slice(-2)) : '') + '</button>';
     }).join('');
@@ -940,10 +948,8 @@ document.onclick = event => {
     navigate('picker');
   } else if (newTask !== undefined) {
     editTask('');
-  } else if (habitDate && statHabit && !journalHabit(statHabit) && inPeriod(habitDate)) {
-    const row = state.days[habitDate] ??= {plan:[], moods:[]};
-    const history = row.habitChecks ??= {read:Boolean(row.read), meal:Boolean(row.meal)};
-    history[statHabit] = !history[statHabit];
+  } else if (habitDate && statHabit && inPeriod(habitDate)) {
+    setHabitDone(statHabit,habitDate,!habitDone(statHabit,habitDate));
     save();
     document.querySelectorAll('[data-habit-date]').forEach(cell => {
       if (cell.dataset.habitDate === habitDate && cell.dataset.statHabit === statHabit) cell.focus({preventScroll:true});
@@ -1065,9 +1071,10 @@ document.onchange = event => {
     renderPlots();
   } else {
     const habit = input.dataset.habit;
-    if (habit && !journalHabit(habit)) {
-      checks[habit] = input.checked;
+    if (habit) {
+      setHabitDone(habit,day,input.checked);
       save();
+      Array.from($('plan-habits').querySelectorAll('[data-habit]')).find(el=>el.dataset.habit===habit)?.focus({preventScroll:true});
     }
   }
 };

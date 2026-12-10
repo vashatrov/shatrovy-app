@@ -146,13 +146,13 @@ html.sh-page-lock body {
   #sh-root .sh-main .sh-back,
   #sh-root .sh-main .sh-dashboard-back,
   #sh-root .sh-main .sh-film-eyebrow { display: none; }
-  #sh-root .sh-shell:has(.sh-main[data-frame-overlay="true"]) .sh-mobile-menu-toggle { visibility: hidden; }
+  #sh-root .sh-shell:has(.sh-main[data-frame-overlay="true"]) .sh-mobile-toolbar { visibility: hidden; }
   #sh-root .sh-mobile-toolbar {
-    display: flex; justify-content: flex-end; flex-shrink: 0; align-items: center;
+    display: flex; justify-content: flex-end; flex-shrink: 0; align-items: center; pointer-events: none;
     min-height: calc(var(--safe-top) + 52px); padding: var(--safe-top) calc(var(--safe-right) + 16px) 0;
   }
   #sh-root .sh-mobile-menu-toggle {
-    position: relative; z-index: 18; display: grid; place-items: center; padding: 0;
+    position: relative; z-index: 18; display: grid; place-items: center; padding: 0; pointer-events: auto;
     width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
     border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text);
   }
@@ -743,6 +743,71 @@ html.sh-page-lock body {
   #sh-root .sh-dashboard-page > .sh-dashboard-header .sh-page-title { margin: 0; }
 }
 
+@media (max-width: 899px) {
+  /* Normal pages already have a title row: put Menu there rather than reserving
+     another 52 px strip. Keep the system safe inset outside the title row. */
+  #sh-root .sh-shell:has(> .sh-main > .sh-page > .sh-page-header) {
+    --compact-menu-right: calc(var(--safe-right) + 16px);
+  }
+  #sh-root .sh-shell:has(> .sh-main > .sh-page > .sh-page-header) > .sh-main {
+    padding-top: calc(var(--safe-top) + 4px);
+  }
+  #sh-root .sh-shell:has(> .sh-main > .sh-page > .sh-page-header) .sh-page-header {
+    min-height: 44px;
+    padding-inline-end: 52px;
+  }
+  #sh-root .sh-shell:has(> .sh-main > .sh-page > .sh-page-header) > .sh-mobile-toolbar {
+    position: absolute;
+    top: calc(var(--safe-top) + 4px);
+    right: var(--compact-menu-right);
+    z-index: 18;
+    min-height: 0;
+    padding: 0;
+  }
+  #sh-root .sh-shell:has(> .sh-main > .sh-page > .sh-page-header) > .sh-mobile-menu {
+    right: var(--compact-menu-right);
+  }
+}
+@media (min-width: 430px) and (max-width: 899px) {
+  #sh-root .sh-shell:has(> .sh-main > .sh-page > .sh-page-header) {
+    --compact-menu-right: calc(var(--safe-right) + 20px);
+  }
+}
+@media (max-width: 620px) {
+  #sh-root .sh-shell:has(.sh-health-page) {
+    --compact-menu-right: calc(var(--safe-right) + 14px);
+  }
+  #sh-root .sh-shell:has(.sh-deeds-header) {
+    --compact-menu-right: calc(var(--safe-right) + 17px);
+    --deeds-canvas: #f7f7f7;
+    background: var(--deeds-canvas);
+  }
+  #sh-root[data-theme="dark"] .sh-shell:has(.sh-deeds-header) { --deeds-canvas: #0c0c0c; }
+  #sh-root .sh-shell:has(:is(.sh-health-page, .sh-deeds-header)) > .sh-mobile-toolbar {
+    position: absolute;
+    top: calc(var(--safe-top) + 4px);
+    right: var(--compact-menu-right);
+    z-index: 18;
+    min-height: 0;
+    padding: 0;
+  }
+  #sh-root .sh-shell:has(:is(.sh-health-page, .sh-deeds-header)) > .sh-mobile-menu {
+    right: var(--compact-menu-right);
+  }
+  #sh-root .sh-main:has(> .sh-health-page) { padding-top: var(--safe-top); }
+  #sh-root .sh-main:has(.sh-deeds-header) {
+    /* The iframe editor measures main's visible bounds. A margin, rather than
+       padding, keeps those bounds underneath the safe area after scrolling. */
+    margin-top: var(--safe-top);
+    padding-top: 0;
+    background: var(--deeds-canvas);
+  }
+  #sh-root .sh-deeds-header { display: none; }
+}
+@media (min-width: 621px) {
+  #sh-root .sh-deeds-dashboard-shortcut { display: none; }
+}
+
 #sh-root .sh-health-frame { min-height: 480px; height: calc(100dvh - 60px); }
 #sh-root .sh-health-page .sh-dashboard-header:empty { display: none; }
 @media (max-width: 899px) {
@@ -758,7 +823,6 @@ html.sh-page-lock body {
   #sh-root:has(.sh-health-page) {
     background: #101010;
   }
-  #sh-root .sh-shell:has(.sh-health-page) .sh-mobile-toolbar,
   #sh-root .sh-main:has(> .sh-health-page) {
     background: var(--health-canvas);
   }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react'
-import { ChevronLeft, House, LayoutGrid, Menu, Search, UserRound, X } from 'lucide-react'
+import { ChevronLeft, Gauge, House, LayoutGrid, Menu, Search, UserRound, X } from 'lucide-react'
 import { SECTIONS } from '../lib/sections'
 import { backWithinApp, href, type Route } from '../lib/router'
 
@@ -89,6 +89,8 @@ export function Shell({ route, householdName, children }: { route: Route; househ
             closeMenu()
             backWithinApp(route)
           }}><ChevronLeft aria-hidden="true" size={20} /> <span>Назад</span></button>}
+          {route.name === 'section' && route.key === 'deeds' && !route.sub && <a className="sh-tab sh-deeds-dashboard-shortcut" href={href('/s/dashboard')}
+            onClick={closeMenu}><Gauge aria-hidden="true" size={20} /> <span>Мой дашборд</span></a>}
           {NAV.map((n) => (
             <a key={n.path} className="sh-tab" href={href(n.path)} onClick={closeMenu} aria-current={n.match(route) ? (route.name === 'section' ? 'location' : 'page') : undefined}>
               <n.icon aria-hidden="true" size={20} />

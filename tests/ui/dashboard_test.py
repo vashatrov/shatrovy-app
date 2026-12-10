@@ -210,10 +210,30 @@ def main():
             owner.reload()
             habits = frame.locator('#plan-habits')
             expect(habits.get_by_role('checkbox', name='Записал сон')).to_be_checked()
-            expect(habits.get_by_role('checkbox', name='Записал сон')).to_be_disabled()
+            expect(habits.get_by_role('checkbox', name='Записал сон')).to_be_enabled()
             expect(habits.get_by_role('checkbox', name='Сон записан')).to_have_count(0)
             expect(habits.get_by_role('checkbox', name='Вес записан')).not_to_be_checked()
             expect(habits.get_by_role('checkbox', name='Пробежка записана')).not_to_be_checked()
+
+            # Manually check a missing journal entry and uncheck an automatic one.
+            run_habit = habits.get_by_role('checkbox', name='Пробежка записана')
+            sleep_habit = habits.get_by_role('checkbox', name='Записал сон')
+            def change_habit(locator, checked):
+                with owner.expect_response(lambda r: r.request.method=='PATCH' and 'private_dashboards' in r.url) as reply:
+                    locator.click()
+                assert reply.value.ok
+                if checked:
+                    expect(locator).to_be_checked()
+                else:
+                    expect(locator).not_to_be_checked()
+            change_habit(run_habit, True)
+            change_habit(sleep_habit, False)
+            owner.reload()
+            expect(run_habit).to_be_checked()
+            expect(sleep_habit).not_to_be_checked()
+            change_habit(sleep_habit, True)
+            change_habit(run_habit, False)
+            expect(habits.get_by_text('Из журнала', exact=True)).to_have_count(1)
 
             # An external entry (e.g. Shortcut) appears on return to the
             # existing dashboard without changing any manual checkbox state.

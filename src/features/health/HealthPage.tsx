@@ -32,6 +32,32 @@ export function HealthPage({ userId, journal }: { userId: string; journal?: stri
     return () => { active = false; port.current?.close(); port.current = null }
   }, [userId, attempt])
 
+  function syncJournalViewport() {
+    const bounds = frame.current?.getBoundingClientRect()
+    if (!bounds || !port.current || bounds.height <= 0) return
+    const visual = window.visualViewport
+    const top = Math.max(0, (visual?.offsetTop ?? 0) - bounds.top)
+    const bottom = Math.max(0, bounds.bottom - ((visual?.offsetTop ?? 0) + (visual?.height ?? window.innerHeight)))
+    if (top + bottom < bounds.height) port.current.postMessage({ type: 'viewport', top, bottom, height: bounds.height - top - bottom })
+  }
+
+  useEffect(() => {
+    const node = frame.current
+    if (!node) return
+    const observer = new ResizeObserver(syncJournalViewport)
+    observer.observe(node)
+    const visual = window.visualViewport
+    visual?.addEventListener('resize', syncJournalViewport)
+    visual?.addEventListener('scroll', syncJournalViewport)
+    window.addEventListener('resize', syncJournalViewport)
+    return () => {
+      observer.disconnect()
+      visual?.removeEventListener('resize', syncJournalViewport)
+      visual?.removeEventListener('scroll', syncJournalViewport)
+      window.removeEventListener('resize', syncJournalViewport)
+    }
+  }, [result, journal])
+
   function ready() {
     const target = frame.current?.contentWindow
     if (!target) return
@@ -63,6 +89,7 @@ export function HealthPage({ userId, journal }: { userId: string; journal?: stri
     target.postMessage({type:'health:init',entries:entries.current.map(frameEntry),day:journalDay(),
       journal: isKind(journal) ? journal : null,
       preferences:validPreferences(preferences) ? preferences : null}, '*', [port2])
+    syncJournalViewport()
   }
 
   if (!result) return <FullLoading layout="health" />
