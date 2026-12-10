@@ -1,1 +1,1 @@
-import './app-core-3SKeNoKE.js';
+import './app-core-CRFvMvt5.js';

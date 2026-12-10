@@ -216,6 +216,32 @@ def main():
             dashboard.get_by_role('button', name='Открыть дневники здоровья').click()
             expect(frame.locator('#block-weight')).to_be_visible()
             assert state['revision'] == 0 and not errors, errors
+            # Old measurements enter the plot only when its chosen range includes them.
+            sample_dates = [(day - timedelta(days=d)).isoformat() for d in (120, 300, 370)]
+            state['health_rows'].extend(
+                {'id': f'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee{i}', 'kind': 'weight',
+                 'entry_day': date, 'fields': {'weight': 90 + i}, 'revision': 0}
+                for i, date in enumerate(sample_dates)
+            )
+            owner.goto(url + '#/s/health/weight')
+            owner.reload()
+            plot = frame.locator('#block-weight .plot')
+            expect(plot.locator(f'[data-point="{today}"]')).to_have_count(1)
+            for label, days in [('7 д', 0), ('30 д', 0), ('90 д', 0), ('Полгода', 1), ('Год', 2)]:
+                control = plot.get_by_role('button', name=label, exact=True)
+                control.click()
+                expect(control).to_have_attribute('aria-pressed', 'true')
+                expect(plot.locator('.period button[aria-pressed="true"]')).to_have_count(1)
+                for i, date in enumerate(sample_dates):
+                    expect(plot.locator(f'[data-point="{date}"]')).to_have_count(int(i < days))
+            assert plot.locator('.period').evaluate('''bar => {
+                const right = bar.closest('.plot').getBoundingClientRect().right;
+                return Array.from(bar.children).every(b => b.getBoundingClientRect().right <= right);
+            }''')
+            assert frame.locator('html').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
+            owner.goto(url + '#/s/health/run')
+            expect(frame.locator('#block-run .period button')).to_have_count(3)
+            assert not errors, errors
             partner = browser.new_page(viewport={'width': int(os.environ.get('HEALTH_WIDTH', '390')), 'height': 844}, is_mobile=True, has_touch=True)
             mock(partner, PARTNER, state)
             login(partner, url)
