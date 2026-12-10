@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { ReminderSettings } from '../reminders/ReminderSettings'
 import { supabase } from '../../lib/supabase'
 import { APP_VERSION } from '../../lib/config'
 import type { Family } from '../../app/useFamily'
@@ -8,6 +9,14 @@ type Props = { family: Family; theme: ThemeChoice; onTheme: (t: ThemeChoice) => 
 
 export function ProfilePage({ family, theme, onTheme, appearance, accent, onAccent }: Props) {
   const [busy, setBusy] = useState(false)
+  const [healthAccess, setHealthAccess] = useState(false)
+  useEffect(() => {
+    let current = true
+    void supabase.from('private_dashboards').select('owner_id').eq('owner_id', family.me.userId).maybeSingle().then(({data})=>{
+      if (current) setHealthAccess(data?.owner_id === family.me.userId)
+    })
+    return () => { current = false }
+  },[family.me.userId])
     return (
     <div className="sh-page">
       <header className="sh-page-header">
@@ -51,6 +60,7 @@ export function ProfilePage({ family, theme, onTheme, appearance, accent, onAcce
           <p className="sh-muted sh-small">Свой цвет для кнопок и выделений. Цвета статусов не меняются.</p>
         </fieldset>
       </section>
+      <ReminderSettings canOpen={healthAccess} />
       <button
         className="sh-btn sh-btn-secondary sh-full" disabled={busy}
         onClick={async () => { setBusy(true); await supabase.auth.signOut(); setBusy(false) }}

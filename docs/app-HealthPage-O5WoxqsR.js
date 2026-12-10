@@ -1,4 +1,4 @@
-import{_ as e,b as t,g as n,h as r,m as i,p as a,r as o,v as s}from"./app-core-CottsKuP.js";import{a as c,i as l,n as u,o as d,r as f}from"./app-journal-JwW2BDA0.js";var p=t(),m=`<!doctype html>
+import{S as e,_ as t,a as n,b as r,i,n as a,r as o,s,v as c,w as l,x as u,y as d}from"./app-core-DtLPjarU.js";import{a as f,i as p,n as m,o as h,r as g}from"./app-journal-Cwpn7eBD.js";var _=l(),v=`<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Здоровье · Шатровы</title>
 <style>
 :root{color-scheme:light;--bg:#f4f2ee;--fg:#222421;--dim:#625f59;--line:#e6e3dc;--paper:#fffdfa;--dark:#252b25;--accent:#3f674b;--green:#517655;--blue:#566c9d;--orange:#946033;--plum:#8c587a;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg)}button,input,textarea,select{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #46745a;outline-offset:3px}h1,h2,h3,p{margin:0}button[hidden],section[hidden]{display:none!important}.frame{max-width:1160px;margin:auto;padding:0 32px 38px}.top{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}.brand{font-weight:730;display:flex;align-items:center;gap:9px;white-space:nowrap}.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:var(--dark);color:white}.tabs,.period{display:flex;gap:3px;border-radius:14px;background:#e9e6df;padding:4px}.tabs button,.period button{border:0;border-radius:10px;min-height:37px;background:transparent;padding:5px 12px;color:#494943;font-weight:650;font-size:13px;white-space:nowrap}.tabs button[aria-pressed=true],.period button[aria-pressed=true]{background:var(--paper);color:var(--fg);box-shadow:0 1px 5px #312c2015}.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:32px 0 22px}.eyebrow{letter-spacing:.15em;font-size:10px;text-transform:uppercase;font-weight:780;color:#5d6457;margin-bottom:8px}.intro h1{font-size:clamp(43px,8vw,68px);font-weight:790;letter-spacing:-.07em;line-height:1}.lead{color:var(--dim);margin-top:11px;max-width:450px;font-size:15px}.primary{border:0;border-radius:13px;background:var(--dark);color:#fff;font-weight:700;min-height:46px;padding:8px 15px;white-space:nowrap}.primary span{font-size:17px;margin-right:3px}.day{display:flex;gap:10px;align-items:center;margin-bottom:14px;color:var(--dim);font-size:13px;font-weight:620}.day input{background:#fffdfa;border:1px solid var(--line);border-radius:11px;padding:6px 8px;min-height:36px;color:var(--fg)}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.metric{border:1px solid var(--line);background:var(--paper);text-align:left;border-radius:19px;min-height:119px;padding:13px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;overflow:hidden}.metric[aria-pressed=true]{border-color:#829181;box-shadow:inset 0 0 0 1px #829181}.metric-title{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700}.icon{width:26px;height:26px;border-radius:9px;display:inline-grid;place-items:center;flex:none}.icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.weight{background:#e5eee2;color:#386044}.sleep{background:#e8ecf7;color:#455d90}.food{background:#f5ebdc;color:#805127}.run{background:#f1e7ee;color:#7a4969}.metric b{font-size:27px;font-weight:780;letter-spacing:-.055em;line-height:1.07}.metric b small{font-size:14px;font-weight:650;letter-spacing:0}.metric small{font-size:12px;color:var(--dim);font-weight:500;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:14px;align-items:start}.card{background:var(--paper);border:1px solid var(--line);border-radius:23px;padding:19px 21px}.cardhead{display:flex;align-items:start;justify-content:space-between;gap:10px}.cardhead h2,.card h2{font-size:22px;letter-spacing:-.045em;line-height:1.2}.sub{color:var(--dim);font-size:13px;margin-top:4px}.period button{font-size:12px;padding:4px 8px;min-height:30px}.chart{display:block;width:100%;margin-top:12px;min-height:166px;max-height:240px}.chart text{font:10.5px -apple-system,sans-serif;fill:var(--dim)}.chart [data-point]{cursor:pointer}.chart [data-point]:focus{outline:none;stroke:#201c18;stroke-width:3px}.chart-foot{color:var(--dim);font-size:12px;min-height:37px;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}.entries{list-style:none;padding:0;margin:13px 0 0}.entries li{display:flex;gap:9px;align-items:flex-start;border-top:1px solid var(--line);padding:10px 0}.entries li>div{flex:1;min-width:0}.entries strong{display:block;font-size:14px;overflow-wrap:anywhere}.entries small{font-size:12px;color:var(--dim)}.edit{background:transparent;border:0;border-radius:9px;min-width:36px;min-height:40px;padding:4px 7px;color:var(--dim);font-size:17px}.soft{border:1px solid var(--line);border-radius:11px;background:var(--paper);min-height:42px;padding:7px 12px;color:var(--fg);font-weight:660;font-size:13px}.under{margin-top:14px}.note{font-size:12px;color:var(--dim);margin:14px 0 0}.dash{max-width:900px;margin:31px auto 0}.dash h1{font-size:48px;line-height:1;letter-spacing:-.06em;margin-bottom:20px}.dash-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}.dash-plan{background:var(--dark);color:white;border-color:transparent}.dash-plan .sub{color:#d8dfd3}.dash-health .metrics{grid-template-columns:repeat(2,minmax(0,1fr));margin:15px 0 0}.dash-health .metric{min-height:105px;background:#f6f4f0;border:0;box-shadow:none}.dash-health .metric b{font-size:22px}.dash-health .metric small{font-size:11px}.banner{text-align:center;margin-top:28px;font-size:11px;color:#66615a}.banner b{color:#454b3f}
@@ -171,6 +171,26 @@ html,body{overscroll-behavior-y:none}
 :root[data-theme=light] .sleep{background:#E4EDF7;color:#29496D}
 :root[data-theme=light] .food{background:#F7ECD4;color:#614007}
 :root[data-theme=light] .run{background:#F0E7F0;color:#663C59}
+/* Food reminder uses the same palette as the journal. */
+#meal-reminder-offer{inset:auto 0 calc(var(--journal-clip-bottom,0px) + 10px);margin:0 auto;border-radius:26px}
+.meal-offer-body{padding:10px 18px 15px}
+.meal-handle{width:30px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 15px}
+.meal-reminder-title{display:flex;align-items:flex-start;gap:10px}
+.meal-reminder-title>div{min-width:0;flex:1}
+.meal-reminder-title h2{font-size:21px;line-height:1.2;letter-spacing:-.035em}
+.meal-reminder-title .sub{overflow-wrap:anywhere}
+.meal-reminder-icon{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--ui-accent,var(--accent));background:var(--ui-field,var(--bg))}
+.meal-reminder-icon.meal-check{color:light-dark(#395B43,#B2C7AA);background:light-dark(#E4EFE4,#29372C)}
+.meal-reminder-icon svg,.meal-reminder-primary svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.meal-offer-prompt{margin-top:14px;font-size:15px}
+.meal-reminder-primary{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;margin-top:10px;white-space:normal}
+.meal-reminder-secondary,.meal-cancel{border:0;background:transparent;color:var(--dim);min-height:44px;padding:4px 8px;font-size:14px;font-weight:650}
+.meal-reminder-secondary{display:block;width:100%;margin-top:3px}
+.meal-reminder-card{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;padding:9px 10px;margin-bottom:12px;border:1px solid var(--line);border-radius:16px;background:var(--ui-field,var(--bg))}
+.meal-reminder-card h3{font-size:15px;line-height:1.2;letter-spacing:-.025em}
+.meal-reminder-card .meal-cancel{margin-left:auto;color:var(--ui-accent,var(--accent))}
+.meal-reminder-card .wizard-error{flex-basis:100%}
+.meal-reminder-primary:disabled,.meal-cancel:disabled,.meal-reminder-secondary:disabled{opacity:.55;cursor:wait}
 </style></head>
 <body><div class="preview-canvas"><main class="frame">
 <section id="health"><div class="intro health-intro"><p class="eyebrow">Личное пространство</p><div class="health-title"><h1>Здоровье</h1><button class="primary icon-add" type="button" data-add aria-label="Добавить запись" title="Добавить запись"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12m-6-6v12"/></svg></button></div><p class="lead">Бег, вес, сон и питание</p></div>
@@ -184,7 +204,12 @@ html,body{overscroll-behavior-y:none}
 <div id="wizard-progress" class="wizard-progress" aria-hidden="true"><i></i></div><div class="wizard-count" id="wizard-count"></div>
 <h2 id="wizard-question" tabindex="-1"></h2><p id="wizard-hint" class="wizard-hint"></p><p id="wizard-error" class="wizard-error" role="alert" hidden></p>
 <div id="wizard-fields"></div><div class="wizard-actions"><button class="soft" type="button" id="wizard-back">Назад</button><button class="soft" type="button" id="wizard-skip">Пропустить</button><button class="primary" type="submit" id="wizard-next">Дальше</button></div>
-</form></dialog><dialog id="entry-info" aria-labelledby="entry-info-title"><div class="entry-details"><header class="form-head"><h2 id="entry-info-title">Запись</h2><button class="close" type="button" aria-label="Закрыть детали" id="close-info">×</button></header><dl class="detail-list" id="details"></dl><button type="button" class="primary save detail-edit" id="edit-from-details">Редактировать</button></div></dialog><div class="toast" id="toast" role="status" hidden></div>
+</form></dialog><dialog id="meal-reminder-offer" aria-labelledby="meal-offer-title"><div class="meal-offer-body">
+<div class="meal-handle" aria-hidden="true"></div><div class="meal-reminder-title"><i class="meal-reminder-icon meal-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></i><div><h2 id="meal-offer-title" tabindex="-1">Еда записана</h2><p class="sub" id="meal-offer-summary"></p></div></div>
+<p class="meal-offer-prompt" id="meal-offer-prompt">Напомнить через 4 часа после еды?</p><p class="wizard-error" role="alert" id="meal-offer-error" hidden></p>
+<button type="button" class="primary meal-reminder-primary" id="meal-offer-confirm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span></span></button>
+<button type="button" class="meal-reminder-secondary" id="meal-offer-skip">Не сейчас</button>
+</div></dialog><dialog id="entry-info" aria-labelledby="entry-info-title"><div class="entry-details"><header class="form-head"><h2 id="entry-info-title">Запись</h2><button class="close" type="button" aria-label="Закрыть детали" id="close-info">×</button></header><dl class="detail-list" id="details"></dl><button type="button" class="primary save detail-edit" id="edit-from-details">Редактировать</button></div></dialog><div class="toast" id="toast" role="status" hidden></div>
 <script>
 const $=q=>document.querySelector(q);
 
@@ -230,6 +255,79 @@ const kindList=['run','weight','sleep','food'];
 
 let journalLayout=matchMedia('(max-width:760px)').matches?'tabs':'overview',activeJournal='run',directedJournal=false;
 let parentPort,pendingSave=null,requestCounter=0;
+let mealReminders=false,mealPushReady=false,activeMealReminder=null,mealOffer=null,mealRequest=null,mealCardError='';
+const mealDialog=$('#meal-reminder-offer'),mealConfirm=$('#meal-offer-confirm'),mealSkip=$('#meal-offer-skip');
+const mealReminderClock='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>';
+const mealReminderDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'});
+const mealReminderClockText=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const fourHours=4*60*60*1000;
+const mealTimestamp=row=>typeof row?.date==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(row.date)&&typeof row.time==='string'&&/^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(row.time)
+ ? Date.parse(row.date+'T'+row.time+':00+03:00') : NaN;
+function mealWhen(due){
+ const today=mealReminderDate.format(new Date());
+ const date=mealReminderDate.format(due);
+ return date===today?'Сегодня в '+mealReminderClockText.format(due):
+   date===from(1,today)?'Завтра в '+mealReminderClockText.format(due):dateText(date)+' в '+mealReminderClockText.format(due);
+}
+function mealLeft(due){
+ const total=Math.max(1,Math.ceil((due-Date.now())/60000)),h=Math.floor(total/60),m=total%60;
+ return 'До напоминания '+(h?h+' ч':'')+(m||!h?(h?' ':'')+m+' мин':'');
+}
+function renderMealCard(){
+ const slot=$('#meal-reminder-slot');
+ if(!slot)return;
+ const due=Date.parse(activeMealReminder?.dueAt);
+ if(!mealReminders||!Number.isFinite(due)||due<=Date.now()){slot.replaceChildren();return;}
+ slot.innerHTML='<aside class="meal-reminder-card" aria-label="Напоминание о еде"><i class="meal-reminder-icon">'+mealReminderClock+'</i><div><h3>'+
+  esc(mealWhen(due))+'</h3><p class="sub" data-meal-left>'+esc(mealLeft(due))+'</p></div><button class="meal-cancel" type="button" data-meal-cancel'+
+  (mealRequest?.action==='cancel'?' disabled':'')+'>Отменить</button>'+
+  (mealCardError?'<p role="alert" class="wizard-error">'+esc(mealCardError)+'</p>':'')+'</aside>';
+}
+function applyMealState(value){
+ activeMealReminder=value&&typeof value.dueAt==='string'&&typeof value.mealId==='string'?value:null;
+ mealCardError='';
+ renderMealCard();
+}
+function promptMealReminder(entry){
+ if(!mealReminders)return false;
+ const when=mealTimestamp(entry),due=when+fourHours,now=Date.now();
+ if(!Number.isFinite(when)||when>now||due<=now||
+   data.some(row=>row.kind==='food'&&row.id!==entry.id&&mealTimestamp(row)>when&&mealTimestamp(row)<=now))return false;
+ mealOffer={entryId:entry.id,due};
+ $('#meal-offer-summary').textContent=entry.meal+' · '+entry.time;
+ const tomorrow=mealReminderDate.format(due)!==mealReminderDate.format(now);
+ mealConfirm.querySelector('span').textContent=mealPushReady?'Напомнить '+(tomorrow?'завтра ':'')+'в '+mealReminderClockText.format(due):'Включить уведомления';
+ $('#meal-offer-prompt').textContent=mealPushReady?'Напомнить через 4 часа после еды?':'Разреши уведомления в профиле, чтобы получать напоминания.';
+ $('#meal-offer-error').hidden=true;
+ mealDialog.showModal();
+ $('#meal-offer-title').focus({preventScroll:true});
+ return true;
+}
+function requestMeal(action,entryId){
+ if(!parentPort||mealRequest)return;
+ const request=++requestCounter;
+ mealRequest={request,action};
+ if(action==='schedule'){mealConfirm.disabled=mealSkip.disabled=true;$('#meal-offer-error').hidden=true;}
+ else {mealCardError='';renderMealCard();}
+ parentPort.postMessage({type:'meal-reminder',request,action,entryId});
+}
+mealConfirm.onclick=()=>{
+ if(!mealOffer||mealRequest)return;
+ if(!mealPushReady){mealDialog.close();parentPort?.postMessage({type:'meal-reminder-settings'});return;}
+ if(mealOffer.due<=Date.now()){mealDialog.close();toast('Запись сохранена. Время напоминания уже прошло.');return;}
+ requestMeal('schedule',mealOffer.entryId);
+};
+mealSkip.onclick=()=>mealDialog.close();
+mealDialog.addEventListener('cancel',e=>{if(mealRequest?.action==='schedule')e.preventDefault();});
+mealDialog.addEventListener('close',()=>{mealOffer=null;});
+setInterval(()=>{
+ const left=document.querySelector('[data-meal-left]');
+ if(!left)return;
+ const due=Date.parse(activeMealReminder?.dueAt);
+ if(due<=Date.now()){renderMealCard();return;}
+ left.textContent=mealLeft(due);
+ left.previousElementSibling.textContent=mealWhen(due);
+},15000);
 window.addEventListener('message',function init(event){
  if(event.source!==parent||event.data?.type!=='health:init'||!event.ports[0])return;
  window.removeEventListener('message',init);parentPort=event.ports[0];
@@ -238,6 +336,9 @@ window.addEventListener('message',function init(event){
  if(p){if(['overview','tabs'].includes(p.layout))journalLayout=p.layout;if(kindList.includes(p.journal))current=activeJournal=p.journal;}
  if(kindList.includes(event.data.journal)){journalLayout='tabs';current=activeJournal=event.data.journal;directedJournal=true;}
  if(Array.isArray(event.data.entries))data.splice(0,data.length,...event.data.entries);
+ mealReminders=event.data.mealReminders===true;
+ mealPushReady=event.data.mealPushReady===true;
+ applyMealState(event.data.mealReminder);
  if(/^\\d{4}-\\d{2}-\\d{2}$/.test(event.data.day))day=event.data.day;
  parentPort.onmessage=({data:r})=>{
   if(r?.type==='theme'){syncAppearance(r.appearance);return;}
@@ -249,6 +350,24 @@ window.addEventListener('message',function init(event){
    css.setProperty('--journal-viewport-height',Math.max(1,r.height-20)+'px');
    return;
   }
+  if(r?.type==='meal-reminder-config'){
+   mealReminders=r.mealReminders===true;mealPushReady=r.mealPushReady===true;
+   const host=$('#block-food .tracker-head');
+   if(mealReminders&&host&&!$('#meal-reminder-slot')){const slot=document.createElement('div');slot.id='meal-reminder-slot';host.after(slot);}
+   if(!mealReminders)$('#meal-reminder-slot')?.remove();
+   applyMealState(r.mealReminder);return;
+  }
+  if(r?.type==='meal-reminder-state'){applyMealState(r.mealReminder);return;}
+  if(r?.type==='meal-reminder-result'&&mealRequest?.request===r.request){
+   const {action}=mealRequest;mealRequest=null;mealConfirm.disabled=mealSkip.disabled=false;
+   if(Object.hasOwn(r,'mealReminder'))applyMealState(r.mealReminder);
+   if(r.message){
+    if(action==='schedule'){$('#meal-offer-error').textContent=r.message;$('#meal-offer-error').hidden=false;}
+    else{mealCardError=r.message;renderMealCard();if(!document.querySelector('[data-meal-cancel]'))toast(r.message);}
+   }else if(action==='schedule'){mealDialog.close();toast('Напоминание включено.');}
+   else{toast('Напоминание отменено.');$('#block-food [data-add-key]')?.focus({preventScroll:true});}
+   return;
+  }
   if(r?.type!=='saved'||!pendingSave||pendingSave.request!==r.request)return;
   const {dialog,error}=pendingSave;
   pendingSave=null;dialog.querySelectorAll('button').forEach(b=>b.disabled=false);
@@ -256,7 +375,9 @@ window.addEventListener('message',function init(event){
   const i=data.findIndex(x=>x.id===r.entry.id);
   if(i<0)data.unshift(r.entry);else data[i]=r.entry;
   day=r.entry.date;current=activeJournal=r.entry.kind;rememberLayout();
-  dialog.close();draw();toast(i<0?'Запись сохранена.':'Изменения сохранены.');
+  if(Object.hasOwn(r,'mealReminder'))applyMealState(r.mealReminder);
+  dialog.close();draw();
+  if(!(i<0&&r.entry.kind==='food'&&promptMealReminder(r.entry)))toast(i<0?'Запись сохранена.':'Изменения сохранены.');
  };
  draw();
 });
@@ -397,7 +518,7 @@ $('#edit-from-details').onclick=()=>{
 function sectionFor(key){
  const k=kinds[key];
  return '<section class="card tracker" id="block-'+key+'" aria-labelledby="heading-'+key+'"><header class="tracker-head"><div class="tracker-name">'+icon(key)+'<div><h2 id="heading-'+key+'">'+k[0]+'</h2><p class="sub">'+kindNotes[key]+'</p></div></div><button class="soft icon-add" type="button" data-add-key="'+key+'" aria-label="Добавить: '+k[0].toLowerCase()+'" title="Добавить: '+k[0].toLowerCase()+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></header>'+
- '<div class="tracker-content"><div class="plot"><div class="plot-head"><div><h3>'+k[1]+'</h3><p class="sub">'+k[2]+'</p></div><div class="period" aria-label="Период: '+k[0]+'">'+(key==='weight'?weightPeriods:chartPeriods).map(([n,label])=>'<button data-range="'+n+'" data-range-key="'+key+'" aria-pressed="'+(ranges[key]===n)+'">'+label+'</button>').join('')+'</div></div>'+chartFor(key)+'</div><div class="log">'+tableFor(key)+'</div></div></section>';
+ (key==='food'&&mealReminders?'<div id="meal-reminder-slot"></div>':'')+'<div class="tracker-content"><div class="plot"><div class="plot-head"><div><h3>'+k[1]+'</h3><p class="sub">'+k[2]+'</p></div><div class="period" aria-label="Период: '+k[0]+'">'+(key==='weight'?weightPeriods:chartPeriods).map(([n,label])=>'<button data-range="'+n+'" data-range-key="'+key+'" aria-pressed="'+(ranges[key]===n)+'">'+label+'</button>').join('')+'</div></div>'+chartFor(key)+'</div><div class="log">'+tableFor(key)+'</div></div></section>';
 }
 function draw(){
 
@@ -410,6 +531,7 @@ function draw(){
  $('#health-tabs').innerHTML=kindList.map(k=>'<button type="button" data-journal-tab="'+k+'" aria-pressed="'+(k===activeJournal)+'">'+icon(k)+kinds[k][0]+'</button>').join('');
  $('#metrics').innerHTML=separate?'':kindList.map(k=>metric(k,day,'health')).join('');
  $('#health-blocks').innerHTML=(separate?[activeJournal]:kindList).map(sectionFor).join('');
+ renderMealCard();
 }
 const field=(label,key,t,value,more='',wide=false)=>'<label class="'+(wide?'wide':'')+'">'+label+(t==='textarea'?'<textarea name="'+key+'">'+esc(value)+'</textarea>':'<input type="'+t+'" name="'+key+'" value="'+esc(value)+'" '+more+'>')+'</label>';
 // iOS's numeric keyboard can send a comma which input[type=number] discards.
@@ -573,6 +695,7 @@ document.addEventListener('keydown',e=>{if(e.target?.dataset?.point&&(e.key==='E
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,[data-point]');
  if(!b){const row=e.target.closest('[data-detail-row]');if(row)showDetails(row.dataset.detailRow,row.querySelector('button'));return;}
+ if(b.hasAttribute('data-meal-cancel')){if(activeMealReminder)requestMeal('cancel',activeMealReminder.mealId);return;}
  if(b.dataset.details){showDetails(b.dataset.details,b);return;}
  if(b.dataset.scope){scope=b.dataset.scope;draw();return;}
  if(b.dataset.layout){
@@ -601,4 +724,4 @@ function syncVisualHeight(){const h=window.visualViewport?.height;if(h) document
 window.visualViewport?.addEventListener('resize',syncVisualHeight);syncVisualHeight();
 draw();
 <\/script></body></html>
-`,h=r(),g=n(m),_=e=>e&&(e.layout===`overview`||e.layout===`tabs`)&&f(e.journal);function v({userId:t,journal:n,appearance:r}){let[m,v]=(0,p.useState)(),[y,b]=(0,p.useState)(0),x=(0,p.useRef)(null),S=(0,p.useRef)(null),C=(0,p.useRef)([]),w=`shatrovy.health.preferences.`+t;(0,p.useEffect)(()=>{let e=!0;return(async()=>{try{let{data:n,error:r}=await s.from(`private_dashboards`).select(`owner_id`).eq(`owner_id`,t).maybeSingle();if(!e)return;if(r)throw r;if(n?.owner_id!==t){v(`denied`);return}let i=await c(t);e&&(C.current=i,v(i))}catch{e&&v(`error`)}})(),()=>{e=!1,S.current?.close(),S.current=null}},[t,y]),(0,p.useEffect)(()=>{S.current?.postMessage({type:`theme`,appearance:r})},[r]);function T(){let e=x.current,t=e?.getBoundingClientRect();if(!e||!t||!S.current||t.height<=0)return;let n=window.visualViewport,r=Math.max(0,(n?.offsetTop??0)-t.top),i=e.closest(`.sh-main`),a=i&&window.matchMedia(`(max-width: 899px)`).matches&&Number.parseFloat(window.getComputedStyle(i).paddingBottom)||0,o=Math.max(a,t.bottom-((n?.offsetTop??0)+(n?.height??window.innerHeight)));r+o<t.height&&S.current.postMessage({type:`viewport`,top:r,bottom:o,safeBottom:a,height:t.height-r-o})}(0,p.useEffect)(()=>{let e=x.current;if(!e)return;let t=new ResizeObserver(T);t.observe(e);let n=window.visualViewport;return n?.addEventListener(`resize`,T),n?.addEventListener(`scroll`,T),window.addEventListener(`resize`,T),()=>{t.disconnect(),n?.removeEventListener(`resize`,T),n?.removeEventListener(`scroll`,T),window.removeEventListener(`resize`,T)}},[m,n]);function E(){let e=x.current?.contentWindow;if(!e)return;S.current?.close();let{port1:i,port2:a}=new MessageChannel;S.current=i;let o=null;try{o=JSON.parse(localStorage.getItem(w)??`null`)}catch{}let s=!1;i.onmessage=async({data:e})=>{if(e&&typeof e==`object`){if(e.type===`preferences`&&_(e))try{localStorage.setItem(w,JSON.stringify({layout:e.layout,journal:e.journal}))}catch{}if(e.type===`save`&&!s&&Number.isSafeInteger(e.request)&&e.entry&&typeof e.entry==`object`){s=!0;try{let n=await d(t,e.entry,C.current.find(t=>t.id===e.entry.id));C.current=[n,...C.current.filter(e=>e.id!==n.id)],S.current===i&&i.postMessage({type:`saved`,request:e.request,entry:u(n)})}catch(t){S.current===i&&i.postMessage({type:`saved`,request:e.request,message:t instanceof Error&&t.message===`Conflict`?`Эту запись уже изменили. Закрой форму и обнови журнал перед правкой.`:`Не удалось сохранить. Заполненные поля остались в форме; попробуй ещё раз.`})}finally{s=!1}}}},e.postMessage({type:`health:init`,appearance:r,entries:C.current.map(u),day:l(),journal:f(n)?n:null,preferences:_(o)?o:null},`*`,[a]),T()}return m?m===`denied`?(0,h.jsx)(o,{}):m===`error`?(0,h.jsx)(a,{message:`Не удалось загрузить журнал здоровья.`,onRetry:()=>{v(void 0),b(e=>e+1)}}):(0,h.jsxs)(`div`,{className:`sh-dashboard-page sh-health-page`,children:[(0,h.jsx)(`header`,{className:`sh-dashboard-header`,children:(0,h.jsx)(`a`,{className:`sh-dashboard-back`,href:e(`/`),children:`← Разделы`})}),(0,h.jsx)(`iframe`,{title:`Здоровье`,className:`sh-dashboard-frame sh-health-frame`,sandbox:`allow-scripts allow-forms`,srcDoc:g,ref:x,onLoad:E},n)]}):(0,h.jsx)(i,{layout:`health`})}export{v as HealthPage};
+`,y=d(),b=r(v),x=e=>e&&(e.layout===`overview`||e.layout===`tabs`)&&g(e.journal);function S({userId:r,journal:l,appearance:d}){let[v,S]=(0,_.useState)(),[C,w]=(0,_.useState)(0),T=(0,_.useRef)(null),E=(0,_.useRef)(null),D=(0,_.useRef)([]),O=(0,_.useRef)({available:!1,ready:!1,current:null}),k=`shatrovy.health.preferences.`+r;(0,_.useEffect)(()=>{let t=!0;return(async()=>{try{let{data:n,error:a}=await e.from(`private_dashboards`).select(`owner_id`).eq(`owner_id`,r).maybeSingle();if(!t)return;if(a)throw a;if(n?.owner_id!==r){S(`denied`);return}let s=await f(r);if(!t)return;D.current=s,S(s),Promise.all([o(),i()]).then(([e,n])=>{t&&(O.current={available:!0,ready:n,current:e},E.current?.postMessage({type:`meal-reminder-config`,mealReminders:!0,mealPushReady:n,mealReminder:e}))}).catch(()=>{})}catch{t&&S(`error`)}})(),()=>{t=!1,E.current?.close(),E.current=null}},[r,C]),(0,_.useEffect)(()=>{E.current?.postMessage({type:`theme`,appearance:d})},[d]);function A(){let e=T.current,t=e?.getBoundingClientRect();if(!e||!t||!E.current||t.height<=0)return;let n=window.visualViewport,r=Math.max(0,(n?.offsetTop??0)-t.top),i=e.closest(`.sh-main`),a=i&&window.matchMedia(`(max-width: 899px)`).matches&&Number.parseFloat(window.getComputedStyle(i).paddingBottom)||0,o=Math.max(a,t.bottom-((n?.offsetTop??0)+(n?.height??window.innerHeight)));r+o<t.height&&E.current.postMessage({type:`viewport`,top:r,bottom:o,safeBottom:a,height:t.height-r-o})}(0,_.useEffect)(()=>{let e=T.current;if(!e)return;let t=new ResizeObserver(A);t.observe(e);let n=window.visualViewport;return n?.addEventListener(`resize`,A),n?.addEventListener(`scroll`,A),window.addEventListener(`resize`,A),()=>{t.disconnect(),n?.removeEventListener(`resize`,A),n?.removeEventListener(`scroll`,A),window.removeEventListener(`resize`,A)}},[v,l]);function j(){let e=T.current?.contentWindow;if(!e)return;E.current?.close();let{port1:t,port2:i}=new MessageChannel;E.current=t;let s=null;try{s=JSON.parse(localStorage.getItem(k)??`null`)}catch{}let c=!1,f=!1;t.onmessage=async({data:e})=>{if(e&&typeof e==`object`){if(e.type===`preferences`&&x(e))try{localStorage.setItem(k,JSON.stringify({layout:e.layout,journal:e.journal}))}catch{}if(e.type===`meal-reminder-settings`&&O.current.available&&(window.location.hash=u(`/profile`)),e.type===`meal-reminder`&&O.current.available&&!f&&Number.isSafeInteger(e.request)&&typeof e.entryId==`string`){f=!0;try{if(e.action===`schedule`&&D.current.some(t=>t.kind===`food`&&t.id===e.entryId))O.current.current=await n(e.entryId);else if(e.action===`cancel`)await a(e.entryId),O.current.current=await o();else throw Error(`Напоминание не найдено.`);E.current===t&&t.postMessage({type:`meal-reminder-result`,request:e.request,mealReminder:O.current.current})}catch(n){E.current===t&&t.postMessage({type:`meal-reminder-result`,request:e.request,message:n instanceof Error?n.message:`Не удалось изменить напоминание.`})}finally{f=!1}}if(e.type===`save`&&!c&&Number.isSafeInteger(e.request)&&e.entry&&typeof e.entry==`object`){c=!0;try{let n=await h(r,e.entry,D.current.find(t=>t.id===e.entry.id));D.current=[n,...D.current.filter(e=>e.id!==n.id)];let i={};if(n.kind===`food`&&O.current.available&&O.current.current)try{O.current.current=await o(),i={mealReminder:O.current.current}}catch{}E.current===t&&t.postMessage({type:`saved`,request:e.request,entry:m(n),...i})}catch(n){E.current===t&&t.postMessage({type:`saved`,request:e.request,message:n instanceof Error&&n.message===`Conflict`?`Эту запись уже изменили. Закрой форму и обнови журнал перед правкой.`:`Не удалось сохранить. Заполненные поля остались в форме; попробуй ещё раз.`})}finally{c=!1}}}},e.postMessage({type:`health:init`,appearance:d,entries:D.current.map(m),day:p(),journal:g(l)?l:null,mealReminders:O.current.available,mealPushReady:O.current.ready,mealReminder:O.current.current,preferences:x(s)?s:null},`*`,[i]),A()}return v?v===`denied`?(0,y.jsx)(s,{}):v===`error`?(0,y.jsx)(t,{message:`Не удалось загрузить журнал здоровья.`,onRetry:()=>{S(void 0),w(e=>e+1)}}):(0,y.jsxs)(`div`,{className:`sh-dashboard-page sh-health-page`,children:[(0,y.jsx)(`header`,{className:`sh-dashboard-header`,children:(0,y.jsx)(`a`,{className:`sh-dashboard-back`,href:u(`/`),children:`← Разделы`})}),(0,y.jsx)(`iframe`,{title:`Здоровье`,className:`sh-dashboard-frame sh-health-frame`,sandbox:`allow-scripts allow-forms`,srcDoc:b,ref:T,onLoad:j},l)]}):(0,y.jsx)(c,{layout:`health`})}export{S as HealthPage};
