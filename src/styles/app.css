@@ -858,15 +858,13 @@ html.sh-page-lock body {
   inset: 0;
   display: grid;
   place-items: center;
-  background-color: #faefd9;
-  background-size: 128px 128px;
+  /* Match the dashboard’s dark canvas, including while its code is loading. */
+  background-color: #0a0a0a;
 }
 #sh-root .sh-launch img {
   display: block;
   width: min(33vw, 124px);
   height: auto;
-  -webkit-mask-image: radial-gradient(circle, #000 68%, transparent 95%);
-  mask-image: radial-gradient(circle, #000 68%, transparent 95%);
 }
 #sh-root .sh-skeleton-heading,
 #sh-root .sh-skeleton i {
