@@ -444,6 +444,20 @@ main { min-height:0; padding-top:2px; padding-bottom:16px; }
 #dashboard-blocks .block-drop-before { box-shadow:0 -4px 0 #ff9900; }
 #dashboard-blocks .block-drop-after { box-shadow:0 4px 0 #ff9900; }
 .dashboard-order-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+
+:root[data-appearance] {
+  --preset-background:var(--ui-bg); --preset-foreground:var(--ui-text);
+  --preset-card:var(--ui-card); --preset-card-foreground:var(--ui-text); --preset-popover:var(--ui-card);
+  --preset-primary:var(--ui-accent); --preset-primary-foreground:var(--ui-on);
+  --preset-secondary:var(--ui-field); --preset-muted:var(--ui-field); --preset-muted-foreground:var(--ui-muted);
+  --preset-accent:color-mix(in srgb,var(--ui-card),var(--ui-accent) 16%);
+  --preset-border:var(--ui-line); --preset-input:var(--ui-line); --preset-ring:var(--ui-accent);
+  --preset-chart-2:var(--ui-accent); --preset-chart-3:var(--ui-accent); --preset-chart-4:var(--ui-accent);
+  --preset-radius:12px; --card-radius:28px;
+}
+:root[data-appearance] .day-summary .progress-ring {
+  background:conic-gradient(var(--ui-on) var(--done,0%),color-mix(in srgb,var(--ui-accent),var(--ui-on) 32%) 0);
+}
 </style>
 <main><nav id="dashboard-nav" aria-label="Дашборд">
   <a href="#home">Сегодня</a><a href="#progress">Прогресс</a>
@@ -527,8 +541,7 @@ window.addEventListener('message', function initialize(event) {
   const channel = event.ports[0];
   document.getElementById('open-health-preview').onclick = () => channel.postMessage({type:'open-health-preview'});
   const source = event.data.snapshot;
-  const setTheme = dark => { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; };
-  setTheme(event.data.dark);
+  syncAppearance(event.data.appearance);
   const dashboardMain = document.querySelector('main');
   const dialog = document.getElementById('task-editor');
   new MutationObserver(() => channel.postMessage({type:'overlay', open:dialog.open}))
@@ -1545,7 +1558,7 @@ channel.onmessage = ({data,ports}) => {
     if (dialog.open) notifySize();
     return;
   }
-  if (data.type === 'theme') { setTheme(data.dark); return; }
+  if (data.type === 'theme') { syncAppearance(data.appearance); return; }
   if (data.type === 'health') { updateHealth(data.metrics); return; }
   if (data.type === 'calendar') {
     calendarResult = Array.isArray(data.result?.events) ? data.result : null;

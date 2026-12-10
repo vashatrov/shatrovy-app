@@ -426,6 +426,46 @@ html[data-integrated=dashboard][data-theme=light] :is(body,.stage){background:tr
  background:color-mix(in srgb,var(--shade),var(--lane-accent) 19%);
 }
 .lane-archive .lanehead{color:var(--muted)}
+
+html[data-appearance] {
+ --bg:var(--ui-bg); --white:var(--ui-card); --shade:var(--ui-field); --ink:var(--ui-text); --muted:var(--ui-muted);
+ --edge:var(--ui-line); --green:var(--ui-accent); --light-accent:var(--ui-accent);
+ --light-hover:color-mix(in srgb,var(--ui-field),var(--ui-accent) 11%);
+ --light-warm:color-mix(in srgb,var(--ui-card),var(--ui-accent) 16%);
+ --light-warm-active:color-mix(in srgb,var(--ui-card),var(--ui-accent) 25%);
+}
+html[data-appearance] :is(body,.stage,.top){background:var(--bg)}
+html[data-appearance][data-integrated=dashboard] :is(body,.stage){background:transparent}
+html[data-appearance] :is(.dash-section,.view-popover,#panel,.tabwrap,.goal-card,.day-block) {background:var(--white);color:var(--ink);border-color:var(--edge);border-radius:28px}
+html[data-appearance] :is(.dash-card,.dash-card-body,.dash-steps-box,.card-shell,.card-shell .card,.goal-task-card){border-radius:16px}
+html[data-appearance] :is(.dash-card,.dash-card-body,.dash-steps-box,.task-value-row,.task-option,.tool,.mini,.dash-metric,.dash-aux-row,.views,.controls,.view-more){background:var(--shade);color:var(--ink);border-color:var(--edge)}
+html[data-appearance] :is(.tool,.mini,.dash-step-mode,.view-more,.task-option,.task-value-row):hover{background:var(--light-hover)}
+html[data-appearance] :is(button,input,select,textarea):focus-visible{outline-color:var(--ui-accent)}
+html[data-appearance] :is(input[type=checkbox],input[type=radio],progress){accent-color:var(--ui-accent)}
+html[data-appearance] :is(.hero .hero-add,#panel .primary,.dash-edit-actions .primary,.dash-toolbar .primary,.dash-today .dash-add-anchor button.primary,.tool.active,.tools .nav-icon-button[aria-pressed=true],.dash-value-choice[aria-pressed=true],.dash-picker-tabs .chip[aria-pressed=true],.dash-moods .chip[aria-pressed=true]){
+ background:var(--ui-accent);color:var(--ui-on);border-color:var(--ui-accent)
+}
+html[data-appearance] :is(.dash-today .dash-add-anchor button.primary,.dash-toolbar .primary)::before{background:var(--ui-accent)}
+html[data-appearance] .dash-check input:checked{background:var(--ui-accent);border-color:var(--ui-accent)}
+html[data-appearance] .dash-check input:checked::after{color:var(--ui-on)}
+html[data-appearance] .dash-meter{background:var(--ui-accent);color:var(--ui-on)}
+html[data-appearance] .dash-meter :is(h2,p,small,.dash-ring span){color:inherit}
+html[data-appearance] .dash-ring{background:conic-gradient(var(--ui-on) var(--percent),color-mix(in srgb,var(--ui-accent),var(--ui-on) 32%) 0)}
+html[data-appearance] .dash-ring span{background:var(--ui-accent)}
+html[data-appearance] .dash-mini-ring{background:conic-gradient(var(--ui-accent) var(--fill),var(--ui-line) 0)}
+html[data-appearance] .dash-mini-ring::after{background:var(--ui-card)}
+html[data-appearance] .dash-step-progress,html[data-appearance] .dash-step-progress::-webkit-progress-bar{background:var(--ui-line)}
+html[data-appearance] .dash-step-progress::-webkit-progress-value{background:var(--ui-accent)}
+html[data-appearance] .dash-step-progress::-moz-progress-bar{background:var(--ui-accent)}
+html[data-appearance] .dash-quick-form{
+ color-scheme:inherit;background:var(--ui-card);border-color:var(--ui-line);
+ --quick-field:var(--ui-field);--quick-text:var(--ui-text);--quick-border:var(--ui-line);
+ --quick-muted:var(--ui-muted);--quick-action:var(--ui-accent);--quick-action-text:var(--ui-on)
+}
+html[data-appearance] .dash-quick-options{border-color:var(--ui-line)}
+html[data-appearance] .dash-steps-box :is(.step-row,.step-row input:checked+span,.dash-steps-head){color:var(--ui-muted);border-color:var(--ui-line)}
+html[data-appearance] :is(.dash-steps-toggle,.kanban-step-toggle){background:var(--light-warm);color:var(--ink)}
+html[data-appearance] :is(#panel,.dash-properties) :is(input:not([type=checkbox],[type=radio]),select,textarea){background:var(--shade);color:var(--ink);border-color:var(--edge)}
 </style>
 <div id="stage" class="stage">
 <header class="top"><div class="topin"><span class="brand"><i>Ш</i> Шатровы <span class="trail">/ Личное</span></span><nav class="screens" aria-label="Экраны макета"><button class="chip" id="nav-deeds" aria-pressed="true">Дела</button><button class="chip" id="nav-dash" aria-pressed="false">Дашборд</button></nav><button class="device" id="device" aria-pressed="false">▯ Вид с телефона</button></div></header>
@@ -452,7 +492,7 @@ const pilotStorage=(()=>{
   if(started||e.source!==parent||e.data?.type!=='shatrovy:deeds:init'||!e.ports[0])return;
   started=true;bridge=e.ports[0];state=e.data.state&&Object.keys(e.data.state).length?JSON.stringify(e.data.state):null;
   document.documentElement.dataset.integrated=e.data.mode;
-  document.documentElement.dataset.theme=e.data.dark?'dark':'light';
+  syncAppearance(e.data.appearance);
   bridge.onmessage=({data})=>{
    if(data.type==='deeds:state'){
     state=JSON.stringify(data.state);dispatchEvent(new StorageEvent('storage',{key:'shatrovy.deeds.mock.v2',newValue:state}));
@@ -462,7 +502,7 @@ const pilotStorage=(()=>{
     document.documentElement.style.setProperty('--editor-top',Math.round(data.top+8)+'px');
     document.documentElement.style.setProperty('--editor-height',Math.max(100,Math.round(data.height-18))+'px');
    }
-   if(data.type==='deeds:theme')document.documentElement.dataset.theme=data.dark?'dark':'light';
+   if(data.type==='deeds:theme')syncAppearance(data.appearance);
   };
   runDeeds(e.data.mode, e.data.targetTask);
  });

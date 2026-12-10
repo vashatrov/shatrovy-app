@@ -127,7 +127,7 @@ with sync_playwright() as p:
     pg.goto(BASE+'#/s/unknown'); pg.get_by_text('Такой страницы нет').wait_for(); check('неизвестный раздел -> 404', True)
     pg.goto(BASE+'#/profile'); pg.get_by_role('heading', name='Профиль').wait_for()
     check('профиль: участники', pg.get_by_text('Участники: Владимир и Алёна').is_visible())
-    pg.get_by_text('Тёмная').click(); pg.wait_for_function("document.getElementById('sh-root').dataset.theme==='dark'", timeout=3000)
+    pg.get_by_text('Графит', exact=True).click(); pg.wait_for_function("document.getElementById('sh-root').dataset.theme==='dark'", timeout=3000)
     check('тёмная тема', pg.evaluate("document.getElementById('sh-root').dataset.theme")=='dark')
     pg.screenshot(path='05-profile-dark-375.png')
     pg.get_by_text('Системная').click()

@@ -4,12 +4,15 @@ import { href } from '../../lib/router'
 import { supabase } from '../../lib/supabase'
 import { NotFoundPage } from '../section/NotFoundPage'
 import { frameEntry, isKind, journalDay, readJournal, saveJournalEntry } from './journal'
-import template from './health.html?raw'
+import { pairedFrame, type Appearance } from '../../lib/appearance'
+import rawTemplate from './health.html?raw'
+
+const template = pairedFrame(rawTemplate)
 
 type Entries = Awaited<ReturnType<typeof readJournal>>
 const validPreferences = (x: any) => x && (x.layout === 'overview' || x.layout === 'tabs') && isKind(x.journal)
 
-export function HealthPage({ userId, journal }: { userId: string; journal?: string }) {
+export function HealthPage({ userId, journal, appearance }: { userId: string; journal?: string; appearance: Appearance }) {
   const [result, setResult] = useState<Entries | 'denied' | 'error'>()
   const [attempt, setAttempt] = useState(0)
   const frame = useRef<HTMLIFrameElement>(null)
@@ -31,6 +34,8 @@ export function HealthPage({ userId, journal }: { userId: string; journal?: stri
     })()
     return () => { active = false; port.current?.close(); port.current = null }
   }, [userId, attempt])
+
+  useEffect(() => { port.current?.postMessage({ type: 'theme', appearance }) }, [appearance])
 
   function syncJournalViewport() {
     const node = frame.current
@@ -90,7 +95,7 @@ export function HealthPage({ userId, journal }: { userId: string; journal?: stri
         } finally { pending = false }
       }
     }
-    target.postMessage({type:'health:init',entries:entries.current.map(frameEntry),day:journalDay(),
+    target.postMessage({type:'health:init',appearance,entries:entries.current.map(frameEntry),day:journalDay(),
       journal: isKind(journal) ? journal : null,
       preferences:validPreferences(preferences) ? preferences : null}, '*', [port2])
     syncJournalViewport()

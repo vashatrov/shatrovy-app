@@ -894,3 +894,42 @@ html.sh-page-lock body {
   #sh-root .sh-skeleton[data-layout="tiles"] .sh-skeleton-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   #sh-root .sh-skeleton:is([data-layout="health"], [data-layout="dashboard"]) .sh-skeleton-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Appearance tokens shared with the three private content frames. */
+#sh-root[data-appearance] {
+  --color-canvas: var(--ui-bg);
+  --color-surface: var(--ui-card);
+  --color-surface-muted: var(--ui-field);
+  --color-surface-raised: var(--ui-card);
+  --color-text: var(--ui-text);
+  --color-text-secondary: var(--ui-muted);
+  --color-text-tertiary: var(--ui-muted);
+  --color-border: var(--ui-line);
+  --color-border-strong: color-mix(in srgb,var(--ui-muted) 50%,var(--ui-line));
+  --color-accent: var(--ui-accent);
+  --color-accent-strong: color-mix(in srgb,var(--ui-accent) 87%,var(--ui-on));
+  --color-accent-soft: color-mix(in srgb,var(--ui-accent) 14%,var(--ui-card));
+  --color-on-accent: var(--ui-on);
+  --color-focus: var(--ui-accent);
+  --film-note-surface: var(--ui-field);
+  --radius-lg: 28px;
+  --radius-sm: 12px;
+}
+#sh-root[data-appearance] .sh-main:has(> .sh-dashboard-page),
+#sh-root[data-appearance] .sh-main:has(> .sh-health-page),
+#sh-root[data-appearance] .sh-shell:has(.sh-health-page,.sh-deeds-header),
+#sh-root[data-appearance]:has(.sh-health-page) { background: var(--color-canvas); }
+#sh-root[data-appearance] .sh-shell:has(.sh-deeds-header) { --deeds-canvas: var(--color-canvas); }
+html.sh-page-lock:has(#sh-root[data-appearance] .sh-health-page),
+html.sh-page-lock:has(#sh-root[data-appearance] .sh-health-page) body { background: var(--sh-safe-canvas); }
+#sh-root[data-appearance] .sh-theme-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(106px,1fr)); gap:4px; }
+#sh-root[data-appearance] .sh-segment-item[data-checked] { background:var(--color-accent);color:var(--color-on-accent); }
+#sh-root .sh-accent-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:7px;margin:6px 0 10px; }
+#sh-root .sh-accent-option { display:flex;align-items:center;gap:8px;position:relative;min-width:0;min-height:54px;padding:8px;border:1px solid var(--color-border);border-radius:var(--radius-sm);cursor:pointer;background:var(--color-surface-muted);font-size:13px;font-weight:650; }
+#sh-root .sh-accent-option input { position:absolute;opacity:0;width:1px;height:1px; }
+#sh-root .sh-accent-option:focus-within { outline:2px solid var(--color-focus);outline-offset:2px; }
+#sh-root .sh-accent-option[data-checked] { background:var(--color-accent);border-color:var(--color-accent);color:var(--color-on-accent); }
+#sh-root .sh-accent-swatch { display:block;width:18px;height:18px;border:1px solid currentColor;border-radius:50%;flex:none; }
+#sh-root .sh-accent-option small { display:block;font-size:11px;font-weight:500; }
+#sh-root[data-appearance] .sh-btn:where(:not(.sh-quick-add,.sh-icon-btn,.sh-film-add)) { border-radius: var(--radius-sm); }
+#sh-root[data-appearance] .sh-btn.sh-icon-btn { border-radius: var(--radius-pill); }

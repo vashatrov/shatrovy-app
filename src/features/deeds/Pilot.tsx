@@ -4,7 +4,10 @@ import { href } from '../../lib/router'
 import { NotFoundPage } from '../section/NotFoundPage'
 import { FullLoading, FullError } from '../../components/Feedback'
 import { asDocument, changes, mergeDocument, type Conflict, type DocumentState } from './merge'
-import template from './deeds.html?raw'
+import { pairedFrame, type Appearance } from '../../lib/appearance'
+import rawTemplate from './deeds.html?raw'
+
+const template = pairedFrame(rawTemplate)
 
 type Row = { state: DocumentState; revision: number }
 type Mode = 'deeds' | 'dashboard'
@@ -22,7 +25,7 @@ function pretty(k: string, value: unknown): string {
   return value == null?'Пусто':JSON.stringify(value,null,2)
 }
 type EmbeddedDashboard = { mount: (html: string, init: object, port: MessagePort) => void; height: (height: number) => void; overlay: (open: boolean) => void; access: (status: 'enabled' | 'off' | 'error') => void }
-export function Pilot({userId,dark,mode,embedded,targetTask}: {userId:string;dark:boolean;mode:Mode;embedded?:EmbeddedDashboard;targetTask?:number}) {
+export function Pilot({userId,appearance,mode,embedded,targetTask}: {userId:string;appearance:Appearance;mode:Mode;embedded?:EmbeddedDashboard;targetTask?:number}) {
   const [row,setRow] = useState<Row|null|undefined>()
   const [attempt,setAttempt] = useState(0)
   const [overlay,setOverlay] = useState(false)
@@ -37,8 +40,8 @@ export function Pilot({userId,dark,mode,embedded,targetTask}: {userId:string;dar
   const pending=useRef<Promise<void>>(Promise.resolve())
   const revision=useRef(-1)
   const active=useRef(false)
-  const darkRef=useRef(dark)
-  darkRef.current=dark
+  const appearanceRef=useRef(appearance)
+  appearanceRef.current=appearance
 
   const tell=(text:string)=>port.current?.postMessage({type:'deeds:message',text})
   const receive=(doc:Row)=> {
@@ -74,7 +77,7 @@ export function Pilot({userId,dark,mode,embedded,targetTask}: {userId:string;dar
     main.setAttribute('data-frame-overlay','true')
     return ()=>main.removeAttribute('data-frame-overlay')
   },[overlay,embedded])
-  useEffect(()=>{port.current?.postMessage({type:'deeds:theme',dark})},[dark])
+  useEffect(()=>{port.current?.postMessage({type:'deeds:theme',appearance})},[appearance])
   useEffect(()=>{if(dialog&&!dialogRef.current?.open)dialogRef.current?.showModal()},[dialog])
 
   useEffect(()=>{
@@ -160,7 +163,7 @@ export function Pilot({userId,dark,mode,embedded,targetTask}: {userId:string;dar
       }
     }
     setOverlay(false)
-    const init={type:'shatrovy:deeds:init',state:row.state,mode,dark:darkRef.current,targetTask}
+    const init={type:'shatrovy:deeds:init',state:row.state,mode,appearance:appearanceRef.current,targetTask}
     if(embedded)embedded.mount(template,init,channel.port2)
     else target?.postMessage(init,'*',[channel.port2])
   }

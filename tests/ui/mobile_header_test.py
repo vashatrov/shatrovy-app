@@ -74,27 +74,23 @@ def main():
             assert board.locator('html').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
             lane = scrollport.locator('.lane').first
             assert box(lane)['x'] >= 16
-            for theme in ['light', 'dark']:
-                colors = scrollport.evaluate("""(el, theme) => {
-                    const root = el.ownerDocument.documentElement, previous = root.dataset.theme;
-                    root.dataset.theme = theme;
-                    const lanes = [...el.querySelectorAll('.lane[data-lane]')].filter(lane => /^[012]$/.test(lane.dataset.lane));
-                    const ctx = el.ownerDocument.createElement('canvas').getContext('2d');
-                    function rgb(css) {
-                        ctx.clearRect(0,0,1,1); ctx.fillStyle=css; ctx.fillRect(0,0,1,1);
-                        return [...ctx.getImageData(0,0,1,1).data].slice(0,3);
-                    }
-                    const luminance = rgb => rgb.map(c=>c/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4)
-                      .reduce((a,c,i)=>a+c*[.2126,.7152,.0722][i],0);
-                    const result = lanes.map(lane=>{
-                        const bg=getComputedStyle(lane).backgroundColor, fg=getComputedStyle(lane.querySelector('.lanehead')).color;
-                        const [l,h]=[bg,fg].map(c=>luminance(rgb(c))).sort((a,b)=>a-b);
-                        return [bg,(h+.05)/(l+.05)];
-                    });
-                    root.dataset.theme = previous;
-                    return result;
-                }""", theme)
-                assert len({c[0] for c in colors}) == 3 and all(c[1] >= 4.5 for c in colors), (theme, colors)
+            colors = scrollport.evaluate("""el => {
+                const lanes = [...el.querySelectorAll('.lane[data-lane]')].filter(lane => /^[012]$/.test(lane.dataset.lane));
+                const ctx = el.ownerDocument.createElement('canvas').getContext('2d');
+                function rgb(css) {
+                    ctx.clearRect(0,0,1,1); ctx.fillStyle=css; ctx.fillRect(0,0,1,1);
+                    return [...ctx.getImageData(0,0,1,1).data].slice(0,3);
+                }
+                const luminance = rgb => rgb.map(c=>c/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4)
+                  .reduce((a,c,i)=>a+c*[.2126,.7152,.0722][i],0);
+                const result = lanes.map(lane=>{
+                    const bg=getComputedStyle(lane).backgroundColor, fg=getComputedStyle(lane.querySelector('.lanehead')).color;
+                    const [l,h]=[bg,fg].map(c=>luminance(rgb(c))).sort((a,b)=>a-b);
+                    return [bg,(h+.05)/(l+.05)];
+                });
+                return result;
+            }""")
+            assert len({c[0] for c in colors}) == 3 and all(c[1] >= 4.5 for c in colors), colors
             assert scrollport.evaluate('el => { el.style.scrollSnapType = "none"; el.scrollLeft = 128; return el.scrollLeft }') >= 120
             assert box(lane)['x'] < 0 and abs(box(scrollport)['x']) <= 1
             scrollport.evaluate('el => { el.scrollLeft = 0; el.style.removeProperty("scroll-snap-type"); }')
