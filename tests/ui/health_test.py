@@ -21,14 +21,19 @@ def main():
     state['health_rows'] = [
         {'id': 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'kind': 'run',
          'entry_day': (day - timedelta(days=1)).isoformat(),
-         'fields': {'km': 2.01, 'dur': '16:13', 'paceSeconds': 482}, 'revision': 0},
+         'fields': {'km': 2.01, 'dur': '16:13', 'paceSeconds': 482, 'type': 'Дорожка',
+                    'pulse': 149, 'cadence': 163, 'note': 'Беговой комментарий'}, 'revision': 0},
+        {'id': 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'kind': 'food',
+         'entry_day': (day - timedelta(days=1)).isoformat(),
+         'fields': {'meal': 'Овсянка', 'time': '10:00', 'hunger': 5, 'full': 8,
+                    'state': 'Спокойно', 'note': 'Пищевой комментарий'}, 'revision': 0},
     ]
     try:
         with sync_playwright() as pw:
             engine = os.environ.get('HEALTH_BROWSER', 'chromium')
             options = {'executable_path': os.environ['CHROME']} if engine == 'chromium' and os.environ.get('CHROME') else {}
             browser = getattr(pw, engine).launch(**options)
-            owner = browser.new_page(viewport={'width': 390, 'height': 844},
+            owner = browser.new_page(viewport={'width': int(os.environ.get('HEALTH_WIDTH', '390')), 'height': 844},
                                      screen={'width': 390, 'height': 906}, is_mobile=True, has_touch=True, timezone_id='UTC')
             if os.environ.get('HEALTH_STANDALONE'):
                 owner.add_init_script("Object.defineProperty(navigator, 'standalone', {value: true})")
@@ -46,11 +51,14 @@ def main():
               const bounds = main.getBoundingClientRect();
               const padding = parseFloat(getComputedStyle(main).paddingBottom);
               return getComputedStyle(main).overflowY === 'hidden' &&
-                Math.abs(frame.bottom - bounds.bottom + padding) <= 1 &&
+                Math.abs(frame.bottom - bounds.bottom) <= 1 &&
                 frame.top >= bounds.top && bounds.bottom <= innerHeight + 1 &&
                 main.scrollHeight <= main.clientHeight + 1;
             }""")
+            expect(frame.locator('html')).to_have_attribute('style', re.compile(r'--journal-safe-bottom: *[0-9]+px'))
             assert frame.locator('html').evaluate('el => getComputedStyle(el).overscrollBehaviorY') == 'none'
+            safe_bottom = owner.locator('.sh-main').evaluate('el => parseFloat(getComputedStyle(el).paddingBottom)')
+            assert frame.locator('.frame').evaluate('el => parseFloat(getComputedStyle(el).paddingBottom)') >= safe_bottom + 20
 
             # Simulate Moscow midnight on a device with a different time zone.
             frame.get_by_role('button', name='Вкладки', exact=True).click()
@@ -97,6 +105,24 @@ def main():
             expect(frame.locator('#block-run table')).to_have_count(0)
             frame.get_by_role('button', name='История', exact=True).click()
             expect(frame.locator('#block-run table')).to_have_count(1)
+            for journal, immediately_visible, all_fields in (
+                ('run', ['Дата', 'Км', 'Время', 'Темп/км'], ['Тип', 'Пульс', 'Каденс', 'Комментарий']),
+                ('food', ['Когда', 'Что ел', 'Голод до', 'Сытость после'], ['Состояние', 'Комментарий']),
+            ):
+                wrap = frame.locator(f'#block-{journal} .table-wrap')
+                expect(frame.locator(f'#block-{journal} .table-hint')).to_be_visible()
+                assert wrap.evaluate('el => el.scrollWidth > el.clientWidth')
+                for label in immediately_visible:
+                    head = wrap.get_by_role('columnheader', name=label, exact=True)
+                    assert head.evaluate('''th => {
+                      const right = th.closest('.table-wrap').getBoundingClientRect().right;
+                      return th.getBoundingClientRect().right <= right + 1;
+                    }'''), label
+                for label in all_fields:
+                    expect(wrap.get_by_role('columnheader', name=label, exact=True)).to_be_visible()
+                assert wrap.evaluate('el => { el.scrollLeft = el.scrollWidth; return el.scrollLeft > 0; }')
+            expect(frame.locator('#block-run .table-wrap')).to_contain_text('Беговой комментарий')
+            expect(frame.locator('#block-food .table-wrap')).to_contain_text('Пищевой комментарий')
             assert frame.locator('html').evaluate('''() => {
               const scroll = document.scrollingElement;
               const bottom = scroll.scrollHeight - scroll.clientHeight;
@@ -190,7 +216,7 @@ def main():
             dashboard.get_by_role('button', name='Открыть дневники здоровья').click()
             expect(frame.locator('#block-weight')).to_be_visible()
             assert state['revision'] == 0 and not errors, errors
-            partner = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+            partner = browser.new_page(viewport={'width': int(os.environ.get('HEALTH_WIDTH', '390')), 'height': 844}, is_mobile=True, has_touch=True)
             mock(partner, PARTNER, state)
             login(partner, url)
             expect(partner.get_by_role('link', name='Здоровье')).to_have_count(0)
