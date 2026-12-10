@@ -168,7 +168,8 @@ def calendar_flows_into_deeds(phone, url):
     phone.goto(url+'#/s/deeds')
     board=phone.frame_locator('iframe[title="Дела"]')
     expect(board.locator('[data-lane="3"]')).to_have_count(0)
-    board.get_by_role('button',name='Показать сделанное и архив').click()
+    board.get_by_role('button',name='Видимость колонок',exact=True).click()
+    board.locator('#column-options').get_by_role('checkbox',name='Сделано',exact=True).check()
     expect(board.locator(f'[data-lane="3"] [data-drag-task="{task_id}"]')).to_have_count(1)
     assert sum(t.get('calendarEventId')=='all-day' for t in state['state']['tasks'])==1
     assert legacy['revision']==0
@@ -437,7 +438,7 @@ def kanban_links_and_history(page,url):
     expect(page).to_have_url(url+'#/s/dashboard')
     jump(82)
     expect(done.locator('[data-drag-task="82"]')).to_have_count(1)
-    expect(archive).to_have_count(1)
+    expect(archive).to_have_count(0)
     assert state['revision']==0, 'Temporary history reveal must not save a preference'
 
     page.goto(url+'#/s/deeds/card_83')
@@ -447,28 +448,49 @@ def kanban_links_and_history(page,url):
     expect(archive.locator('[data-drag-task="83"]')).not_to_have_attribute('draggable','true')
     page.goto(url+'#/s/deeds')
     board.get_by_role('button',name='Рабочий канбан',exact=True).click()
-    toggle=board.locator('[data-act=kanbanhistory]')
-    expect(toggle).to_have_text('Показать сделанное и архив')
+    eye=board.get_by_role('button',name='Видимость колонок',exact=True)
+    expect(eye).to_be_visible()
+    assert abs(eye.bounding_box()['y']-board.locator('#view-more').bounding_box()['y']) < 2
     expect(done).to_have_count(0)
     expect(archive).to_have_count(0)
+    eye.click()
+    menu=board.locator('#column-options')
+    backlog=menu.get_by_role('checkbox',name='Бэклог',exact=True)
+    done_box=menu.get_by_role('checkbox',name='Сделано',exact=True)
+    archive_box=menu.get_by_role('checkbox',name='Архив',exact=True)
+    expect(backlog).to_be_checked()
+    expect(done_box).not_to_be_checked()
+    expect(archive_box).not_to_be_checked()
     with page.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
-        toggle.click()
-    assert state['state']['kanbanHistory'] is True
+        done_box.check()
+    expect(eye).to_have_attribute('aria-expanded','true')
     expect(done).to_have_count(1)
+    expect(archive).to_have_count(0)
+    with page.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
+        backlog.uncheck()
+    expect(board.locator('[data-lane="0"]')).to_have_count(0)
+    with page.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
+        archive_box.check()
     expect(archive.locator('[data-drag-task="83"]')).to_have_count(1)
+    assert state['state']['views'][0]['laneVisibility'] == {'3':True,'0':False,'archive':True}
+    archive_box.press('Escape')
+    expect(eye).to_be_focused()
+    expect(menu).to_be_hidden()
     board.get_by_role('button',name='Таблица',exact=True).click()
-    expect(toggle).to_have_count(0)
+    expect(eye).to_be_hidden()
     expect(board.get_by_role('button',name='Готовая задача',exact=True)).to_have_count(1)
     page.reload()
     board.get_by_role('button',name='Рабочий канбан',exact=True).click()
-    expect(toggle).to_have_text('Скрыть сделанное и архив')
+    eye.click()
+    expect(backlog).not_to_be_checked()
+    expect(done_box).to_be_checked()
+    expect(archive_box).to_be_checked()
     with page.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
-        toggle.click()
-    assert state['state']['kanbanHistory'] is False
-    expect(done).to_have_count(0)
+        archive_box.uncheck()
+    expect(done).to_have_count(1)
     expect(archive).to_have_count(0)
     assert [t['id'] for t in state['state']['tasks']]==[81,82,*range(90,112),83,84]
-    print('Dashboard → Kanban identity, target focus/reveal, persisted history, table unchanged: PASS')
+    print('Dashboard → Kanban identity, target reveal, independent persisted columns, table unchanged: PASS')
 
 
 def plan_rollover(page, url):
@@ -590,8 +612,10 @@ def main():
                 step.check()
             expect(dash.locator('#finished-day')).to_have_attribute('open','')
             expect(dash.locator('#finished-day [data-dash-card="7"]')).to_be_visible()
+            board.get_by_role('button',name='Видимость колонок',exact=True).click()
             with mac.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
-                board.get_by_role('button',name='Показать сделанное и архив').click()
+                board.locator('#column-options').get_by_role('checkbox',name='Сделано',exact=True).check()
+            board.get_by_role('button',name='Видимость колонок',exact=True).click()
             expect(board.locator('[data-lane="3"] [data-drag-task="7"]')).to_be_attached(timeout=15000)
             mac.reload()
             board=mac.frame_locator('iframe[title="Дела"]')
