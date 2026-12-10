@@ -5,7 +5,10 @@ import { FullError, FullLoading } from '../../components/Feedback'
 import { href } from '../../lib/router'
 import { supabase } from '../../lib/supabase'
 import { NotFoundPage } from '../section/NotFoundPage'
-import template from './dashboard.html?raw'
+import { pairedFrame, type Appearance } from '../../lib/appearance'
+import rawTemplate from './dashboard.html?raw'
+
+const template = pairedFrame(rawTemplate)
 
 type DashboardData = {
   snapshot: Record<string, unknown>
@@ -17,7 +20,7 @@ type Result = DashboardData | 'denied' | 'error' | undefined
 const saveError = 'Не удалось сохранить. Нажми «Повторить» или продолжи редактирование.'
 const conflictError = 'Дашборд изменился в другом окне. Обнови страницу, чтобы загрузить актуальные данные.'
 
-export function DashboardPage({ userId, name, dark }: { userId: string; name: string; dark: boolean }) {
+export function DashboardPage({ userId, name, appearance }: { userId: string; name: string; appearance: Appearance }) {
   const iframe = useRef<HTMLIFrameElement>(null)
   const [result, setResult] = useState<Result>()
   const [attempt, setAttempt] = useState(0)
@@ -85,8 +88,8 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
   }, [result])
 
   useEffect(() => {
-    port.current?.postMessage({ type: 'theme', dark })
-  }, [dark])
+    port.current?.postMessage({ type: 'theme', appearance })
+  }, [appearance])
 
   async function flush() {
     if (saving.current || conflict.current || !pending.current) return
@@ -205,7 +208,7 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
     }
     const snapshot = { ...data.snapshot, sleep: [], weight: [], run: [], food: [], events: [] }
     // A sandboxed srcdoc has an opaque origin. Transfer only to this frame's window.
-    target.postMessage({ type: 'dashboard:init', snapshot, state: data.state, name, dark, blockOrder: validOrder(order) ? order : null }, '*', [channel.port2])
+    target.postMessage({ type: 'dashboard:init', snapshot, state: data.state, name, appearance, blockOrder: validOrder(order) ? order : null }, '*', [channel.port2])
     setFrameOverlay(false)
     setDeedsOverlay(false)
     setDashboardPort(channel.port1)
@@ -227,7 +230,7 @@ export function DashboardPage({ userId, name, dark }: { userId: string; name: st
         <a className="sh-dashboard-back" href={href('/')}>← Разделы</a>
         <h1 className="sh-page-title">Мой дашборд</h1>
       </header>
-      {embedded && <Pilot userId={userId} dark={dark} mode="dashboard" embedded={embedded} />}
+      {embedded && <Pilot userId={userId} appearance={appearance} mode="dashboard" embedded={embedded} />}
       <iframe
         ref={iframe}
         title="Мой дашборд"

@@ -19,7 +19,7 @@ mkdir -p site
 cp docs/*.js tests/ui/tilda-sim.html site/
 
 failed=0
-for suite in startup_test.py ui_test.py products_test.py films_test.py dashboard_test.py deeds_test.py health_test.py dashboard_order_test.py mobile_header_test.py; do
+for suite in appearance_test.py startup_test.py ui_test.py products_test.py films_test.py dashboard_test.py deeds_test.py health_test.py dashboard_order_test.py mobile_header_test.py; do
   printf '\n== %s ==\n' "$suite"
   if ! python3 "tests/ui/$suite"; then
     failed=1

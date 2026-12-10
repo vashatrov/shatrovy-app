@@ -1,7 +1,8 @@
-import { Component, lazy, Suspense, useEffect, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useEffect, useLayoutEffect, type ReactNode } from 'react'
 import { useFamily } from './useFamily'
 import { useRoute } from '../lib/router'
 import { useTheme } from '../lib/theme'
+import { applyAppearance } from '../lib/appearance'
 import { LoginPage } from '../features/auth/LoginPage'
 import { FullError, FullLoading, NoAccess, type LoadingLayout } from '../components/Feedback'
 import { Shell } from '../components/Shell'
@@ -32,9 +33,12 @@ export function App({ root }: { root: HTMLElement }) {
     route.name === 'section' && route.key === 'deeds' ? 'board' :
     route.name === 'section' && (route.key === 'health' || route.key === 'dashboard') ? route.key : 'list'
 
-  useEffect(() => {
-    root.dataset.theme = theme.dark ? 'dark' : 'light'
-  }, [root, theme.dark])
+  useLayoutEffect(() => {
+    applyAppearance(root, theme.appearance)
+    const page = root.ownerDocument.documentElement
+    page.style.setProperty('--sh-safe-canvas', theme.appearance.colors.bg)
+    return () => { page.style.removeProperty('--sh-safe-canvas') }
+  }, [root, theme.appearance])
 
   // При смене экрана прокрутка к началу.
   useEffect(() => {
@@ -51,16 +55,16 @@ export function App({ root }: { root: HTMLElement }) {
   switch (route.name) {
     case 'home': page = <HomePage householdName={family.householdName} myName={family.me.displayName} userId={family.me.userId} />; break
     case 'search': page = <SearchPage />; break
-    case 'profile': page = <ProfilePage family={family} theme={theme.choice} onTheme={theme.setChoice} />; break
+    case 'profile': page = <ProfilePage family={family} theme={theme.choice} onTheme={theme.setChoice} appearance={theme.appearance.palette} accent={theme.accent} onAccent={theme.setAccent} />; break
     case 'section':
       if (route.key === 'dashboard' && !route.sub) {
-        page = <DashboardPage key={family.me.userId} userId={family.me.userId} name={family.me.displayName} dark={theme.dark} />
+        page = <DashboardPage key={family.me.userId} userId={family.me.userId} name={family.me.displayName} appearance={theme.appearance} />
       } else if (route.key === 'health' && (!route.sub || ['food', 'weight', 'sleep', 'run'].includes(route.sub))) {
-        page = <HealthPage key={family.me.userId} userId={family.me.userId} journal={route.sub} />
+        page = <HealthPage key={family.me.userId} userId={family.me.userId} journal={route.sub} appearance={theme.appearance} />
       } else if (route.key === 'deeds' && (!route.sub || /^card_[1-9]\d{0,15}$/.test(route.sub))) {
         const target = route.sub ? Number(route.sub.slice(5)) : undefined
         page = target !== undefined && !Number.isSafeInteger(target) ? <NotFoundPage /> :
-          <Pilot key={family.me.userId + ':' + (target ?? '')} userId={family.me.userId} dark={theme.dark} mode="deeds" targetTask={target} />
+          <Pilot key={family.me.userId + ':' + (target ?? '')} userId={family.me.userId} appearance={theme.appearance} mode="deeds" targetTask={target} />
       } else if (route.key === 'products') {
         page = <ProductsPage family={family} sub={route.sub} />
       } else if (route.key === 'storage' && (!route.sub || route.sub === 'places' || route.sub === 'archive')) {

@@ -138,6 +138,39 @@ html,body{overscroll-behavior-y:none}
  .table-wrap[data-wide-journal="food"] :is(.third-cell,.score-cell){width:55px}
  .table-wrap[data-wide-journal="food"] .state-cell{width:150px}
 }
+
+:root[data-appearance] {--bg:var(--ui-bg);--paper:var(--ui-card);--fg:var(--ui-text);--dim:var(--ui-muted);--line:var(--ui-line);
+ --accent:var(--ui-accent);--dark:var(--ui-accent);
+ --health-hunger:light-dark(#85501F,#E5AD6A); --health-full:light-dark(#356645,#9ED5AA);
+ --health-sleep:light-dark(#3E5F9B,#8BACEE); --health-run:light-dark(#82476D,#E69CCD);
+}
+:root[data-theme=light] {color-scheme:light}
+:root[data-appearance] :is(.preview-scroll,[data-preview=phone] .preview-scroll,.preview-canvas) {background:var(--bg)}
+:root[data-appearance] :is(.card,dialog,.metric,.plot,.log){background:var(--paper);color:var(--fg);border-color:var(--line)}
+:root[data-appearance] .card{border-radius:28px}
+:root[data-appearance] :is(.plot,.log,.metric){border-radius:16px}
+:root[data-appearance] :is(.eyebrow,.banner,.banner b,.plot .chart-foot,.edit,.table-wrap .detail-arrow){color:var(--dim)}
+:root[data-appearance] :is(.tabs,.period,.health-tabs,.day input,.soft,.close,.inputs input,.inputs textarea,.inputs select,.type button,.wizard-choice button,.scale-grid button,.wizard-summary,.detail-list div,th){background:var(--ui-field);color:var(--fg);border-color:var(--line)}
+:root[data-appearance] :is(.tabs,.period,.health-tabs) button:not([aria-pressed=true]){color:var(--dim)}
+:root[data-appearance] :is(.tabs,.period,.health-tabs,.type,.wizard-choice,.scale-grid) button[aria-pressed=true],:root[data-appearance] :is(.save,.primary,.toast){background:var(--ui-accent);color:var(--ui-on);border-color:var(--ui-accent)}
+:root[data-appearance] :is(button,input,textarea,select):focus-visible {outline-color:var(--ui-accent)}
+:root[data-appearance] .health-title .icon-add{background:transparent;color:var(--ui-on)}
+:root[data-appearance] .health-title .icon-add::before{background:var(--ui-accent)}
+:root[data-appearance] .wizard-progress{background:var(--ui-line)}
+:root[data-appearance] .wizard-progress i{background:var(--ui-accent)}
+:root[data-appearance] .table-wrap{scrollbar-color:var(--ui-muted) var(--ui-card)}
+:root[data-appearance] :is(td,th){border-color:var(--line)}
+:root[data-appearance] tr:nth-child(even) td{background:var(--paper)}
+:root[data-appearance] tr:is(:hover,.highlight) td{background:var(--ui-field)}
+:root[data-appearance] :is(.chart [data-point]:focus,.food-chart .plot-point:focus){stroke:var(--ui-text)!important}
+:root[data-appearance] .chart path[stroke-dasharray="3 4"]{stroke:var(--ui-line)}
+:root[data-appearance] .chart-legend i{border-color:var(--health-hunger)}
+:root[data-appearance] .chart-legend span:last-child i{border-color:var(--health-full)}
+:root[data-appearance] .wizard-error{color:light-dark(#873A2B,#FFB4A5)}
+:root[data-theme=light] .weight{background:#E1EFE5;color:#2B563E}
+:root[data-theme=light] .sleep{background:#E4EDF7;color:#29496D}
+:root[data-theme=light] .food{background:#F7ECD4;color:#614007}
+:root[data-theme=light] .run{background:#F0E7F0;color:#663C59}
 </style></head>
 <body><div class="preview-canvas"><main class="frame">
 <section id="health"><div class="intro health-intro"><p class="eyebrow">Личное пространство</p><div class="health-title"><h1>Здоровье</h1><button class="primary icon-add" type="button" data-add aria-label="Добавить запись" title="Добавить запись"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12m-6-6v12"/></svg></button></div><p class="lead">Бег, вес, сон и питание</p></div>
@@ -156,7 +189,7 @@ html,body{overscroll-behavior-y:none}
 const $=q=>document.querySelector(q);
 
 
-const kinds={weight:['Вес','Динамика веса','Замеры за выбранный период','кг','#86b592','<path d="M4 5h16l1 14H3L4 5Z"/><path d="M8 9a4 4 0 0 1 8 0m-4 0 2-2"/>'],sleep:['Сон','Продолжительность сна','Ночь относится к дате пробуждения','ч','#8bacee','<path d="M20 15.8A8 8 0 0 1 8.2 4 8.2 8.2 0 1 0 20 15.8Z"/>'],food:['Питание','Голод и сытость','Средняя оценка за день, по шкале от 0 до 10','балл.','#e5ad6a','<path d="M5 4v5a3 3 0 0 0 6 0V4M8 4v16m10 0V4c-3 2-4 4-4 8h4"/>'],run:['Бег','Дистанция пробежек','Километры по дням. Пульс и каденс в записи.','км','#e69ccd','<circle cx="16" cy="5" r="2"/><path d="m6 11 4-3 4 2 2 4h4m-7-4-3 5-5 3m5-3 4 2 2 3"/>']};
+const kinds={weight:['Вес','Динамика веса','Замеры за выбранный период','кг','var(--ui-accent,#86b592)','<path d="M4 5h16l1 14H3L4 5Z"/><path d="M8 9a4 4 0 0 1 8 0m-4 0 2-2"/>'],sleep:['Сон','Продолжительность сна','Ночь относится к дате пробуждения','ч','var(--health-sleep,#8bacee)','<path d="M20 15.8A8 8 0 0 1 8.2 4 8.2 8.2 0 1 0 20 15.8Z"/>'],food:['Питание','Голод и сытость','Средняя оценка за день, по шкале от 0 до 10','балл.','#e5ad6a','<path d="M5 4v5a3 3 0 0 0 6 0V4M8 4v16m10 0V4c-3 2-4 4-4 8h4"/>'],run:['Бег','Дистанция пробежек','Километры по дням. Пульс и каденс в записи.','км','var(--health-run,#e69ccd)','<circle cx="16" cy="5" r="2"/><path d="m6 11 4-3 4 2 2 4h4m-7-4-3 5-5 3m5-3 4 2 2 3"/>']};
 const data=[];
 const demoDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'}).format(new Date());
 const from=(days,origin=day)=>{const a=new Date(origin+'T12:00:00Z');a.setUTCDate(a.getUTCDate()+days);return a.toISOString().slice(0,10)};
@@ -200,12 +233,14 @@ let parentPort,pendingSave=null,requestCounter=0;
 window.addEventListener('message',function init(event){
  if(event.source!==parent||event.data?.type!=='health:init'||!event.ports[0])return;
  window.removeEventListener('message',init);parentPort=event.ports[0];
+ syncAppearance(event.data.appearance);
  const p=event.data.preferences;
  if(p){if(['overview','tabs'].includes(p.layout))journalLayout=p.layout;if(kindList.includes(p.journal))current=activeJournal=p.journal;}
  if(kindList.includes(event.data.journal)){journalLayout='tabs';current=activeJournal=event.data.journal;directedJournal=true;}
  if(Array.isArray(event.data.entries))data.splice(0,data.length,...event.data.entries);
  if(/^\d{4}-\d{2}-\d{2}$/.test(event.data.day))day=event.data.day;
  parentPort.onmessage=({data:r})=>{
+  if(r?.type==='theme'){syncAppearance(r.appearance);return;}
   if(r?.type==='viewport'&&[r.top,r.bottom,r.height,r.safeBottom].every(Number.isFinite)){
    const css=document.documentElement.style;
    css.setProperty('--journal-clip-top',r.top+'px');
@@ -263,7 +298,7 @@ function scoreScale(values,{minimum=-Infinity,maximum=Infinity,minStep=.1}={}){
  return {lo,hi,ticks};
 }
 function foodChart(){
- const range=ranges.food, cols=[['hunger','Голод до','#e5ad6a'],['full','Сытость после','#9ed5aa']];
+ const range=ranges.food, cols=[['hunger','Голод до','var(--health-hunger,#e5ad6a)'],['full','Сытость после','var(--health-full,#9ed5aa)']];
  const dates=Array.from({length:range},(_,i)=>from(i-range+1,day));
  const vals=dates.map((d,i)=>{const a=journal('food',d);return {d,i,score:cols.map(([k])=>{
   const v=a.map(r=>r[k]).filter(x=>x!=null&&x!==''&&Number.isFinite(Number(x))).map(Number);

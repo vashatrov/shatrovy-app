@@ -2,15 +2,11 @@ import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { APP_VERSION } from '../../lib/config'
 import type { Family } from '../../app/useFamily'
-import type { ThemeChoice } from '../../lib/theme'
+import { ACCENTS, THEMES, type Accent, type Palette, type ThemeChoice } from '../../lib/appearance'
 
-const THEMES: { value: ThemeChoice; label: string }[] = [
-  { value: 'system', label: 'Системная' },
-  { value: 'light', label: 'Светлая' },
-  { value: 'dark', label: 'Тёмная' },
-]
+type Props = { family: Family; theme: ThemeChoice; onTheme: (t: ThemeChoice) => void; appearance: Palette; accent: Accent; onAccent: (a: Accent) => void }
 
-export function ProfilePage({ family, theme, onTheme }: { family: Family; theme: ThemeChoice; onTheme: (t: ThemeChoice) => void }) {
+export function ProfilePage({ family, theme, onTheme, appearance, accent, onAccent }: Props) {
   const [busy, setBusy] = useState(false)
     return (
     <div className="sh-page">
@@ -31,7 +27,7 @@ export function ProfilePage({ family, theme, onTheme }: { family: Family; theme:
       <section className="sh-card sh-stack">
         <fieldset className="sh-fieldset">
           <legend className="sh-label">Тема</legend>
-          <div className="sh-segment" role="radiogroup">
+          <div className="sh-segment sh-theme-grid">
             {THEMES.map((t) => (
               <label key={t.value} className="sh-segment-item" data-checked={theme === t.value || undefined}>
                 <input type="radio" name="sh-theme" value={t.value} checked={theme === t.value} onChange={() => onTheme(t.value)} />
@@ -39,6 +35,20 @@ export function ProfilePage({ family, theme, onTheme }: { family: Family; theme:
               </label>
             ))}
           </div>
+        </fieldset>
+        <fieldset className="sh-fieldset">
+          <legend className="sh-label">Акцентный цвет</legend>
+          <div className="sh-accent-grid">
+            {(Object.keys(ACCENTS) as Accent[]).map((value) => {
+              const option = ACCENTS[value]
+              return <label className="sh-accent-option" key={value} data-checked={accent === value || undefined}>
+                <input type="radio" name="sh-accent" value={value} checked={accent === value} onChange={() => onAccent(value)} />
+                <span className="sh-accent-swatch" style={{ backgroundColor: option[appearance] }} aria-hidden="true" />
+                <span>{option.label}<small>{option[appearance]}</small></span>
+              </label>
+            })}
+          </div>
+          <p className="sh-muted sh-small">Свой цвет для кнопок и выделений. Цвета статусов не меняются.</p>
         </fieldset>
       </section>
       <button
