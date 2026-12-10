@@ -251,6 +251,11 @@ html[data-integrated] .top,html[data-integrated] .eyebrow,
 html[data-integrated=dashboard] .hero,html[data-integrated=dashboard] .foot{display:none}
 html[data-integrated] .stage{min-height:0}
 html[data-integrated] .page{padding-top:12px;padding-bottom:14px}
+/* Mobile Shell menu sits beside the board's title and +. */
+@media(max-width:620px){
+ html[data-integrated=deeds] .page{padding-top:4px}
+ html[data-integrated=deeds] .hero-title-row{padding-inline-end:52px;min-height:44px}
+}
 html[data-integrated=dashboard] body,html[data-integrated=dashboard] .stage{background:transparent}
 html[data-integrated=dashboard] .page{padding:0;max-width:none}
 html[data-integrated=dashboard] .dash-section:last-child{margin-bottom:0}
@@ -344,8 +349,13 @@ html[data-integrated=dashboard][data-theme=light] :is(body,.stage){background:tr
 .dash-inline-picker #dash-picker-content{min-width:0;padding:10px 0 0}
 .dash-inline-picker #dash-picker-content :is(input[type=search],button.primary){font-size:16px}
 .dash-inline-picker #dash-picker-content .pickrow input{width:17px;min-height:17px;flex:none}
-.dash-title-edit,.dash-theme .dash-step-edit{display:inline-grid;flex:none;width:44px;min-height:44px;place-items:center;padding:0;background:transparent;color:inherit;border-radius:10px}
-.dash-title-edit:hover,.dash-theme .dash-step-edit:hover{background:#8882}
+.dash-title-edit,.dash-step-edit{display:inline-grid;flex:none;width:44px;min-height:44px;place-items:center;padding:0;background:transparent;color:inherit;border-radius:10px}
+.dash-title-edit:hover,.dash-step-edit:hover{background:#8882}
+.task-detail-steps .step-list{padding-inline:0}
+.task-detail-steps .step-row label{min-width:0;min-height:44px;overflow-wrap:anywhere}
+.task-detail-steps .step-row label input{flex:none}
+.task-detail-steps .step-row .mini{flex:none}
+.step-edit-error{color:inherit;font-weight:650}
 .dash-theme .dash-steps-box .step-row label{flex:1;min-width:0;overflow-wrap:anywhere}
 #panel :is(input:not([type=checkbox],[type=radio]),select,textarea){font-size:16px}
 .dash-quick-form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:6px 0 12px;padding:12px;border:1px solid #414141;border-radius:13px;background:#1b1b1b;scroll-margin-block:14px}
@@ -522,7 +532,7 @@ const inputs=(n,value='',type='text',extra='')=>'<input name="'+n+'" type="'+typ
 const check=(n,name,c)=>'<label class="check">'+esc(name)+'<input type="checkbox" name="'+n+'" '+(c?'checked':'')+'></label>';
 const fopts=()=>Object.entries(fields).map(([k,f])=>[k,f.name]);
 let timer;function say(t){const a=$('#toast');a.textContent=t;a.hidden=false;clearTimeout(timer);timer=setTimeout(()=>a.hidden=true,2200)}
-function show(title,note,html,label,save){panel.classList.toggle('phonepanel',phone||window.innerWidth<=620);panel.innerHTML='<form><div class="panelhead"><h2 id="paneltitle">'+esc(title)+'</h2><button class="close" type="button" aria-label="Закрыть">×</button></div><div class="panelbody">'+(note?'<p class="panelnote">'+esc(note)+'</p>':'')+html+'</div><div class="panelactions"><button type="button" class="tool cancel">Отмена</button><button type="submit" class="primary">'+esc(label)+'</button></div></form>';panel.querySelectorAll('.close,.cancel').forEach(b=>b.onclick=()=>panel.close());panel.querySelector('form').onsubmit=e=>{e.preventDefault();if(save(new FormData(e.target))===false)return;if(panel.open)panel.close();render()};if(!panel.open)panel.showModal();panel.querySelectorAll('textarea').forEach(el=>{growNote(el);el.addEventListener('input',()=>growNote(el))})}
+function show(title,note,html,label,save){panel.oncancel=null;panel.classList.toggle('phonepanel',phone||window.innerWidth<=620);panel.innerHTML='<form><div class="panelhead"><h2 id="paneltitle">'+esc(title)+'</h2><button class="close" type="button" aria-label="Закрыть">×</button></div><div class="panelbody">'+(note?'<p class="panelnote">'+esc(note)+'</p>':'')+html+'</div><div class="panelactions"><button type="button" class="tool cancel">Отмена</button><button type="submit" class="primary">'+esc(label)+'</button></div></form>';panel.querySelectorAll('.close,.cancel').forEach(b=>b.onclick=()=>panel.close());panel.querySelector('form').onsubmit=e=>{e.preventDefault();if(save(new FormData(e.target))===false)return;if(panel.open)panel.close();render()};if(!panel.open)panel.showModal();panel.querySelectorAll('textarea').forEach(el=>{growNote(el);el.addEventListener('input',()=>growNote(el))})}
 const goals=[{id:1,title:'Запустить фотобота',closed:false},{id:2,title:'Подготовиться к поездке',closed:false}];
 tasks[3].title='Подготовить референсы для съёмки';tasks[3].goal=1;
 tasks[6].title='Собрать первый урок';tasks[6].goal=1;
@@ -836,28 +846,54 @@ function dashAddStep(id){
  });
  panel.querySelector('[name=step]')?.focus({preventScroll:true});
 }
-function dashEditStep(id,stepId){
+function editStep(id,stepId,inDetails=false){
  const t=materialize(id),s=t&&steps(t).find(x=>x.id===stepId);
  if(!s)return;
- const baseTitle=s.title;
- const changed=()=>{say('Шаг уже изменён в другом окне. Открой его заново.');return false};
- show('Редактировать шаг',t.title,field('Название',inputs('step',baseTitle,'text','required maxlength="100"'))+
-   '<button type="button" class="tool danger" data-delete-step>Удалить шаг</button>','Готово',d=>{
-   const title=d.get('step').trim();if(!title){say('Введи название шага');return false}
-   const latest=materialize(id),step=latest&&steps(latest).find(x=>x.id===stepId);
-   if(!step||step.title!==baseTitle&&step.title!==title)return changed();
-   if(step.title!==title){step.title=title;persist();say('Название шага обновлено')}
- });
- panel.querySelector('[data-delete-step]').onclick=()=>{
-  show('Удалить шаг?',baseTitle,'<p class="panelnote">Остальные шаги останутся. Прогресс пересчитается.</p>','Удалить',()=>{
-   const latest=materialize(id),step=latest&&steps(latest).find(x=>x.id===stepId);
-   if(!step||step.title!==baseTitle)return changed();
-   latest.steps=steps(latest).filter(x=>x.id!==stepId);
-   propagate(latest);persist();say('Шаг удалён');
+ const baseTitle=s.title,detailsScroll=panel.querySelector('.panelbody')?.scrollTop||0;
+ function backToDetails(){
+  render(false);taskDetails(byId(id));
+  panel.querySelector('.panelbody').scrollTop=detailsScroll;
+  (panel.querySelector('[data-panel-act=editstep][data-step-id="'+stepId+'"]')||
+    panel.querySelector('[data-panel-act=addstep]'))?.focus({preventScroll:true});
+  return false;
+ }
+ function editorBack(action, showArrow=false){
+  const close=panel.querySelector('.close');
+  if(showArrow){close.textContent='‹';close.setAttribute('aria-label','Назад к карточке')}
+  close.onclick=action;panel.querySelector('.cancel').onclick=action;
+  panel.oncancel=e=>{e.preventDefault();action()};
+ }
+ function changed(error){
+  error.textContent='Шаг уже изменён в другом окне. Вернись к списку шагов и открой его заново.';
+  return false;
+ }
+ function openEditor(value=baseTitle){
+  show('Редактировать шаг',t.title,field('Название',inputs('step',value,'text','required maxlength="100"'))+
+    '<p class="step-edit-error" role="alert"></p><button type="button" class="tool danger" data-delete-step>Удалить шаг</button>','Готово',d=>{
+    const title=d.get('step').trim(),error=panel.querySelector('.step-edit-error');
+    if(!title){error.textContent='Введи название шага.';return false}
+    const latest=materialize(id),step=latest&&steps(latest).find(x=>x.id===stepId);
+    if(!step||step.title!==baseTitle&&step.title!==title)return changed(error);
+    if(step.title!==title){step.title=title;persist();say('Название шага обновлено')}
+    return inDetails?backToDetails():true;
   });
-  panel.querySelector('.cancel').onclick=()=>dashEditStep(id,stepId);
- };
- panel.querySelector('[name=step]')?.focus({preventScroll:true});
+  const input=panel.querySelector('[name=step]');
+  panel.querySelector('[data-delete-step]').onclick=()=>{
+   const value=input.value;
+   show('Удалить шаг?',baseTitle,'<p class="panelnote">Остальные шаги останутся. Прогресс пересчитается.</p><p class="step-edit-error" role="alert"></p>','Удалить',()=>{
+    const latest=materialize(id),step=latest&&steps(latest).find(x=>x.id===stepId);
+    if(!step||step.title!==baseTitle)return changed(panel.querySelector('.step-edit-error'));
+    latest.steps=steps(latest).filter(x=>x.id!==stepId);
+    propagate(latest);persist();say('Шаг удалён');
+    return inDetails?backToDetails():true;
+   });
+   editorBack(()=>openEditor(value));
+   panel.querySelector('.cancel').focus({preventScroll:true});
+  };
+  if(inDetails)editorBack(backToDetails,true);
+  input.focus({preventScroll:true});
+ }
+ openEditor();
 }
 function dashboardMarkup(){
  const day=todayDate(),calendarDay=relDate(),active=tasks.filter(isActive),inDay=active.filter(t=>t.planned===day);
@@ -957,7 +993,18 @@ function statusMove(t,status,other=null){if(!t)return;t=materialize(t.id);
  if(status!==3&&status!==canceledStatus&&t.status===3&&steps(t).length){show('Вернуть задачу?','Чтобы открыть завершённую задачу, сниму галочку с последнего шага. Остальные отметки останутся.','','Вернуть задачу',commit);return false}
  commit();return true
 }
-function stepList(t, mode='board'){const edit=mode==='detail',dashboard=mode==='dashboard';return '<div class="step-list">'+steps(t).map((s,i)=>'<div class="step-row" data-step="'+s.id+'" data-task="'+t.id+'" draggable="true"><label><input type="checkbox" data-task="'+t.id+'" data-toggle-step="'+s.id+'" '+(s.done?'checked':'')+'><span>'+esc(s.title)+'</span></label>'+(edit?'<button type="button" class="mini" data-panel-act="up" data-task="'+t.id+'" data-step-id="'+s.id+'" aria-label="Поднять шаг" '+(i===0?'disabled':'')+'>↑</button><button type="button" class="mini" data-panel-act="down" data-task="'+t.id+'" data-step-id="'+s.id+'" aria-label="Опустить шаг" '+(i===steps(t).length-1?'disabled':'')+'>↓</button>':'')+(dashboard?'<button type="button" class="dash-step-edit" data-act="dashstepedit" data-id="'+t.id+'" data-key="'+s.id+'" aria-label="Редактировать шаг: '+esc(s.title)+'" title="Редактировать шаг">'+navIcon('edit')+'</button>':'')+'</div>').join('')+(steps(t).length?'':'<p class="panelnote">Пока нет шагов.</p>')+(edit?'<button type="button" class="tool" data-panel-act="addstep" data-task="'+t.id+'">＋ Добавить шаг</button>':'')+'</div>'}
+function stepList(t,mode='board'){
+ const detail=mode==='detail',dashboard=mode==='dashboard';
+ const activeSteps=steps(t);
+ return '<div class="step-list">'+activeSteps.map((s,i)=>{
+  const change=detail?'data-panel-act="editstep" data-task="'+t.id+'" data-step-id="'+s.id+'"':
+    'data-act="dashstepedit" data-id="'+t.id+'" data-key="'+s.id+'"';
+  const edit=(detail||dashboard)?'<button type="button" class="dash-step-edit" '+change+' aria-label="Редактировать шаг: '+esc(s.title)+'" title="Редактировать шаг">'+navIcon('edit')+'</button>':'';
+  const move=detail?'<button type="button" class="mini" data-panel-act="up" data-task="'+t.id+'" data-step-id="'+s.id+'" aria-label="Поднять шаг" '+(i===0?'disabled':'')+'>↑</button><button type="button" class="mini" data-panel-act="down" data-task="'+t.id+'" data-step-id="'+s.id+'" aria-label="Опустить шаг" '+(i===activeSteps.length-1?'disabled':'')+'>↓</button>':'';
+  return '<div class="step-row" data-step="'+s.id+'" data-task="'+t.id+'" draggable="true"><label><input type="checkbox" data-task="'+t.id+'" data-toggle-step="'+s.id+'" '+(s.done?'checked':'')+'><span>'+esc(s.title)+'</span></label>'+edit+move+'</div>';
+ }).join('')+(activeSteps.length?'':'<p class="panelnote">Пока нет шагов.</p>')+
+  (detail?'<button type="button" class="tool" data-panel-act="addstep" data-task="'+t.id+'">＋ Добавить шаг</button>':'')+'</div>';
+}
 
 
 const goalStepsClosed=new Set(Array.isArray(archive?.goalStepsClosed)?archive.goalStepsClosed:[]);
@@ -1196,6 +1243,7 @@ panel.addEventListener('click',e=>{const b=e.target.closest('[data-panel-act]');
    return
  }
  if(k==='taskvalue'){taskValueEditor(t.id,b.dataset.taskField);return}
+ if(k==='editstep'){editStep(t.id,+b.dataset.stepId,true);return}
  if(k==='up'||k==='down'){const i=steps(t).findIndex(s=>s.id===+b.dataset.stepId);reorderStep(t,i,i+(k==='up'?-1:1));return}
  if(k==='addstep'){const draft=collectDraft();show('Новый шаг','Шаг появится внутри задачи «'+t.title+'».',field('Название',inputs('s','','text','required maxlength="100"')),'Добавить',d=>{
  const title=d.get('s').trim();if(!title){say('Введи название шага');return false}
@@ -1307,7 +1355,7 @@ function act(k,id,key){const v=vs(); if(k==='view'){goalsMode=false;view=id;rend
  if(k==='dashsteps'){if(dashStepsClosed.has(id))dashStepsClosed.delete(id);else dashStepsClosed.add(id);persist();render(false);document.querySelector('[data-dash-card="'+id+'"] .dash-steps-toggle')?.focus({preventScroll:true});return}
  if(k==='dashaddstep'){dashAddStep(id);return}
  if(k==='dashtitle'){dashEditTitle(id);return}
- if(k==='dashstepedit'){dashEditStep(id,Number(key));return}
+ if(k==='dashstepedit'){editStep(id,Number(key));return}
  if(k==='dashexpand'){if(dashOpen.has(id))dashOpen.delete(id);else dashOpen.add(id);render(false);document.querySelector('[data-act=dashexpand][data-id="'+id+'"]')?.focus({preventScroll:true});return}
  if(['plan','unplan','starttoday','donetoday'].includes(k)){const t=materialize(id);if(!t)return;if(k==='plan'||k==='unplan'){setPlan(t,k==='plan');return}if(isActive(t))statusMove(t,k==='starttoday'?2:3);return}
 

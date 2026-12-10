@@ -317,6 +317,82 @@ def quick_today(page, url):
     print('Quick Today: direct input, separate inline picker, shared titles and steps, 16px controls: PASS')
 
 
+def full_task_step_editing(page, url):
+    state={'state':{},'revision':0}
+    pilot_mock(page, OWNER, state)
+    login(page, url)
+    page.set_default_timeout(7000)
+    page.get_by_role('link', name='Дела', exact=True).click()
+    board=page.frame_locator('iframe[title="Дела"]')
+    card=board.locator('[data-drag-task="7"]')
+    panel=board.locator('#panel')
+    def task():
+        return next(t for t in state['state']['tasks'] if t['id']==7)
+    def save():
+        return page.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok)
+    with save():
+        card.locator('[data-act=plan]').click()
+    card.locator('.card').click()
+    expect(panel.get_by_role('heading', name='Собрать первый урок')).to_be_visible()
+
+    # The full-card edit control sits next to the existing arrows and checkbox.
+    row=panel.locator('[data-step="101"]')
+    edit=row.get_by_role('button',name='Редактировать шаг: Написать план',exact=True)
+    expect(row.get_by_role('button',name='Опустить шаг')).to_be_enabled()
+    expect(row.get_by_role('checkbox')).to_be_checked()
+    edit.click()
+    field=panel.get_by_label('Название',exact=True)
+    expect(field).to_be_focused()
+    assert field.evaluate('(input) => getComputedStyle(input).fontSize')=='16px'
+    field.fill('Не сохранять')
+    panel.get_by_role('button',name='Назад к карточке').click()
+    expect(edit).to_be_focused()
+    edit.click()
+    expect(field).to_have_value('Написать план')
+    field.fill('Уточнить план урока')
+    with save():
+        panel.get_by_role('button',name='Готово').click()
+    expect(row.get_by_role('button',name='Редактировать шаг: Уточнить план урока')).to_be_visible()
+    assert task()['steps'][0]=={'id':101,'title':'Уточнить план урока','done':True}
+
+    with save():
+        row.get_by_role('button',name='Опустить шаг').click()
+    assert [s['id'] for s in task()['steps']]==[102,101,103]
+    removable=panel.locator('[data-step="102"]')
+    with save():
+        removable.get_by_role('checkbox').uncheck()
+    assert not task()['steps'][0]['done']
+    removable.get_by_role('button',name='Редактировать шаг: Снять примеры',exact=True).click()
+    panel.get_by_role('button',name='Удалить шаг',exact=True).click()
+    expect(panel.get_by_role('heading',name='Удалить шаг?')).to_be_visible()
+    panel.get_by_role('button',name='Отмена',exact=True).click()
+    expect(field).to_have_value('Снять примеры')
+    assert [s['id'] for s in task()['steps']]==[102,101,103]
+    panel.get_by_role('button',name='Удалить шаг',exact=True).click()
+    with save():
+        panel.get_by_role('button',name='Удалить',exact=True).click()
+    expect(panel.get_by_role('heading',name='Собрать первый урок')).to_be_visible()
+    expect(removable).to_have_count(0)
+    assert [s['id'] for s in task()['steps']]==[101,103]
+
+    # Reopen the dashboard from a fresh page load; same step IDs, labels and done state.
+    panel.get_by_role('button',name='Закрыть',exact=True).click()
+    page.goto(url+'#/s/dashboard')
+    page.reload()
+    dash=page.frame_locator('iframe[title="Мой дашборд"]').frame_locator('iframe[title="Дела на сегодня"]')
+    shared=dash.locator('[data-dash-card="7"]')
+    expect(shared.locator('[data-step="101"]')).to_contain_text('Уточнить план урока')
+    expect(shared.locator('[data-toggle-step="101"]')).to_be_checked()
+    expect(shared.locator('[data-step="102"]')).to_have_count(0)
+    head=shared.locator('[data-act=dashexpand]')
+    page.locator('.sh-main').evaluate('(m,y) => m.scrollTop += y-250',head.bounding_box()['y'])
+    head.click()
+    shared.get_by_role('button',name='Все поля',exact=True).click()
+    details=dash.locator('#panel')
+    expect(details.get_by_role('button',name='Редактировать шаг: Уточнить план урока')).to_be_visible()
+    print('Full task details step rename/delete, arrows, checkboxes and dashboard round-trip: PASS')
+
+
 def plan_rollover(page, url):
     # 06:59:59 on the 10th in Moscow, although the emulated phone is in another zone.
     page.clock.set_fixed_time(datetime(2026, 12, 10, 3, 59, 59, tzinfo=timezone.utc))
@@ -359,6 +435,9 @@ def main():
             browser=getattr(p,engine).launch(**args)
             if os.getenv('DEEDS_ROLLOVER_ONLY'):
                 plan_rollover(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,timezone_id='Asia/Yekaterinburg'),url)
+                return
+            if os.getenv('DEEDS_DETAIL_STEPS_ONLY'):
+                full_task_step_editing(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
                 return
             if os.getenv('DEEDS_QUICK_ONLY'):
                 quick_today(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
@@ -460,6 +539,7 @@ def main():
             assert not errors, errors
             quick_today(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
             plan_rollover(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,timezone_id='Asia/Yekaterinburg'),url)
+            full_task_step_editing(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
             calendar_flows_into_deeds(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
             custom_fields_survive_reload(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
             archive_and_cancellation_are_distinct(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)

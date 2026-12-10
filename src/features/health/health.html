@@ -37,7 +37,8 @@ td:nth-child(2){font-weight:650}td:last-child{padding:1px 5px}tr:nth-child(even)
 [hidden]{display:none!important}
 .inputs :is(input,textarea,select),.day input{font-size:16px}
 :root[data-touch-preview], [data-touch-preview] :is(.preview-scroll,.table-wrap,dialog) {touch-action:pan-x pan-y}
-dialog{max-height:min(86dvh,var(--available-height,86dvh));overscroll-behavior:contain}
+dialog{position:fixed;inset:calc(var(--journal-clip-top,0px) + 10px) 0 calc(var(--journal-clip-bottom,0px) + 10px);margin:auto;
+ max-height:min(86dvh,var(--available-height,86dvh),var(--journal-viewport-height,86dvh));overscroll-behavior:contain}
 .scope-control{display:flex;align-items:center;gap:6px}
 .scope-control .period button{min-height:36px}
 .health-controls{flex-wrap:wrap}
@@ -110,6 +111,14 @@ dialog{max-height:min(86dvh,var(--available-height,86dvh));overscroll-behavior:c
 html,body{overscroll-behavior-y:none}
 .preview-canvas{min-width:0;min-height:100vh}
 .health-intro{margin-top:22px}
+/* On phones the outer Shell menu shares this row: leave a 44px target and an
+   8px gap to its left. It remains separate from the journal's own + action. */
+@media(max-width:620px){
+ .health-intro{margin-top:4px}
+ .health-intro .eyebrow{display:none}
+ .health-title{padding-inline-end:52px;min-height:44px;gap:4px}
+ .health-title h1{font-size:clamp(28px,9vw,40px)}
+}
 #wizard-error[hidden],#edit-error[hidden]{display:none}
 </style></head>
 <body><div class="preview-canvas"><main class="frame">
@@ -179,6 +188,13 @@ window.addEventListener('message',function init(event){
  if(Array.isArray(event.data.entries))data.splice(0,data.length,...event.data.entries);
  if(/^\d{4}-\d{2}-\d{2}$/.test(event.data.day))day=event.data.day;
  parentPort.onmessage=({data:r})=>{
+  if(r?.type==='viewport'&&[r.top,r.bottom,r.height].every(Number.isFinite)){
+   const css=document.documentElement.style;
+   css.setProperty('--journal-clip-top',r.top+'px');
+   css.setProperty('--journal-clip-bottom',r.bottom+'px');
+   css.setProperty('--journal-viewport-height',Math.max(1,r.height-20)+'px');
+   return;
+  }
   if(r?.type!=='saved'||!pendingSave||pendingSave.request!==r.request)return;
   const {dialog,error}=pendingSave;
   pendingSave=null;dialog.querySelectorAll('button').forEach(b=>b.disabled=false);
@@ -327,6 +343,37 @@ function draw(){
  $('#health-blocks').innerHTML=(separate?[activeJournal]:kindList).map(sectionFor).join('');
 }
 const field=(label,key,t,value,more='',wide=false)=>'<label class="'+(wide?'wide':'')+'">'+label+(t==='textarea'?'<textarea name="'+key+'">'+esc(value)+'</textarea>':'<input type="'+t+'" name="'+key+'" value="'+esc(value)+'" '+more+'>')+'</label>';
+// iOS's numeric keyboard can send a comma which input[type=number] discards.
+const decimalFields={
+ km:{min:.05,max:999,places:2},weight:{min:1,max:499,places:2},
+ fat:{min:0,max:100,places:1},muscle:{min:0,max:499,places:1},
+ waist:{min:0,max:999,places:1},hips:{min:0,max:999,places:1},
+ biceps:{min:0,max:999,places:1},leg:{min:0,max:999,places:1},bmi:{min:0,max:999,places:1},
+};
+function decimalInput(label,key,value,{required=false,wide=false,placeholder=''}={}){
+ return field(label,key,'text',value,'inputmode="decimal" data-decimal aria-label="'+esc(label)+'"'+
+  (required?' required':'')+(placeholder?' placeholder="'+esc(placeholder)+'"':''),wide);
+}
+function normalizeDecimalFields(form,values,error){
+ error.hidden=true;
+ for(const input of form.querySelectorAll('[data-decimal]')){
+  const {min,max,places}=decimalFields[input.name],raw=input.value.trim();
+  if(!raw&&!input.required){values[input.name]='';continue}
+  const parsed=Number(raw.replace(',','.'));
+  const pattern=new RegExp('^(?:[0-9]+(?:[.,][0-9]{1,'+places+'})?|[.,][0-9]{1,'+places+'})$');
+  // Imported values with higher precision may remain untouched when editing other fields.
+  const unchanged=form.id==='form'&&raw===input.defaultValue&&raw!==''&&Number.isFinite(parsed);
+  if((!unchanged&&!pattern.test(raw))||parsed<min||parsed>max){
+   error.textContent=input.getAttribute('aria-label')+': введи число от '+n(min,2)+' до '+n(max,2)+' с точкой или запятой.';
+   error.hidden=false;
+   for(let panel=input.closest('details');panel;panel=panel.parentElement?.closest('details'))panel.open=true;
+   input.focus({preventScroll:true});
+   return false;
+  }
+  values[input.name]=String(parsed);
+ }
+ return true;
+}
 const select=(label,key,opts,value)=>'<label>'+label+'<select name="'+key+'">'+opts.map(x=>'<option '+(x===value?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>';
 function showForm(k,id){
  kind=k;editId=id;const r=data.find(x=>x.id===id)??{};
@@ -334,11 +381,11 @@ function showForm(k,id){
  $('#form-title').textContent=id?'Редактировать запись':'Новая запись';
  $('#type').hidden=true;$('#type').replaceChildren();
  let html=field(k==='sleep'?'Дата пробуждения':'Дата','date','date',r.date||day,'required',true);
- if(k==='weight')html+=field('Вес, кг','weight','number',r.weight,'min="1" max="499" step=".01"')+field('Настроение','mood','text',r.mood)+field('Энергия','energy','text',r.energy,'',true);
+ if(k==='weight')html+=decimalInput('Вес, кг','weight',r.weight)+field('Настроение','mood','text',r.mood)+field('Энергия','energy','text',r.energy,'',true);
  if(k==='sleep')html+=field('Лёг','bed','time',r.bed,'required')+field('Встал','wake','time',r.wake,'required')+select('Состояние','state',[...new Set(['Не указано','Выспался','Почти выспался','Норм','Не выспался',r.state].filter(Boolean))],r.state||'Не указано');
  if(k==='food')html+=field('Время','time','time',r.time)+field('Что ел','meal','text',r.meal,'required',true)+field('Голод до','hunger','number',r.hunger,'min="0" max="10"')+field('Сытость после','full','number',r.full,'min="0" max="10"')+field('Состояние','state','text',r.state,'',true);
- if(k==='run')html+=select('Тип','type',[...new Set(['Не указано','Улица','Дорожка','Другое',r.type].filter(Boolean))],r.type||'Не указано')+field('Дистанция, км','km','number',r.km,'required min="0.05" step=".01"')+field('Время, мин:сек','dur','text',r.dur,'pattern="[0-9]{1,3}:[0-5][0-9]" placeholder="35:00"')+field('Средний пульс','pulse','number',r.pulse,'min="1" max="299"')+field('Каденс, шаг/мин','cadence','number',r.cadence,'min="1" max="399"');
- if(k==='weight')html+='<details class="optional"><summary>Состав тела и замеры</summary><div class="inputs">'+[['Жир, %','fat'],['Мышечная масса, кг','muscle'],['Талия, см','waist'],['Бёдра, см','hips'],['Бицепс, см','biceps'],['Нога, см','leg'],['ИМТ','bmi']].map(([label,key])=>field(label,key,'number',r[key],'step=".1" min="0"')).join('')+'</div></details>';
+ if(k==='run')html+=select('Тип','type',[...new Set(['Не указано','Улица','Дорожка','Другое',r.type].filter(Boolean))],r.type||'Не указано')+decimalInput('Дистанция, км','km',r.km,{required:true})+field('Время, мин:сек','dur','text',r.dur,'pattern="[0-9]{1,3}:[0-5][0-9]" placeholder="35:00"')+field('Средний пульс','pulse','number',r.pulse,'min="1" max="299"')+field('Каденс, шаг/мин','cadence','number',r.cadence,'min="1" max="399"');
+ if(k==='weight')html+='<details class="optional"><summary>Состав тела и замеры</summary><div class="inputs">'+[['Жир, %','fat'],['Мышечная масса, кг','muscle'],['Талия, см','waist'],['Бёдра, см','hips'],['Бицепс, см','biceps'],['Нога, см','leg'],['ИМТ','bmi']].map(([label,key])=>decimalInput(label,key,r[key])).join('')+'</div></details>';
  if(k!=='food')html+=field('Комментарий','note','textarea',r.note,'',true);
  $('#fields').innerHTML=html;if(!$('#entry').open)$('#entry').showModal();
 }
@@ -348,6 +395,7 @@ $('#form').onsubmit=e=>{
  e.preventDefault();
  const existing=data.find(x=>x.id===editId);if(!existing)return;
  const x=Object.fromEntries(new FormData(e.target));
+ if(!normalizeDecimalFields(e.target,x,$('#edit-error')))return;
  persistEntry($('#entry'),$('#edit-error'),{...existing,...x,id:editId,kind,revision:existing.revision});
 };
 
@@ -358,23 +406,14 @@ const choiceStep=(title,hint,key,values,scale=false)=>({title,hint,key,values,sc
 const wizardInput=(label,key,type,d,attr='',wide=true)=>field(label,key,type,d[key],attr,wide);
 const moodStates=['Не указано','Выспался','Почти выспался','Норм','Не выспался'];
 const scaled=Array.from({length:11},(_,i)=>String(i));
-function validateRunDistance(d){
- const raw=String(d.km??'').trim();
- const km=Number(raw.replace(',','.'));
- if(!/^(?:[0-9]+(?:[.,][0-9]{1,2})?|[.,][0-9]{1,2})$/.test(raw)||km<0.05||km>999){
-  return 'Введи дистанцию от 0,05 до 999 км с точкой или запятой (до двух знаков после неё).';
- }
- d.km=String(km);
- return '';
-}
 const wizardSteps={
  run:[
   choiceStep('Какой был бег?','Выбери тип пробежки.','type',['Улица','Дорожка','Другое']),
-  fieldStep('Какая дистанция?','Например, 4,5 км.',d=>wizardInput('Дистанция, км','km','text',d,'required inputmode="decimal" placeholder="4,5"'),validateRunDistance),
+  fieldStep('Какая дистанция?','Например, 4,5 км.',d=>decimalInput('Дистанция, км','km',d.km,{required:true,wide:true,placeholder:'4,5'})),
   fieldStep('Сколько бежал?','Укажи минуты и секунды.',d=>wizardInput('Минуты','runMin','number',d,'required inputmode="numeric" min="0" max="999" step="1"',false)+wizardInput('Секунды','runSec','number',d,'required inputmode="numeric" min="0" max="59" step="1"',false),
     d=>Number(d.runMin)*60+Number(d.runSec)>0?'':'Время пробежки должно быть больше нуля.'),
  ],
- weight:[fieldStep('Сколько весишь?','Запиши результат взвешивания.',d=>wizardInput('Вес, кг','weight','number',d,'required inputmode="decimal" min="1" max="499" step=".1"'))],
+ weight:[fieldStep('Сколько весишь?','Запиши результат взвешивания.',d=>decimalInput('Вес, кг','weight',d.weight,{required:true,wide:true,placeholder:'88,2'}))],
  sleep:[
   fieldStep('Во сколько лёг?','Укажи время отхода ко сну.',d=>wizardInput('Лёг','bed','time',d,'required')),
   fieldStep('Во сколько встал?','Запись относится к дате пробуждения.',d=>wizardInput('Встал','wake','time',d,'required'),d=>d.bed===d.wake?'Время сна и пробуждения должно различаться.':'')
@@ -401,7 +440,7 @@ function wizardSummary(k,d){
 function wizardReview(k,d){
  const more=(label,key,type,attrs='',wide=false)=>wizardInput(label,key,type,d,attrs,wide);
  const extras=k==='run'?more('Средний пульс','pulse','number','min="1" max="299" inputmode="numeric"')+more('Каденс, шаг/мин','cadence','number','min="1" max="399" inputmode="numeric"')+more('Комментарий','note','textarea','',true)
-  :k==='weight'?more('Настроение','mood','text')+more('Энергия','energy','text')+['Жир, %','Мышечная масса, кг','Талия, см','Бёдра, см','Бицепс, см','Нога, см'].map((label,i)=>more(label,['fat','muscle','waist','hips','biceps','leg'][i],'number','min="0" step=".1" inputmode="decimal"')).join('')+more('Комментарий','note','textarea','',true)
+  :k==='weight'?more('Настроение','mood','text')+more('Энергия','energy','text')+['Жир, %','Мышечная масса, кг','Талия, см','Бёдра, см','Бицепс, см','Нога, см'].map((label,i)=>decimalInput(label,['fat','muscle','waist','hips','biceps','leg'][i],d[['fat','muscle','waist','hips','biceps','leg'][i]])).join('')+more('Комментарий','note','textarea','',true)
   :k==='sleep'?select('Состояние','state',moodStates,d.state||moodStates[0])+more('Комментарий','note','textarea','',true)
   :more('Время','time','time')+more('Состояние','state','text','',true);
  return wizardSummary(k,d)+'<div class="inputs">'+more(k==='sleep'?'Дата пробуждения':'Дата записи','date','date','required',true)+'</div><details class="optional wizard-extras"'+(wiz.extras?' open':'')+'><summary>Дополнительно</summary><div class="inputs">'+extras+'</div></details>';
@@ -444,6 +483,7 @@ WF.onsubmit=e=>{
  const step=wizardSteps[wiz.k][wiz.index];
  if(step?.values)return;
  rememberWizard();
+ if(!normalizeDecimalFields(WF,wiz.d,$('#wizard-error')))return;
  if(step){const error=step.validate?.(wiz.d);if(error){$('#wizard-error').hidden=false;$('#wizard-error').textContent=error;return;}wiz.index++;renderWizard();return;}
  const x={...wiz.d}, k=wiz.k;
  if(k==='run'){x.dur=duration(+x.runMin*60 + +x.runSec);}

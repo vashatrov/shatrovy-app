@@ -2,6 +2,7 @@
 import functools
 import http.server
 import os
+import re
 import threading
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -112,11 +113,32 @@ def main():
             expect(wiz.get_by_role('heading', name='Что записать?')).to_be_visible()
             wiz.get_by_role('button', name='Вес', exact=True).click()
             expect(wiz.get_by_role('heading', name='Сколько весишь?')).to_be_visible()
-            wiz.get_by_label('Вес, кг').fill('87.4')
+            # Simulate the parent iPhone visual viewport shrinking and panning on keyboard focus.
+            owner.evaluate("""() => {
+                const v = window.visualViewport;
+                Object.defineProperty(v, 'height', {configurable:true, value:430});
+                Object.defineProperty(v, 'offsetTop', {configurable:true, value:55});
+                v.dispatchEvent(new Event('resize'));
+            }""")
+            expect(frame.locator('html')).to_have_attribute('style', re.compile(r'--journal-clip-bottom: *[1-9][0-9]+'))
+            box = wiz.bounding_box()
+            assert box and 54 <= box['y'] and box['y']+box['height'] <= 486, box
+            owner.evaluate("""() => {
+                const v = window.visualViewport;
+                delete v.height;
+                delete v.offsetTop;
+                v.dispatchEvent(new Event('resize'));
+            }""")
+            weight = wiz.get_by_label('Вес, кг')
+            expect(weight).to_have_attribute('inputmode', 'decimal')
+            weight.press_sequentially('87,4')
+            expect(weight).to_have_value('87,4')
             wiz.get_by_role('button', name='Дальше', exact=True).click()
+            wiz.get_by_text('Дополнительно', exact=True).click()
+            wiz.get_by_label('Талия, см').fill('88,2')
             with owner.expect_response(lambda r: r.request.method=='POST' and 'private_health_entries' in r.url) as reply:
                 wiz.get_by_role('button', name='Сохранить', exact=True).click()
-            assert reply.value.ok
+            assert reply.value.ok and reply.value.request.post_data_json['fields']['waist'] == 88.2
             expect(wiz).to_be_hidden()
             owner.reload()
             expect(frame.locator('#block-weight')).to_be_visible()
@@ -125,7 +147,7 @@ def main():
             frame.get_by_role('button', name='Редактировать', exact=True).click()
             form = frame.locator('#entry')
             expect(form.locator('#type')).to_be_hidden()
-            form.get_by_label('Вес, кг').fill('87.1')
+            form.get_by_label('Вес, кг').fill('87,1')
             with owner.expect_response(lambda r: r.request.method=='PATCH' and 'private_health_entries' in r.url) as reply:
                 form.get_by_role('button', name='Сохранить', exact=True).click()
             assert reply.value.ok
