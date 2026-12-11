@@ -1,4 +1,4 @@
-import{C as e,E as t,O as n,S as r,T as i,b as a,c as o,s,v as c,x as l,y as u}from"./app-core-QZ6lVsB8.js";import{Pilot as d}from"./app-Pilot-BNPA72Wn.js";import{i as f,t as p}from"./app-journal-Ddm0_rQU.js";var m=i(),h=`<!doctype html><html lang="ru"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:;"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Сегодня · Шатровы</title><style>
+import{C as e,E as t,O as n,S as r,T as i,b as a,c as o,s,v as c,x as l,y as u}from"./app-core-DpqbIjz6.js";import{Pilot as d}from"./app-Pilot-C3KoKjsl.js";import{i as f,t as p}from"./app-journal-3ExPDDc1.js";var m=i(),h=`<!doctype html><html lang="ru"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:;"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Сегодня · Шатровы</title><style>
 *{box-sizing:border-box}body{margin:0;background:#e9e9e3;color:#252923;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif}main{max-width:740px;margin:auto;padding:24px 18px 48px;background:#f6f5f1;min-height:100vh}header,nav,.line,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.line{justify-content:space-between}small,.muted{color:#62675e}h1{font-size:clamp(38px,7vw,54px);letter-spacing:-.06em;margin:24px 0 12px}h2{font-size:21px;letter-spacing:-.035em;margin:0 0 12px}h3{font-size:16px}nav{position:sticky;top:0;background:#343633;padding:4px;border-radius:16px;z-index:2;margin:16px 0}nav a{flex:1;text-align:center;padding:9px;color:white;text-decoration:none;border-radius:12px}nav a[aria-current=true]{background:white;color:#242823;font-weight:650}section,details.group{background:white;border-radius:26px;padding:18px;margin:12px 0;border:1px solid #e3e5db}.dark{background:#242823;color:white}.dark h2,.dark small{color:#d8fd83}button,select,input{font:inherit}button,select{border:1px solid #c7cbbc;background:#fff;color:#242823;border-radius:12px;padding:7px 10px}button{cursor:pointer}button[aria-pressed=true]{background:#d8fd83}.task{padding:10px 0;border-top:1px solid #aeb49e55}.task strong{display:block;margin-bottom:8px}.controls{gap:6px}.controls>*{font-size:14px}.line{padding:8px 0}.health{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.health article{background:#f1f3eb;border-radius:16px;padding:12px}.health b,.health small{display:block;margin-top:5px}.switch{display:block;padding:9px 0}.switch input{width:18px;height:18px;vertical-align:middle;accent-color:#537833}.moods{display:flex;flex-wrap:wrap;gap:6px}svg{display:block;width:100%;height:90px}summary{cursor:pointer;font-weight:700}footer{margin-top:16px;font-size:13px;color:#62675e}[hidden]{display:none!important}
 [hidden] { display: none !important; }
 #sections .health { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -468,9 +468,16 @@ main { min-height:0; padding-top:2px; padding-bottom:16px; }
   --preset-chart-2:var(--ui-accent); --preset-chart-3:var(--ui-accent); --preset-chart-4:var(--ui-accent);
   --preset-radius:12px; --card-radius:28px;
 }
+:root[data-appearance] .day-summary, :root[data-appearance] .day-summary .progress-ring b { background:var(--ui-card); color:var(--ui-text); }
+:root[data-appearance] .day-summary { border:1px solid var(--ui-line); }
 :root[data-appearance] .day-summary .progress-ring {
-  background:conic-gradient(var(--ui-on) var(--done,0%),color-mix(in srgb,var(--ui-accent),var(--ui-on) 32%) 0);
+  background:conic-gradient(var(--ui-accent) var(--done,0%),color-mix(in srgb,var(--ui-text) 36%,var(--ui-card)) 0);
 }
+#home :is(.day-summary,.day-plan), #dashboard-blocks > section { padding-block-start:28px; }
+@media(max-width:440px) {
+  #home :is(.day-summary,.day-plan), #dashboard-blocks > section { padding:24px 16px 16px; }
+}
+#plan-count, .card-count { min-width:22px; height:22px; border-radius:99px; vertical-align:middle; font-variant-numeric:tabular-nums; }
 #dashboard-plan-column { display: contents; }
  .desktop-dashboard-title, .desktop-add-today { display:none; }
 :root[data-desktop-browser] .desktop-add-today {

@@ -468,9 +468,16 @@ main { min-height:0; padding-top:2px; padding-bottom:16px; }
   --preset-chart-2:var(--ui-accent); --preset-chart-3:var(--ui-accent); --preset-chart-4:var(--ui-accent);
   --preset-radius:12px; --card-radius:28px;
 }
+:root[data-appearance] .day-summary, :root[data-appearance] .day-summary .progress-ring b { background:var(--ui-card); color:var(--ui-text); }
+:root[data-appearance] .day-summary { border:1px solid var(--ui-line); }
 :root[data-appearance] .day-summary .progress-ring {
-  background:conic-gradient(var(--ui-on) var(--done,0%),color-mix(in srgb,var(--ui-accent),var(--ui-on) 32%) 0);
+  background:conic-gradient(var(--ui-accent) var(--done,0%),color-mix(in srgb,var(--ui-text) 36%,var(--ui-card)) 0);
 }
+#home :is(.day-summary,.day-plan), #dashboard-blocks > section { padding-block-start:28px; }
+@media(max-width:440px) {
+  #home :is(.day-summary,.day-plan), #dashboard-blocks > section { padding:24px 16px 16px; }
+}
+#plan-count, .card-count { min-width:22px; height:22px; border-radius:99px; vertical-align:middle; font-variant-numeric:tabular-nums; }
 #dashboard-plan-column { display: contents; }
  .desktop-dashboard-title, .desktop-add-today { display:none; }
 :root[data-desktop-browser] .desktop-add-today {

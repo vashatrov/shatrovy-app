@@ -60,6 +60,35 @@ def main():
                 expect(embedded.locator('html')).to_have_attribute('data-appearance', variant)
                 expect(embedded.locator('.dash-today .dash-add-anchor .primary')).to_have_css('color',
                        'rgb(25, 23, 22)' if variant == 'dark' else ('rgb(255, 249, 240)' if variant == 'warm' else 'rgb(255, 255, 255)'))
+                percent = embedded.locator('.dash-ring span')
+                expect(percent).to_have_text('0%')
+                assert percent.evaluate(r'''el => {
+                    const css = getComputedStyle(el);
+                    const lum = c => {
+                        const [r,g,b] = c.match(/\d+/g).slice(0,3).map(n => {
+                            const x = Number(n) / 255;
+                            return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4;
+                        });
+                        return .2126 * r + .7152 * g + .0722 * b;
+                    };
+                    const a = lum(css.color), b = lum(css.backgroundColor);
+                    return (Math.max(a,b) + .05) / (Math.min(a,b) + .05) >= 4.5;
+                }'''), variant
+                count = embedded.locator('.dash-today .dash-count')
+                assert count.evaluate('el => Math.abs(el.offsetWidth - el.offsetHeight) <= 1')
+                for cls in ('dash-today', 'dash-attention', 'dash-meter'):
+                    assert embedded.locator('.' + cls).evaluate('''el => {
+                        const s = getComputedStyle(el);
+                        return parseFloat(s.paddingTop) > parseFloat(s.paddingLeft)
+                            && parseFloat(s.paddingTop) > parseFloat(s.paddingRight);
+                    }'''), (variant, cls)
+                plus = embedded.locator('.dash-today [data-act="addTodayMenu"]')
+                assert plus.evaluate('''el => el.offsetWidth === 44 && el.offsetHeight === 44
+                    && parseFloat(getComputedStyle(el, '::before').width) === 32''')
+                expect(embedded.locator('.dash-heading [data-act="dashfields"]')).to_have_count(0)
+                embedded.get_by_role('button', name='Поля карточек дашборда').click()
+                expect(embedded.locator('#paneltitle')).to_have_text('Поля карточек дашборда')
+                embedded.get_by_role('button', name='Закрыть', exact=True).click()
                 page.goto(url + '#/s/deeds')
                 board = page.frame_locator('iframe[title="Дела"]')
                 expect(board.locator('html')).to_have_attribute('data-appearance', variant)
