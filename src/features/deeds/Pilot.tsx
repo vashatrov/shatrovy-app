@@ -1,3 +1,4 @@
+import { desktopLayout } from '../../lib/desktop'
 import { observeVisibleViewport, visibleViewport } from '../../lib/visibleViewport'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase'
@@ -89,7 +90,7 @@ export function Pilot({userId,appearance,mode,embedded,targetTask}: {userId:stri
     const visual=visibleViewport()
     const top=Math.max(rect.top,main?.top??0,visual.top)
     const bottom=Math.min(rect.bottom,main?.bottom??window.innerHeight,visual.bottom)
-    port.current.postMessage({type:'deeds:viewport',top:Math.max(0,top-rect.top),height:Math.max(0,bottom-top),keyboard:visual.keyboard})
+    port.current.postMessage({type:'deeds:viewport',top:Math.max(0,top-rect.top),height:Math.max(0,bottom-top),keyboard:visual.keyboard,desktop:desktopLayout()})
   }),[row,height])
 
   const save=async(base:DocumentState,next:DocumentState)=>{
@@ -152,7 +153,7 @@ export function Pilot({userId,appearance,mode,embedded,targetTask}: {userId:stri
       }
     }
     setOverlay(false)
-    const init={type:'shatrovy:deeds:init',state:row.state,mode,appearance:appearanceRef.current,targetTask}
+    const init={type:'shatrovy:deeds:init',state:row.state,mode,appearance:appearanceRef.current,targetTask,desktop:desktopLayout()}
     if(embedded)embedded.mount(template,init,channel.port2)
     else target?.postMessage(init,'*',[channel.port2])
   }

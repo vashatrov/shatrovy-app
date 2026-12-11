@@ -471,13 +471,42 @@ main { min-height:0; padding-top:2px; padding-bottom:16px; }
 :root[data-appearance] .day-summary .progress-ring {
   background:conic-gradient(var(--ui-on) var(--done,0%),color-mix(in srgb,var(--ui-accent),var(--ui-on) 32%) 0);
 }
+#dashboard-plan-column { display: contents; }
+ .desktop-dashboard-title, .desktop-add-today { display:none; }
+:root[data-desktop-browser] .desktop-add-today {
+  display:flex; align-items:center; gap:7px; min-height:40px; padding:6px 12px;
+  background:var(--ui-accent); color:var(--ui-on); border:0; border-radius:12px; font:inherit; font-weight:680; cursor:pointer;
+}
+:root[data-desktop-browser] .desktop-add-today:focus-visible { outline:2px solid var(--ui-accent); outline-offset:3px; }
+:root[data-desktop-browser] .desktop-dashboard-title { display:block; }
+:root[data-desktop-browser] #dashboard-greeting { display:none; }
+:root[data-desktop-browser] main { max-width: 1470px; padding: 6px clamp(24px, 3.2vw, 44px) 25px; }
+:root[data-desktop-browser] #dashboard-nav { width: max-content; min-width: 235px; margin-block: 4px 16px; }
+:root[data-desktop-browser] .day-heading { margin-top: 12px; }
+:root[data-desktop-browser] #task-editor {
+  left: auto; right: 12px; transform: none; width: min(410px, calc(100% - 24px));
+}
+@media(min-width: 700px) {
+  :root[data-desktop-browser] #home:not([hidden]) {
+    display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(255px, 1fr);
+    gap: 14px 16px; align-items: start;
+  }
+  :root[data-desktop-browser] #home > .day-heading { grid-column: 1 / -1; margin: 0 0 5px; }
+  :root[data-desktop-browser] #dashboard-plan-column { display: block; min-width: 0; }
+  :root[data-desktop-browser] #dashboard-blocks { min-width: 0; margin: 0; }
+  :root[data-desktop-browser] #dashboard-blocks > section:first-child { margin-top: 0; }
+  :root[data-desktop-browser] #latest { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  :root[data-desktop-browser] #plots { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; align-items: start; }
+  :root[data-desktop-browser] #plots > section { min-width: 0; margin: 0; }
+}
 </style>
 <main><nav id="dashboard-nav" aria-label="Дашборд">
   <a href="#home">Сегодня</a><a href="#progress">Прогресс</a>
 </nav><div id="home"><div class="day-heading">
-  <div><p class="today-clock"><time id="today-clock"></time></p><h1 id="dashboard-greeting">Привет!</h1><p class="day-quote" id="day-quote"></p></div>
+  <div><p class="today-clock"><time id="today-clock"></time></p><h1 class="desktop-dashboard-title">Дашборд</h1><h1 id="dashboard-greeting">Привет!</h1><p class="day-quote" id="day-quote"></p></div>
+  <button type="button" class="desktop-add-today" id="desktop-add-today"><span aria-hidden="true">＋</span> Добавить на сегодня</button>
 </div>
-<div id="deeds-slot" hidden></div>
+<div id="dashboard-plan-column"><div id="deeds-slot" hidden></div>
 <a id="deeds-legacy" class="habits-back" href="#picker" hidden>Старый список задач</a>
 <section class="day-summary" aria-labelledby="summary-title">
   <div><h2 id="summary-title">План на день</h2><p id="plan-summary" aria-live="polite"></p><p id="plan-success" class="plan-celebration" hidden>✓ Всё сделано!</p></div>
@@ -485,7 +514,7 @@ main { min-height:0; padding-top:2px; padding-bottom:16px; }
 </section>
 <section class="day-plan" aria-labelledby="day-plan-title">
   <div class="plan-heading"><h2 id="day-plan-title">Дела на сегодня <span id="plan-count"></span></h2><div class="plan-tools"><button class="add-task" type="button" data-choose aria-label="Выбрать дело на сегодня"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
-  <div id="plan"></div></section>
+  <div id="plan"></div></section></div>
 <div id="dashboard-blocks"><section class="habits-card" aria-labelledby="habits-card-title" data-dashboard-block="habits">
   <div class="card-heading"><h2 id="habits-card-title">Привычки <span class="card-count" id="habit-count"></span></h2>
   <a class="settings-icon" href="#habits" aria-label="Настроить привычки"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.5 2.4 2 .9 2.1-1.3 2 3.5-1.8 1.6v2.3l1.8 1.6-2 3.5-2.1-1.3-2 .9-.5 2.4h-4l-.5-2.4-2-.9-2.1 1.3-2-3.5 1.8-1.6v-2.3L3.4 8.5l2-3.5 2.1 1.3 2-.9z" transform="translate(0 1)"/><circle cx="12" cy="12" r="3"/></svg></a></div>
@@ -552,6 +581,7 @@ window.addEventListener('message', function initialize(event) {
   if (event.source !== parent || event.data?.type !== 'dashboard:init' || !event.ports[0]) return;
   window.removeEventListener('message', initialize);
   const channel = event.ports[0];
+  document.documentElement.toggleAttribute('data-desktop-browser',event.data.desktop===true);
   document.getElementById('open-health-preview').onclick = () => channel.postMessage({type:'open-health-preview'});
   const source = event.data.snapshot;
   syncAppearance(event.data.appearance);
@@ -565,6 +595,13 @@ window.addEventListener('message', function initialize(event) {
     channel.postMessage({type:'resize', height:Math.max(contentHeight, dialogBottom)});
   };
   let deedsFrame, viewport={offset:0,height:500}, deedsHeight=0, deedsAccess='loading', deedsCalendar=null;
+  document.getElementById('desktop-add-today').onclick=()=>{
+    if(deedsFrame?.getClientRects().length){
+      deedsFrame.contentWindow?.postMessage({type:'deeds:host-quick-add'},'*');
+    }else{
+      document.querySelector('.day-plan [data-choose]')?.click();
+    }
+  };
   addEventListener('message',e=>{
     if(!deedsFrame||e.source!==deedsFrame.contentWindow||e.data?.type!=='deeds:calendar-state'||!Array.isArray(e.data.tasks))return;
     const next=new Map(e.data.tasks.map(t=>[t.eventId,t]));
@@ -658,7 +695,7 @@ window.addEventListener('message', function initialize(event) {
     const rect=deedsFrame.getBoundingClientRect();
     const top=Math.max(rect.top,viewport.offset);
     const bottom=Math.min(rect.bottom,viewport.offset+viewport.height);
-    deedsFrame.contentWindow?.postMessage({type:'deeds:host-viewport',top:Math.max(0,top-rect.top),height:Math.max(0,bottom-top),keyboard:viewport.keyboard===true},'*');
+    deedsFrame.contentWindow?.postMessage({type:'deeds:host-viewport',top:Math.max(0,top-rect.top),height:Math.max(0,bottom-top),keyboard:viewport.keyboard===true,desktop:viewport.desktop===true},'*');
   };
   function mountDeeds(message,inner){
     if(!inner||typeof message.html!=='string')return;
@@ -1593,6 +1630,7 @@ channel.onmessage = ({data,ports}) => {
     renderEvents();return;
   }
   if (data.type === 'viewport') {
+    document.documentElement.toggleAttribute('data-desktop-browser',data.desktop===true);
     viewport=data; syncDeeds();
     document.documentElement.style.setProperty('--dashboard-scroll', data.offset + 'px');
     document.documentElement.style.setProperty('--dashboard-viewport', data.height + 'px');

@@ -1,4 +1,4 @@
-import{D as e,S as t,T as n,_ as r,b as i,s as a,v as o,w as s,x as c,y as l}from"./app-core-BCACEeal.js";import{Pilot as u}from"./app-Pilot-n-Dm1naq.js";import{i as d,t as f}from"./app-journal-BPeetF7K.js";var p=s(),m=`<!doctype html><html lang="ru"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:;"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Сегодня · Шатровы</title><style>
+import{C as e,E as t,O as n,S as r,T as i,b as a,c as o,s,v as c,x as l,y as u}from"./app-core-D6mAfUFJ.js";import{Pilot as d}from"./app-Pilot-CPdzpNqR.js";import{i as f,t as p}from"./app-journal-BPe2hszZ.js";var m=i(),h=`<!doctype html><html lang="ru"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:;"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Сегодня · Шатровы</title><style>
 *{box-sizing:border-box}body{margin:0;background:#e9e9e3;color:#252923;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif}main{max-width:740px;margin:auto;padding:24px 18px 48px;background:#f6f5f1;min-height:100vh}header,nav,.line,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.line{justify-content:space-between}small,.muted{color:#62675e}h1{font-size:clamp(38px,7vw,54px);letter-spacing:-.06em;margin:24px 0 12px}h2{font-size:21px;letter-spacing:-.035em;margin:0 0 12px}h3{font-size:16px}nav{position:sticky;top:0;background:#343633;padding:4px;border-radius:16px;z-index:2;margin:16px 0}nav a{flex:1;text-align:center;padding:9px;color:white;text-decoration:none;border-radius:12px}nav a[aria-current=true]{background:white;color:#242823;font-weight:650}section,details.group{background:white;border-radius:26px;padding:18px;margin:12px 0;border:1px solid #e3e5db}.dark{background:#242823;color:white}.dark h2,.dark small{color:#d8fd83}button,select,input{font:inherit}button,select{border:1px solid #c7cbbc;background:#fff;color:#242823;border-radius:12px;padding:7px 10px}button{cursor:pointer}button[aria-pressed=true]{background:#d8fd83}.task{padding:10px 0;border-top:1px solid #aeb49e55}.task strong{display:block;margin-bottom:8px}.controls{gap:6px}.controls>*{font-size:14px}.line{padding:8px 0}.health{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.health article{background:#f1f3eb;border-radius:16px;padding:12px}.health b,.health small{display:block;margin-top:5px}.switch{display:block;padding:9px 0}.switch input{width:18px;height:18px;vertical-align:middle;accent-color:#537833}.moods{display:flex;flex-wrap:wrap;gap:6px}svg{display:block;width:100%;height:90px}summary{cursor:pointer;font-weight:700}footer{margin-top:16px;font-size:13px;color:#62675e}[hidden]{display:none!important}
 [hidden] { display: none !important; }
 #sections .health { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -471,13 +471,42 @@ main { min-height:0; padding-top:2px; padding-bottom:16px; }
 :root[data-appearance] .day-summary .progress-ring {
   background:conic-gradient(var(--ui-on) var(--done,0%),color-mix(in srgb,var(--ui-accent),var(--ui-on) 32%) 0);
 }
+#dashboard-plan-column { display: contents; }
+ .desktop-dashboard-title, .desktop-add-today { display:none; }
+:root[data-desktop-browser] .desktop-add-today {
+  display:flex; align-items:center; gap:7px; min-height:40px; padding:6px 12px;
+  background:var(--ui-accent); color:var(--ui-on); border:0; border-radius:12px; font:inherit; font-weight:680; cursor:pointer;
+}
+:root[data-desktop-browser] .desktop-add-today:focus-visible { outline:2px solid var(--ui-accent); outline-offset:3px; }
+:root[data-desktop-browser] .desktop-dashboard-title { display:block; }
+:root[data-desktop-browser] #dashboard-greeting { display:none; }
+:root[data-desktop-browser] main { max-width: 1470px; padding: 6px clamp(24px, 3.2vw, 44px) 25px; }
+:root[data-desktop-browser] #dashboard-nav { width: max-content; min-width: 235px; margin-block: 4px 16px; }
+:root[data-desktop-browser] .day-heading { margin-top: 12px; }
+:root[data-desktop-browser] #task-editor {
+  left: auto; right: 12px; transform: none; width: min(410px, calc(100% - 24px));
+}
+@media(min-width: 700px) {
+  :root[data-desktop-browser] #home:not([hidden]) {
+    display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(255px, 1fr);
+    gap: 14px 16px; align-items: start;
+  }
+  :root[data-desktop-browser] #home > .day-heading { grid-column: 1 / -1; margin: 0 0 5px; }
+  :root[data-desktop-browser] #dashboard-plan-column { display: block; min-width: 0; }
+  :root[data-desktop-browser] #dashboard-blocks { min-width: 0; margin: 0; }
+  :root[data-desktop-browser] #dashboard-blocks > section:first-child { margin-top: 0; }
+  :root[data-desktop-browser] #latest { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  :root[data-desktop-browser] #plots { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; align-items: start; }
+  :root[data-desktop-browser] #plots > section { min-width: 0; margin: 0; }
+}
 </style>
 <main><nav id="dashboard-nav" aria-label="Дашборд">
   <a href="#home">Сегодня</a><a href="#progress">Прогресс</a>
 </nav><div id="home"><div class="day-heading">
-  <div><p class="today-clock"><time id="today-clock"></time></p><h1 id="dashboard-greeting">Привет!</h1><p class="day-quote" id="day-quote"></p></div>
+  <div><p class="today-clock"><time id="today-clock"></time></p><h1 class="desktop-dashboard-title">Дашборд</h1><h1 id="dashboard-greeting">Привет!</h1><p class="day-quote" id="day-quote"></p></div>
+  <button type="button" class="desktop-add-today" id="desktop-add-today"><span aria-hidden="true">＋</span> Добавить на сегодня</button>
 </div>
-<div id="deeds-slot" hidden></div>
+<div id="dashboard-plan-column"><div id="deeds-slot" hidden></div>
 <a id="deeds-legacy" class="habits-back" href="#picker" hidden>Старый список задач</a>
 <section class="day-summary" aria-labelledby="summary-title">
   <div><h2 id="summary-title">План на день</h2><p id="plan-summary" aria-live="polite"></p><p id="plan-success" class="plan-celebration" hidden>✓ Всё сделано!</p></div>
@@ -485,7 +514,7 @@ main { min-height:0; padding-top:2px; padding-bottom:16px; }
 </section>
 <section class="day-plan" aria-labelledby="day-plan-title">
   <div class="plan-heading"><h2 id="day-plan-title">Дела на сегодня <span id="plan-count"></span></h2><div class="plan-tools"><button class="add-task" type="button" data-choose aria-label="Выбрать дело на сегодня"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
-  <div id="plan"></div></section>
+  <div id="plan"></div></section></div>
 <div id="dashboard-blocks"><section class="habits-card" aria-labelledby="habits-card-title" data-dashboard-block="habits">
   <div class="card-heading"><h2 id="habits-card-title">Привычки <span class="card-count" id="habit-count"></span></h2>
   <a class="settings-icon" href="#habits" aria-label="Настроить привычки"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.5 2.4 2 .9 2.1-1.3 2 3.5-1.8 1.6v2.3l1.8 1.6-2 3.5-2.1-1.3-2 .9-.5 2.4h-4l-.5-2.4-2-.9-2.1 1.3-2-3.5 1.8-1.6v-2.3L3.4 8.5l2-3.5 2.1 1.3 2-.9z" transform="translate(0 1)"/><circle cx="12" cy="12" r="3"/></svg></a></div>
@@ -552,6 +581,7 @@ window.addEventListener('message', function initialize(event) {
   if (event.source !== parent || event.data?.type !== 'dashboard:init' || !event.ports[0]) return;
   window.removeEventListener('message', initialize);
   const channel = event.ports[0];
+  document.documentElement.toggleAttribute('data-desktop-browser',event.data.desktop===true);
   document.getElementById('open-health-preview').onclick = () => channel.postMessage({type:'open-health-preview'});
   const source = event.data.snapshot;
   syncAppearance(event.data.appearance);
@@ -565,6 +595,13 @@ window.addEventListener('message', function initialize(event) {
     channel.postMessage({type:'resize', height:Math.max(contentHeight, dialogBottom)});
   };
   let deedsFrame, viewport={offset:0,height:500}, deedsHeight=0, deedsAccess='loading', deedsCalendar=null;
+  document.getElementById('desktop-add-today').onclick=()=>{
+    if(deedsFrame?.getClientRects().length){
+      deedsFrame.contentWindow?.postMessage({type:'deeds:host-quick-add'},'*');
+    }else{
+      document.querySelector('.day-plan [data-choose]')?.click();
+    }
+  };
   addEventListener('message',e=>{
     if(!deedsFrame||e.source!==deedsFrame.contentWindow||e.data?.type!=='deeds:calendar-state'||!Array.isArray(e.data.tasks))return;
     const next=new Map(e.data.tasks.map(t=>[t.eventId,t]));
@@ -658,7 +695,7 @@ window.addEventListener('message', function initialize(event) {
     const rect=deedsFrame.getBoundingClientRect();
     const top=Math.max(rect.top,viewport.offset);
     const bottom=Math.min(rect.bottom,viewport.offset+viewport.height);
-    deedsFrame.contentWindow?.postMessage({type:'deeds:host-viewport',top:Math.max(0,top-rect.top),height:Math.max(0,bottom-top),keyboard:viewport.keyboard===true},'*');
+    deedsFrame.contentWindow?.postMessage({type:'deeds:host-viewport',top:Math.max(0,top-rect.top),height:Math.max(0,bottom-top),keyboard:viewport.keyboard===true,desktop:viewport.desktop===true},'*');
   };
   function mountDeeds(message,inner){
     if(!inner||typeof message.html!=='string')return;
@@ -1593,6 +1630,7 @@ channel.onmessage = ({data,ports}) => {
     renderEvents();return;
   }
   if (data.type === 'viewport') {
+    document.documentElement.toggleAttribute('data-desktop-browser',data.desktop===true);
     viewport=data; syncDeeds();
     document.documentElement.style.setProperty('--dashboard-scroll', data.offset + 'px');
     document.documentElement.style.setProperty('--dashboard-viewport', data.height + 'px');
@@ -1619,4 +1657,4 @@ render();
 navigate('home');
 });
 <\/script></html>
-`,h=l(),g=i(m),_=`Не удалось сохранить. Нажми «Повторить» или продолжи редактирование.`,v=`Дашборд изменился в другом окне. Обнови страницу, чтобы загрузить актуальные данные.`;function y({userId:i,name:s,appearance:l}){let m=(0,p.useRef)(null),[y,b]=(0,p.useState)(),[x,S]=(0,p.useState)(0),[C,w]=(0,p.useState)(0),[T,E]=(0,p.useState)(!1),[D,O]=(0,p.useState)(!1),[k,A]=(0,p.useState)(),j=(0,p.useMemo)(()=>k&&{mount:(e,t,n)=>k.postMessage({type:`mount-deeds`,html:e,init:t},[n]),overlay:O,height:e=>k.postMessage({type:`deeds-height`,height:e}),access:e=>k.postMessage({type:`deeds-access`,status:e})},[k]),M=(0,p.useRef)(null),N=(0,p.useRef)(null),P=(0,p.useRef)(null),F=(0,p.useRef)(!1),I=(0,p.useRef)(0),L=(0,p.useRef)(!1);(0,p.useEffect)(()=>{let e=!0;return t.from(`private_dashboards`).select(`snapshot,state,revision`).eq(`owner_id`,i).maybeSingle().then(({data:t,error:n})=>{e&&b(n?`error`:t??`denied`)}),()=>{e=!1}},[x,i]),(0,p.useEffect)(()=>()=>{M.current?.close(),M.current=null},[]),(0,p.useEffect)(()=>{let e=m.current?.closest(`.sh-main`);if(e&&(T||D))return e.setAttribute(`data-frame-overlay`,`true`),()=>e.removeAttribute(`data-frame-overlay`)},[T,D]);function R(){let t=m.current,n=t?.closest(`.sh-main`);if(!t||!n)return;let r=n.getBoundingClientRect(),i=t.getBoundingClientRect(),a=e(),o=Math.max(r.top,i.top,a.top),s=Math.min(r.bottom,a.bottom);M.current?.postMessage({type:`viewport`,offset:Math.max(0,o-i.top),pinOffset:Math.max(0,r.top-i.top),height:Math.max(0,s-o),keyboard:a.keyboard})}(0,p.useEffect)(()=>{if(m.current?.closest(`.sh-main`))return n(R)},[y]),(0,p.useEffect)(()=>{M.current?.postMessage({type:`theme`,appearance:l})},[l]);async function z(){if(!(F.current||L.current||!P.current)){for(F.current=!0;P.current&&!L.current;){let e=P.current;P.current=null;let{data:n,error:r}=await t.from(`private_dashboards`).update({state:e}).eq(`owner_id`,i).eq(`revision`,I.current).select(`revision`).maybeSingle();if(r||!n){P.current??(P.current=e),L.current=!r,M.current?.postMessage({type:`save-status`,message:L.current?v:_,retry:!L.current});break}I.current=n.revision,M.current?.postMessage({type:`save-status`,message:``})}F.current=!1}}(0,p.useEffect)(()=>{let e=()=>{document.hidden||N.current?.()};return document.addEventListener(`visibilitychange`,e),window.addEventListener(`focus`,e),window.addEventListener(`pageshow`,e),()=>{document.removeEventListener(`visibilitychange`,e),window.removeEventListener(`focus`,e),window.removeEventListener(`pageshow`,e)}},[]);function B(e){let n=m.current?.contentWindow;if(!n)return;M.current?.close();let r=new MessageChannel;M.current=r.port1,I.current=e.revision;let a=!1;async function o(){if(!(a||M.current!==r.port1)){a=!0;try{let e=await f(i);M.current===r.port1&&r.port1.postMessage({type:`health`,metrics:e})}catch{M.current===r.port1&&r.port1.postMessage({type:`health`,metrics:null})}finally{a=!1}}}N.current=()=>void o();let u=!1;async function p(){if(!u){u=!0;try{let{data:e,error:n}=await t.functions.invoke(`dashboard-calendar`);M.current===r.port1&&r.port1.postMessage({type:`calendar`,result:n?null:e})}catch{M.current===r.port1&&r.port1.postMessage({type:`calendar`,result:null})}finally{u=!1}}}let h=`shatrovy.dashboard.block-order.`+i,g=[`calendar`,`habits`,`mood`,`shooting`,`health`],_=e=>Array.isArray(e)&&e.length===g.length&&new Set(e).size===g.length&&e.every(e=>g.includes(e)),v=null;try{v=JSON.parse(localStorage.getItem(h)??`null`)}catch{}r.port1.onmessage=({data:e})=>{if(e?.type===`block-order`){if(_(e.order))try{localStorage.setItem(h,JSON.stringify(e.order))}catch{}}else if(e?.type===`block-scroll`)Number.isFinite(e.dy)&&m.current?.closest(`.sh-main`)?.scrollBy(0,Math.min(20,Math.max(-20,e.dy)));else if(e?.type===`open-health-preview`)window.location.hash=c(`/s/health`+(d(e.kind)?`/`+e.kind:``));else if(e?.type===`refresh-health`)o();else if(e?.type===`refresh-calendar`)p();else if(e?.type===`overlay`)E(e.open===!0);else if(e?.type===`resize`)Number.isFinite(e.height)&&e.height>0&&w(Math.ceil(e.height));else if(e?.type===`scroll-to-top`)m.current?.closest(`.sh-main`)?.scrollTo(0,0),R();else{if(e?.type===`save`&&e.state&&typeof e.state==`object`&&!Array.isArray(e.state))P.current=e.state;else if(e?.type!==`retry`)return;z()}};let y={...e.snapshot,sleep:[],weight:[],run:[],food:[],events:[]};n.postMessage({type:`dashboard:init`,snapshot:y,state:e.state,name:s,appearance:l,blockOrder:_(v)?v:null},`*`,[r.port2]),E(!1),O(!1),A(r.port1),R(),p(),o()}return y?y===`denied`?(0,h.jsx)(a,{}):y===`error`?(0,h.jsx)(r,{message:`Не удалось загрузить личный дашборд.`,onRetry:()=>{b(void 0),S(e=>e+1)}}):(0,h.jsxs)(`div`,{className:`sh-dashboard-page`,children:[(0,h.jsxs)(`header`,{className:`sh-dashboard-header`,children:[(0,h.jsx)(`a`,{className:`sh-dashboard-back`,href:c(`/`),children:`← Разделы`}),(0,h.jsx)(`h1`,{className:`sh-page-title`,children:`Мой дашборд`})]}),j&&(0,h.jsx)(u,{userId:i,appearance:l,mode:`dashboard`,embedded:j}),(0,h.jsx)(`iframe`,{ref:m,title:`Мой дашборд`,sandbox:`allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox`,srcDoc:g,onLoad:()=>B(y),height:C,className:`sh-dashboard-frame`})]}):(0,h.jsx)(o,{layout:`dashboard`})}export{y as DashboardPage};
+`,g=a(),_=l(h),v=`Не удалось сохранить. Нажми «Повторить» или продолжи редактирование.`,y=`Дашборд изменился в другом окне. Обнови страницу, чтобы загрузить актуальные данные.`;function b({userId:i,name:a,appearance:l}){let h=(0,m.useRef)(null),[b,x]=(0,m.useState)(),[S,C]=(0,m.useState)(0),[w,T]=(0,m.useState)(0),[E,D]=(0,m.useState)(!1),[O,k]=(0,m.useState)(!1),[A,j]=(0,m.useState)(),M=(0,m.useMemo)(()=>A&&{mount:(e,t,n)=>A.postMessage({type:`mount-deeds`,html:e,init:t},[n]),overlay:k,height:e=>A.postMessage({type:`deeds-height`,height:e}),access:e=>A.postMessage({type:`deeds-access`,status:e})},[A]),N=(0,m.useRef)(null),P=(0,m.useRef)(null),F=(0,m.useRef)(null),I=(0,m.useRef)(!1),L=(0,m.useRef)(0),R=(0,m.useRef)(!1);(0,m.useEffect)(()=>{let t=!0;return e.from(`private_dashboards`).select(`snapshot,state,revision`).eq(`owner_id`,i).maybeSingle().then(({data:e,error:n})=>{t&&x(n?`error`:e??`denied`)}),()=>{t=!1}},[S,i]),(0,m.useEffect)(()=>()=>{N.current?.close(),N.current=null},[]),(0,m.useEffect)(()=>{let e=h.current?.closest(`.sh-main`);if(e&&(E||O))return e.setAttribute(`data-frame-overlay`,`true`),()=>e.removeAttribute(`data-frame-overlay`)},[E,O]);function z(){let e=h.current,t=e?.closest(`.sh-main`);if(!e||!t)return;let r=t.getBoundingClientRect(),i=e.getBoundingClientRect(),a=n(),s=Math.max(r.top,i.top,a.top),c=Math.min(r.bottom,a.bottom);N.current?.postMessage({type:`viewport`,offset:Math.max(0,s-i.top),pinOffset:Math.max(0,r.top-i.top),height:Math.max(0,c-s),keyboard:a.keyboard,desktop:o()})}(0,m.useEffect)(()=>{if(h.current?.closest(`.sh-main`))return t(z)},[b]),(0,m.useEffect)(()=>{N.current?.postMessage({type:`theme`,appearance:l})},[l]);async function B(){if(!(I.current||R.current||!F.current)){for(I.current=!0;F.current&&!R.current;){let t=F.current;F.current=null;let{data:n,error:r}=await e.from(`private_dashboards`).update({state:t}).eq(`owner_id`,i).eq(`revision`,L.current).select(`revision`).maybeSingle();if(r||!n){F.current??(F.current=t),R.current=!r,N.current?.postMessage({type:`save-status`,message:R.current?y:v,retry:!R.current});break}L.current=n.revision,N.current?.postMessage({type:`save-status`,message:``})}I.current=!1}}(0,m.useEffect)(()=>{let e=()=>{document.hidden||P.current?.()};return document.addEventListener(`visibilitychange`,e),window.addEventListener(`focus`,e),window.addEventListener(`pageshow`,e),()=>{document.removeEventListener(`visibilitychange`,e),window.removeEventListener(`focus`,e),window.removeEventListener(`pageshow`,e)}},[]);function V(t){let n=h.current?.contentWindow;if(!n)return;N.current?.close();let s=new MessageChannel;N.current=s.port1,L.current=t.revision;let c=!1;async function u(){if(!(c||N.current!==s.port1)){c=!0;try{let e=await p(i);N.current===s.port1&&s.port1.postMessage({type:`health`,metrics:e})}catch{N.current===s.port1&&s.port1.postMessage({type:`health`,metrics:null})}finally{c=!1}}}P.current=()=>void u();let d=!1;async function m(){if(!d){d=!0;try{let{data:t,error:n}=await e.functions.invoke(`dashboard-calendar`);N.current===s.port1&&s.port1.postMessage({type:`calendar`,result:n?null:t})}catch{N.current===s.port1&&s.port1.postMessage({type:`calendar`,result:null})}finally{d=!1}}}let g=`shatrovy.dashboard.block-order.`+i,_=[`calendar`,`habits`,`mood`,`shooting`,`health`],v=e=>Array.isArray(e)&&e.length===_.length&&new Set(e).size===_.length&&e.every(e=>_.includes(e)),y=null;try{y=JSON.parse(localStorage.getItem(g)??`null`)}catch{}s.port1.onmessage=({data:e})=>{if(e?.type===`block-order`){if(v(e.order))try{localStorage.setItem(g,JSON.stringify(e.order))}catch{}}else if(e?.type===`block-scroll`)Number.isFinite(e.dy)&&h.current?.closest(`.sh-main`)?.scrollBy(0,Math.min(20,Math.max(-20,e.dy)));else if(e?.type===`open-health-preview`)window.location.hash=r(`/s/health`+(f(e.kind)?`/`+e.kind:``));else if(e?.type===`refresh-health`)u();else if(e?.type===`refresh-calendar`)m();else if(e?.type===`overlay`)D(e.open===!0);else if(e?.type===`resize`)Number.isFinite(e.height)&&e.height>0&&T(Math.ceil(e.height));else if(e?.type===`scroll-to-top`)h.current?.closest(`.sh-main`)?.scrollTo(0,0),z();else{if(e?.type===`save`&&e.state&&typeof e.state==`object`&&!Array.isArray(e.state))F.current=e.state;else if(e?.type!==`retry`)return;B()}};let b={...t.snapshot,sleep:[],weight:[],run:[],food:[],events:[]};n.postMessage({type:`dashboard:init`,snapshot:b,state:t.state,name:a,appearance:l,desktop:o(),blockOrder:v(y)?y:null},`*`,[s.port2]),D(!1),k(!1),j(s.port1),z(),m(),u()}return b?b===`denied`?(0,g.jsx)(s,{}):b===`error`?(0,g.jsx)(c,{message:`Не удалось загрузить личный дашборд.`,onRetry:()=>{x(void 0),C(e=>e+1)}}):(0,g.jsxs)(`div`,{className:`sh-dashboard-page`,children:[(0,g.jsxs)(`header`,{className:`sh-dashboard-header`,children:[(0,g.jsx)(`a`,{className:`sh-dashboard-back`,href:r(`/`),children:`← Разделы`}),(0,g.jsx)(`h1`,{className:`sh-page-title`,children:`Мой дашборд`})]}),M&&(0,g.jsx)(d,{userId:i,appearance:l,mode:`dashboard`,embedded:M}),(0,g.jsx)(`iframe`,{ref:h,title:`Мой дашборд`,sandbox:`allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox`,srcDoc:_,onLoad:()=>V(b),height:w,className:`sh-dashboard-frame`})]}):(0,g.jsx)(u,{layout:`dashboard`})}export{b as DashboardPage};

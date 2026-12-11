@@ -206,6 +206,7 @@ export function StoragePage({ family, sub }: { family: Family; sub?: string }) {
     {!data && !error && <div className="sh-spinner sh-spinner-inline" role="status" aria-label="Загрузка" />}
     {data && (tab === 'places' ? !matchingPlaces.length : !matchingItems.length && (tab !== 'archive' || !matchingPlaces.length)) &&
       <EmptyState title={query ? 'Ничего не найдено' : tab === 'archive' ? 'Архив пуст' : view === 'moves' && tab === 'items' ? 'Нет запланированных переносов' : 'Здесь пока пусто'} text="" />}
+    <div className="sh-storage-layout">
     {tab !== 'items' && matchingPlaces.length > 0 && <section className="sh-storage-group">
       {tab === 'archive' && <h2 className="sh-card-title">Места</h2>}
       <div className="sh-card">{matchingPlaces.map(place => <button type="button" className="sh-storage-row" key={place.id} onClick={() => open({kind:'place',id:place.id})}>
@@ -222,6 +223,7 @@ export function StoragePage({ family, sub }: { family: Family; sub?: string }) {
         </span><ChevronRight size={16} aria-hidden="true" />
       </button></SwipeArchive>)}
     </div></section>)}
+    </div>
     {tab !== 'archive' && <a className="sh-btn sh-btn-secondary sh-film-archive-link" href={href('/s/storage/archive')}
       onClick={() => { previous.current = { path:tab === 'places' ? '/s/storage/places' : '/s/storage', query }; setQuery('') }}>
       <Trash2 size={17} aria-hidden="true" /> Архив <span className="sh-badge">{items.filter(item => item.archived_at).length + places.filter(place => place.archived_at).length}</span>

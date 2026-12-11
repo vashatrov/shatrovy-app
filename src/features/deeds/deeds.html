@@ -475,6 +475,24 @@ html[data-appearance] :is(#panel,.dash-properties) :is(input:not([type=checkbox]
 .dash-attention-notice{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:9px 0 0;font-size:13px;color:var(--muted)}
 .dash-attention-notice .tool,.dash-edit-actions [data-act=dashdismissattention]{min-height:44px}
 @media (prefers-reduced-motion:reduce){.dash-attention-swipe .dash-card{transition:none}}
+/* Mac drawers stay out of the middle of the board; keyboard handling and the
+   canonical card/state stay the same inside and outside the dashboard. */
+html[data-desktop-browser][data-integrated=deeds] .page { padding-inline: clamp(24px, 3.2vw, 44px); }
+html[data-desktop-browser][data-integrated=deeds] .board { grid-auto-columns: minmax(171px, 1fr); scroll-snap-type: none; margin-inline: 0; padding-inline: 1px; }
+html[data-desktop-browser][data-integrated=dashboard] .page { max-width: none; padding: 0; }
+html[data-desktop-browser][data-integrated=dashboard] .dash-meter {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
+}
+html[data-appearance][data-desktop-browser][data-integrated=dashboard] .dash-ring {
+  width: 100%; height: 5px; border-radius: 6px;
+  background: linear-gradient(to right, var(--ui-accent) var(--percent), var(--ui-field) var(--percent));
+}
+html[data-desktop-browser][data-integrated=dashboard] .dash-ring span { display: none; }
+
+html[data-desktop-browser][data-integrated] #panel:has(.task-detail,.task-value-editor) {
+  width: min(410px, calc(100% - 18px)); left: auto; right: 8px; margin: 0;
+  background: var(--white); border-radius: 20px;
+}
 </style>
 <div id="stage" class="stage">
 <header class="top"><div class="topin"><span class="brand"><i>Ш</i> Шатровы <span class="trail">/ Личное</span></span><nav class="screens" aria-label="Экраны макета"><button class="chip" id="nav-deeds" aria-pressed="true">Дела</button><button class="chip" id="nav-dash" aria-pressed="false">Дашборд</button></nav><button class="device" id="device" aria-pressed="false">▯ Вид с телефона</button></div></header>
@@ -501,6 +519,7 @@ function queueRevealDeedsField(){
 document.addEventListener('focusin',queueRevealDeedsField);
 function setEditorViewport(data){
  if(!Number.isFinite(data.top)||!(data.height>0))return;
+ document.documentElement.toggleAttribute('data-desktop-browser',data.desktop===true);
  editorViewport={top:data.top,height:data.height};
  document.documentElement.style.setProperty('--editor-top',Math.round(data.top+8)+'px');
  document.documentElement.style.setProperty('--editor-height',Math.max(1,Math.round(data.height-18))+'px');
@@ -516,15 +535,13 @@ const pilotStorage=(()=>{
   started=true;bridge=e.ports[0];state=e.data.state&&Object.keys(e.data.state).length?JSON.stringify(e.data.state):null;
   document.documentElement.dataset.integrated=e.data.mode;
   syncAppearance(e.data.appearance);
+  document.documentElement.toggleAttribute('data-desktop-browser',e.data.desktop===true);
   bridge.onmessage=({data})=>{
    if(data.type==='deeds:state'){
     state=JSON.stringify(data.state);dispatchEvent(new StorageEvent('storage',{key:'shatrovy.deeds.mock.v2',newValue:state}));
    }
    if(data.type==='deeds:message')deedsNotify?.(data.text);
-   if(data.type==='deeds:viewport'&&data.height>0){
-    document.documentElement.style.setProperty('--editor-top',Math.round(data.top+8)+'px');
-    document.documentElement.style.setProperty('--editor-height',Math.max(100,Math.round(data.height-18))+'px');
-   }
+   if(data.type==='deeds:viewport')setEditorViewport(data);
    if(data.type==='deeds:theme')syncAppearance(data.appearance);
   };
   runDeeds(e.data.mode, e.data.targetTask);
@@ -1112,6 +1129,12 @@ function closeNewToday(){
  const plus=$('[data-act=addTodayMenu]');
  plus.setAttribute('aria-expanded','false');plus.focus({preventScroll:true});
 }
+addEventListener('message',e=>{
+ if(e.source!==parent||e.data?.type!=='deeds:host-quick-add'||document.documentElement.dataset.integrated!=='dashboard')return;
+ if($('#dash-composer')?.hidden)newToday();
+ const field=$('#dash-quick-title');
+ if(field){field.scrollIntoView({block:'nearest'});field.focus({preventScroll:true});}
+});
 function newToday(){
  const form=$('#dash-quick-form'),input=$('#dash-quick-title'),composer=$('#dash-composer');
  if(!form||!input||!composer)return;
@@ -1283,6 +1306,7 @@ function taskValueEditor(id,k){
   base=clone(materialize(id));cur=fieldValue(k,base);render(false);return true;
  }
  function controls(){
+  panel.querySelector('form').classList.add('task-value-editor');
   panel.querySelector('.close').onclick=back;
   panel.querySelector('.close').textContent='‹';
   panel.querySelector('.close').setAttribute('aria-label','Назад к карточке');

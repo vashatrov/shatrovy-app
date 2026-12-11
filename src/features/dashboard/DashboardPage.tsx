@@ -1,3 +1,4 @@
+import { desktopLayout } from '../../lib/desktop'
 import { observeVisibleViewport, visibleViewport } from '../../lib/visibleViewport'
 import { Pilot } from '../deeds/Pilot'
 import { dashboardJournal, isKind } from '../health/journal'
@@ -78,6 +79,7 @@ export function DashboardPage({ userId, name, appearance }: { userId: string; na
       pinOffset: Math.max(0, bounds.top - frameRect.top),
       height: Math.max(0, bottom - top),
       keyboard: visual.keyboard,
+      desktop: desktopLayout(),
     })
   }
 
@@ -208,7 +210,7 @@ export function DashboardPage({ userId, name, appearance }: { userId: string; na
     }
     const snapshot = { ...data.snapshot, sleep: [], weight: [], run: [], food: [], events: [] }
     // A sandboxed srcdoc has an opaque origin. Transfer only to this frame's window.
-    target.postMessage({ type: 'dashboard:init', snapshot, state: data.state, name, appearance, blockOrder: validOrder(order) ? order : null }, '*', [channel.port2])
+    target.postMessage({ type: 'dashboard:init', snapshot, state: data.state, name, appearance, desktop: desktopLayout(), blockOrder: validOrder(order) ? order : null }, '*', [channel.port2])
     setFrameOverlay(false)
     setDeedsOverlay(false)
     setDashboardPort(channel.port1)
