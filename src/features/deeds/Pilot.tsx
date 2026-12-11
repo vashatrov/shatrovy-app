@@ -1,3 +1,4 @@
+import { observeVisibleViewport, visibleViewport } from '../../lib/visibleViewport'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { href } from '../../lib/router'
@@ -80,28 +81,16 @@ export function Pilot({userId,appearance,mode,embedded,targetTask}: {userId:stri
   useEffect(()=>{port.current?.postMessage({type:'deeds:theme',appearance})},[appearance])
   useEffect(()=>{if(dialog&&!dialogRef.current?.open)dialogRef.current?.showModal()},[dialog])
 
-  useEffect(()=>{
-    let tick=0
-    const fit=()=>{
-      cancelAnimationFrame(tick)
-      tick=requestAnimationFrame(()=>{
-        const el=frame.current
-        if(!el||!port.current)return
-        const rect=el.getBoundingClientRect()
-        const main=el.closest('.sh-main')?.getBoundingClientRect()
-        const vv=window.visualViewport
-        const top=Math.max(rect.top,main?.top??0,vv?.offsetTop??0)
-        const bottom=Math.min(rect.bottom,main?.bottom??window.innerHeight,(vv?.offsetTop??0)+(vv?.height??window.innerHeight))
-        port.current.postMessage({type:'deeds:viewport',top:Math.max(0,top-rect.top),height:Math.max(0,bottom-top)})
-      })
-    }
-    fit()
-    window.addEventListener('scroll',fit,true)
-    window.addEventListener('resize',fit)
-    window.visualViewport?.addEventListener('resize',fit)
-    window.visualViewport?.addEventListener('scroll',fit)
-    return ()=>{cancelAnimationFrame(tick);window.removeEventListener('scroll',fit,true);window.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('scroll',fit)}
-  },[row,height])
+  useEffect(()=>observeVisibleViewport(()=>{
+    const el=frame.current
+    if(!el||!port.current)return
+    const rect=el.getBoundingClientRect()
+    const main=el.closest('.sh-main')?.getBoundingClientRect()
+    const visual=visibleViewport()
+    const top=Math.max(rect.top,main?.top??0,visual.top)
+    const bottom=Math.min(rect.bottom,main?.bottom??window.innerHeight,visual.bottom)
+    port.current.postMessage({type:'deeds:viewport',top:Math.max(0,top-rect.top),height:Math.max(0,bottom-top),keyboard:visual.keyboard})
+  }),[row,height])
 
   const save=async(base:DocumentState,next:DocumentState)=>{
     let patch=changes(base,next)

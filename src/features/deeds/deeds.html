@@ -477,11 +477,25 @@ html[data-appearance] :is(#panel,.dash-properties) :is(input:not([type=checkbox]
 <dialog id="panel" aria-labelledby="paneltitle"></dialog><div class="toast" id="toast" role="status" hidden></div>
 <script>
 let bridge,deedsNotify,editorViewport;
+let deedsRevealFrame=0;
+function queueRevealDeedsField(){
+ cancelAnimationFrame(deedsRevealFrame);
+ deedsRevealFrame=requestAnimationFrame(()=>{
+  const input=document.activeElement,body=input?.closest('dialog[open] .panelbody');
+  if(!body||!input.matches('input,textarea,select'))return;
+  const field=input.getBoundingClientRect(),box=body.getBoundingClientRect();
+  if(field.height>box.height-16)body.scrollTop+=field.top-box.top-8;
+  else if(field.bottom>box.bottom-8)body.scrollTop+=field.bottom-box.bottom+8;
+  else if(field.top<box.top+8)body.scrollTop+=field.top-box.top-8;
+ });
+}
+document.addEventListener('focusin',queueRevealDeedsField);
 function setEditorViewport(data){
  if(!Number.isFinite(data.top)||!(data.height>0))return;
  editorViewport={top:data.top,height:data.height};
  document.documentElement.style.setProperty('--editor-top',Math.round(data.top+8)+'px');
- document.documentElement.style.setProperty('--editor-height',Math.max(100,Math.round(data.height-18))+'px');
+ document.documentElement.style.setProperty('--editor-height',Math.max(1,Math.round(data.height-18))+'px');
+ queueRevealDeedsField();
 }
 addEventListener('message',e=>{
  if(e.source===parent&&e.data?.type==='deeds:host-viewport'&&document.documentElement.dataset.integrated==='dashboard')setEditorViewport(e.data);

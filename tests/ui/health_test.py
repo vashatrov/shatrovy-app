@@ -76,8 +76,38 @@ def main():
                     food_wiz.get_by_role('button', name='Питание', exact=True).click()
                 else:
                     frame.get_by_role('button', name='Добавить: питание', exact=True).click()
-                food_wiz.get_by_label('Что ел').fill(meal)
-                food_wiz.get_by_role('button', name='Дальше', exact=True).click()
+                meal_field = food_wiz.get_by_label('Что ел')
+                next_step = food_wiz.get_by_role('button', name='Дальше', exact=True)
+                if not from_picker:
+                    meal_field.focus()
+                    owner.evaluate("""() => {
+                        const v = window.visualViewport;
+                        Object.defineProperty(v, 'height', {configurable:true, value:255});
+                        Object.defineProperty(v, 'offsetTop', {configurable:true, value:45});
+                        v.dispatchEvent(new Event('resize'));
+                    }""")
+                    expect(frame.locator('html')).to_have_attribute('data-keyboard', '')
+                    def fits_workspace():
+                        for selector in (food_wiz.locator('.wizard-head button'), meal_field, next_step):
+                            rect = selector.bounding_box()
+                            assert rect and rect['y'] >= 44 and rect['y'] + rect['height'] <= 300, rect
+                            assert selector.evaluate("""el => {
+                                const b = el.getBoundingClientRect();
+                                return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+                            }""")
+                    fits_workspace()  # No Playwright click/auto-scroll to mask the initial clipping.
+                    meal_field.fill(meal)
+                    fits_workspace()
+                    next_step.click()
+                    owner.evaluate("""() => {
+                        delete visualViewport.height;
+                        delete visualViewport.offsetTop;
+                        visualViewport.dispatchEvent(new Event('resize'));
+                    }""")
+                    expect(frame.locator('html')).not_to_have_attribute('data-keyboard', '')
+                else:
+                    meal_field.fill(meal)
+                    next_step.click()
                 food_wiz.get_by_role('button', name='5', exact=True).click()
                 food_wiz.get_by_role('button', name='8', exact=True).click()
                 food_wiz.get_by_text('Дополнительно', exact=True).click()

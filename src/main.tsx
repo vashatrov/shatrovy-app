@@ -1,3 +1,4 @@
+import { visibleViewport } from './lib/visibleViewport'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import css from './styles/app.css?inline'
@@ -64,7 +65,7 @@ function fitStandalone(root: HTMLElement) {
     root.style.setProperty('--sh-h', h)
     document.documentElement.style.setProperty('--sh-full', h)
     root.style.setProperty('--sh-top', (gap > 0 && gap < 90 ? gap : 0) + 'px')
-    window.scrollTo(0, 0)
+    if (!visibleViewport().keyboard) window.scrollTo(0, 0)
   }
   fit()
   window.addEventListener('resize', fit)

@@ -1,3 +1,4 @@
+import { observeVisibleViewport, visibleViewport } from '../../lib/visibleViewport'
 import { Pilot } from '../deeds/Pilot'
 import { dashboardJournal, isKind } from '../health/journal'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -67,24 +68,23 @@ export function DashboardPage({ userId, name, appearance }: { userId: string; na
     const scrollport = frame?.closest('.sh-main')
     if (!frame || !scrollport) return
     const bounds = scrollport.getBoundingClientRect()
-    const frameTop = frame.getBoundingClientRect().top
-    const bottom = bounds.bottom
+    const frameRect = frame.getBoundingClientRect()
+    const visual = visibleViewport()
+    const top = Math.max(bounds.top, frameRect.top, visual.top)
+    const bottom = Math.min(bounds.bottom, visual.bottom)
     port.current?.postMessage({
       type: 'viewport',
-      offset: Math.max(0, bounds.top - frameTop),
-      height: Math.max(200, bottom - Math.max(bounds.top, frameTop)),
+      offset: Math.max(0, top - frameRect.top),
+      pinOffset: Math.max(0, bounds.top - frameRect.top),
+      height: Math.max(0, bottom - top),
+      keyboard: visual.keyboard,
     })
   }
 
   useEffect(() => {
     const scrollport = iframe.current?.closest('.sh-main')
     if (!scrollport) return
-    scrollport.addEventListener('scroll', syncViewport, { passive: true })
-    window.addEventListener('resize', syncViewport)
-    return () => {
-      scrollport.removeEventListener('scroll', syncViewport)
-      window.removeEventListener('resize', syncViewport)
-    }
+    return observeVisibleViewport(syncViewport)
   }, [result])
 
   useEffect(() => {

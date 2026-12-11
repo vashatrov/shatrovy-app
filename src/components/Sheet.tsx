@@ -1,3 +1,4 @@
+import { observeVisibleViewport, revealFocusedField, visibleViewport } from '../lib/visibleViewport'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
@@ -43,24 +44,21 @@ export function Sheet({ title, onClose, children, footer, headerAction, focusPan
         else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus() }
       }
     }
-    const viewport = window.visualViewport
-    const fitViewport = () => {
-      if (!viewport || !root || !backdrop.current) return
+    const stopViewport = observeVisibleViewport(() => {
+      if (!root || !backdrop.current) return
       const bounds = root.getBoundingClientRect()
-      const top = Math.max(0, viewport.offsetTop - bounds.top)
-      const bottom = Math.max(0, bounds.bottom - viewport.offsetTop - viewport.height)
-      backdrop.current.style.setProperty('--sheet-top', top + 'px')
-      backdrop.current.style.setProperty('--sheet-bottom', bottom + 'px')
-    }
-    fitViewport()
-    viewport?.addEventListener('resize', fitViewport)
-    viewport?.addEventListener('scroll', fitViewport)
+      const viewport = visibleViewport()
+      backdrop.current.style.setProperty('--sheet-top', Math.max(0, viewport.top - bounds.top) + 'px')
+      backdrop.current.style.setProperty('--sheet-bottom', Math.max(0, bounds.bottom - viewport.bottom) + 'px')
+      backdrop.current.toggleAttribute('data-keyboard', viewport.keyboard)
+      const body = panel.current?.querySelector<HTMLElement>('.sh-sheet-body')
+      if (body && viewport.keyboard) revealFocusedField(body, viewport.bottom)
+    })
     document.addEventListener('keydown', onKey, true)
     return () => {
-      viewport?.removeEventListener('resize', fitViewport)
-      viewport?.removeEventListener('scroll', fitViewport)
+      stopViewport()
       document.removeEventListener('keydown', onKey, true)
-      prev?.focus?.()
+      prev?.focus?.({ preventScroll: true })
     }
   }, [root, focusPanel])
 

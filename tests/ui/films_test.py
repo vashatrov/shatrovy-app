@@ -97,25 +97,31 @@ def check_mobile(browser, url, width):
     page.evaluate("""() => {
         document.querySelector('#sh-root').style.setProperty('--safe-top', '58px');
         document.querySelector('#sh-root').style.setProperty('--safe-bottom', '34px');
-        document.querySelector('.sh-sheet-backdrop-form').style.setProperty('--sheet-top', '170px');
-        document.querySelector('.sh-sheet-backdrop-form').style.setProperty('--sheet-bottom', '300px');
+        const v = window.visualViewport;
+        Object.defineProperty(v, 'offsetTop', {configurable:true, value:82});
+        Object.defineProperty(v, 'height', {configurable:true, value:innerHeight-322});
+        v.dispatchEvent(new Event('resize'));
     }""")
     backdrop = dialog.locator("..")
+    expect(backdrop).to_have_attribute("data-keyboard", "")
     assert backdrop.bounding_box()["y"] == 0
     assert backdrop.bounding_box()["height"] == page.viewport_size["height"]
     assert backdrop.evaluate("element => getComputedStyle(element).backgroundColor") == "rgb(255, 255, 255)"
-    assert dialog.bounding_box()["y"] == 58
-    assert dialog.bounding_box()["y"] + dialog.bounding_box()["height"] == page.viewport_size["height"] - 300
-    assert submit.bounding_box()["y"] >= 58
+    rect = dialog.bounding_box()
+    assert abs(rect["y"] - 82) <= 1, rect
+    assert abs(rect["y"] + rect["height"] - (page.viewport_size["height"] - 240)) <= 1, rect
+    button = submit.bounding_box()
+    assert button["y"] >= 82 and button["y"] + button["height"] <= rect["y"] + rect["height"]
     assert dialog.evaluate("element => getComputedStyle(element).paddingBottom") == "0px"
     assert dialog.locator(".sh-sheet-body").evaluate("element => element.scrollHeight > element.clientHeight")
-    assert submit.bounding_box()["y"] >= 58
     page.evaluate("""() => {
         document.querySelector('#sh-root').style.removeProperty('--safe-top');
         document.querySelector('#sh-root').style.removeProperty('--safe-bottom');
-        document.querySelector('.sh-sheet-backdrop-form').style.removeProperty('--sheet-top');
-        document.querySelector('.sh-sheet-backdrop-form').style.removeProperty('--sheet-bottom');
+        delete visualViewport.offsetTop;
+        delete visualViewport.height;
+        visualViewport.dispatchEvent(new Event('resize'));
     }""")
+    expect(backdrop).not_to_have_attribute("data-keyboard", "")
     dialog.get_by_text("Создать карточку человека").click()
     dialog.get_by_label("Имя или обращение").fill("Миша")
     dialog.get_by_role("button", name="Создать и выбрать").click()
