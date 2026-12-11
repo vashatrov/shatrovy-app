@@ -44,6 +44,9 @@ export function Sheet({ title, onClose, children, footer, headerAction, focusPan
         else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus() }
       }
     }
+    let lastFocus: Element | null = null
+    let lastTop = -1
+    let lastBottom = -1
     const stopViewport = observeVisibleViewport(() => {
       if (!root || !backdrop.current) return
       const bounds = root.getBoundingClientRect()
@@ -52,7 +55,14 @@ export function Sheet({ title, onClose, children, footer, headerAction, focusPan
       backdrop.current.style.setProperty('--sheet-bottom', Math.max(0, bounds.bottom - viewport.bottom) + 'px')
       backdrop.current.toggleAttribute('data-keyboard', viewport.keyboard)
       const body = panel.current?.querySelector<HTMLElement>('.sh-sheet-body')
-      if (body && viewport.keyboard) revealFocusedField(body, viewport.bottom)
+      const focus = document.activeElement
+      if (body && viewport.keyboard &&
+          (focus !== lastFocus || viewport.top !== lastTop || viewport.bottom !== lastBottom)) {
+        revealFocusedField(body, viewport.bottom)
+      }
+      lastFocus = focus
+      lastTop = viewport.top
+      lastBottom = viewport.bottom
     })
     document.addEventListener('keydown', onKey, true)
     return () => {
