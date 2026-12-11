@@ -144,10 +144,6 @@ html,body{overscroll-behavior-y:none}
  .table-wrap[data-wide-journal] .secondary-cell{display:table-cell}
  .table-wrap[data-wide-journal] th,.table-wrap[data-wide-journal] td{padding-inline:6px;vertical-align:middle}
  .table-wrap[data-wide-journal] :is(th,td):last-child{width:26px}
- .table-wrap[data-wide-journal="run"] table{width:680px}
- .table-wrap[data-wide-journal="run"] :is(.date-cell,.main-cell,.third-cell){width:53px}
- .table-wrap[data-wide-journal="run"] .pace-cell{width:61px}
- .table-wrap[data-wide-journal="run"] :is(.type-cell,.pulse-cell,.cadence-cell){width:68px}
  .table-wrap[data-wide-journal="food"] table{width:606px}
  .table-wrap[data-wide-journal="food"] .date-cell{width:64px}
  .table-wrap[data-wide-journal="food"] .score-cell{width:37px;text-align:center}
@@ -225,6 +221,23 @@ html[data-desktop-browser] .health-intro { margin-block-start: 28px; }
  html[data-desktop-browser] .tracker { padding: 20px; }
  html[data-desktop-browser] .table-wrap { min-width: 0; }
 }
+/* Keep short measurements readable regardless of the comment length or chart width. */
+.log:has([data-wide-journal="run"]){container:run-log / inline-size}
+.table-wrap[data-wide-journal="run"]{overscroll-behavior-x:contain}
+.table-wrap[data-wide-journal="run"] table{table-layout:fixed;width:100%;min-width:552px}
+.table-wrap[data-wide-journal="run"] :is(th,td){white-space:nowrap;overflow-wrap:normal;padding-inline:7px;vertical-align:middle}
+.table-wrap[data-wide-journal="run"] th{height:36px}
+.table-wrap[data-wide-journal="run"] .date-cell{width:60px}
+.table-wrap[data-wide-journal="run"] .main-cell{width:48px}
+.table-wrap[data-wide-journal="run"] .third-cell{width:57px}
+.table-wrap[data-wide-journal="run"] .pace-cell{width:56px}
+.table-wrap[data-wide-journal="run"] .type-cell{width:79px}
+.table-wrap[data-wide-journal="run"] :is(.pulse-cell,.cadence-cell){width:49px}
+.table-wrap[data-wide-journal="run"] :is(th,td):last-child{width:29px}
+.table-wrap[data-wide-journal="run"] :is(.type-cell,.comment-cell){overflow:hidden;text-overflow:ellipsis}
+.table-wrap[data-wide-journal="run"] .go-detail{min-height:36px}
+@container run-log (max-width:551px){#table-hint-run{display:block;color:var(--dim);font-size:11px;padding:7px 8px;border-bottom:1px solid var(--line)}}
+@container run-log (min-width:552px){#table-hint-run{display:none}}
 </style></head>
 <body><div class="preview-canvas"><main class="frame">
 <section id="health"><div class="intro health-intro"><p class="eyebrow">Личное пространство</p><div class="health-title"><h1>Здоровье</h1><button class="primary icon-add" type="button" data-add aria-label="Добавить запись" title="Добавить запись"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12m-6-6v12"/></svg></button></div><p class="lead">Бег, вес, сон и питание</p></div>
@@ -537,12 +550,20 @@ function chartFor(key){
 
 }
 const columns={
- run:[[0,'Дата'],[2,'Км'],[3,'Время','Время'],[4,'Темп /км','Темп/км','pace-cell'],[1,'Тип','Тип','type-cell'],[5,'Пульс','Пульс','pulse-cell'],[6,'Каденс','Каденс','cadence-cell'],[7,'Комментарий']],
+ run:[[0,'Дата',null,null,'calendar'],[2,'Км',null,null,'distance'],[3,'Время',null,null,'timer'],[4,'Темп/км',null,'pace-cell','pace'],[1,'Тип',null,'type-cell','runType'],[5,'Пульс',null,'pulse-cell','pulse'],[6,'Каденс',null,'cadence-cell','cadence'],[7,'Комментарий',null,'comment-cell','comment']],
  weight:[[0,'Дата'],[1,'Вес, кг'],[3,'Энергия'],[2,'Настроение'],[4,'Жир, %'],[5,'Мышцы, кг'],[6,'Талия, см']],
  sleep:[[0,'Дата'],[1,'Лёг',null,'time-cell','bed'],[2,'Встал',null,'time-cell','wake'],[3,'Сон',null,'duration-cell'],[4,'Состояние'],[5,'Комментарий']],
  food:[[0,'Когда'],[2,'Голод до',null,'score-cell','hunger'],[3,'Сытость после',null,'score-cell','full'],[1,'Что ел',null,'meal-cell'],[4,'Состояние',null,'state-cell'],[5,'Комментарий']]
 };
 const columnIcons={
+ calendar:'<rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 4v4m8-4v4M4 10h16"/>',
+ distance:'<path d="m3 16 13-13 5 5L8 21zM7 12l2 2m1-5 2 2m1-5 2 2"/>',
+ timer:'<circle cx="12" cy="14" r="7"/><path d="M12 14V10m-3-7h6m-3 0v4"/>',
+ pace:'<path d="M4 17a8 8 0 1 1 16 0M12 15l4-5M4 17h16"/>',
+ runType:'<path d="M4 18h16M6 14l4-6 3 4 2-2 3 4M7 5h.01"/>',
+ pulse:'<path d="M20 9c0 4-8 9-8 9s-8-5-8-9a4 4 0 0 1 8-1 4 4 0 0 1 8 1z"/><path d="M5 11h4l2-2 2 4 2-2h4"/>',
+ cadence:'<path d="M7 5v8M17 11v8"/><ellipse cx="7" cy="7" rx="2.5" ry="3"/><ellipse cx="17" cy="13" rx="2.5" ry="3"/><circle cx="7" cy="14" r="1.5"/><circle cx="17" cy="20" r="1.5"/>',
+ comment:'<path d="M20 15a2 2 0 0 1-2 2h-6l-4 3v-3H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2zM8 9h8m-8 4h6"/>',
  hunger:'<path d="M5 4v7a3 3 0 0 0 6 0V4M8 4v16M18 4c-2 2-3 5-3 9h4v7M19 4v9"/>',
  full:'<circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.4 2.4 4.6-4.6"/>',
  bed:'<path d="M20 15.5A8 8 0 0 1 8.5 4a8 8 0 1 0 11.5 11.5Z"/>',

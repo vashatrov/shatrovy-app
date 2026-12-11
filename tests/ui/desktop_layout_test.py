@@ -1,5 +1,7 @@
 """Browser layout on Mac; same workflows and fixtures, no real data."""
 import functools
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
 import threading
@@ -11,7 +13,13 @@ def desktop(browser, url):
     page=browser.new_page(viewport={'width':1360,'height':920})
     page.add_init_script("try {localStorage.setItem('shatrovy-theme','dark'); localStorage.setItem('shatrovy-accent','sage')} catch {}")
     state={'state':{},'revision':0}
-    pilot_mock(page, OWNER, state)
+    today = datetime.now(ZoneInfo('Europe/Moscow')).date()
+    comment = 'Темп держал ровно, запись с часов. ' * 14
+    health = [{'id':f'10000000-0000-4000-8000-{i+1:012}', 'kind':'run',
+                'entry_day':(today-timedelta(days=i)).isoformat(),'revision':0,
+                'fields':{'km':2.31,'dur':'18:39','type':'Дорожка','pulse':115,
+                          'cadence':156,'note':comment.strip()}} for i in range(4)]
+    pilot_mock(page, OWNER, state, {'state':{},'revision':0,'health_rows':health})
     errors=[]
     page.on('pageerror', lambda e: errors.append(str(e)))
     login(page,url)
@@ -65,6 +73,41 @@ def desktop(browser, url):
     expect(cells).to_be_visible()
     assert cells.evaluate("(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length === 2")
     assert page.locator('.sh-main').evaluate("el => getComputedStyle(el).overflowY === 'hidden'")
+    if not journal.locator('#block-run').is_visible():
+        journal.get_by_role('button',name='Бег',exact=True).click()
+    run = journal.locator('#block-run')
+    wrap = run.locator('.table-wrap')
+    for width in (960,1160,1360,1720):
+        page.set_viewport_size({'width':width,'height':920})
+        expect(wrap.locator('tbody tr')).to_have_count(3)
+        for label in ('Дата','Км','Время','Темп/км','Тип','Пульс','Каденс','Комментарий'):
+            head = wrap.get_by_role('columnheader',name=label,exact=True)
+            expect(head.locator('svg')).to_be_visible()
+            expect(head).to_have_attribute('title',label)
+        assert wrap.evaluate("""el => {
+            const rows = [...el.querySelectorAll('tbody tr')];
+            const first = rows[0], note = first.querySelector('.comment-cell');
+            return rows[2].getBoundingClientRect().bottom <= el.getBoundingClientRect().bottom + 1 &&
+                [...first.cells].slice(0,7).every(cell => {
+                  const value = document.createRange();
+                  value.selectNodeContents(cell.querySelector('button') || cell);
+                  return value.getClientRects().length === 1 &&
+                      value.getBoundingClientRect().width <= cell.clientWidth - 12;
+                }) && note.scrollWidth > note.clientWidth &&
+                getComputedStyle(note).textOverflow === 'ellipsis' &&
+                (el.scrollWidth > el.clientWidth) ===
+                    (getComputedStyle(el.previousElementSibling).display !== 'none');
+        }"""), width
+    if screen:=os.environ.get('RUN_SCREENSHOT'):
+        wrap.scroll_into_view_if_needed()
+        run.locator('.log').screenshot(path=screen)
+    wrap.get_by_role('button', name='Открыть запись:',exact=False).first.click()
+    expect(journal.locator('#entry-info')).to_contain_text(comment.strip())
+    journal.locator('#entry-info').get_by_role('button',name='Закрыть детали',exact=True).click()
+    run.get_by_role('button',name='Вся история').click()
+    expect(wrap.locator('tbody tr')).to_have_count(4)
+    run.get_by_role('button',name='Свернуть историю').click()
+    expect(wrap.locator('tbody tr')).to_have_count(3)
     page.locator('.sh-desktop-toolbar').get_by_role('link',name='Поиск по приложению').click()
     expect(page.get_by_role('heading',name='Поиск',exact=True)).to_be_visible()
     sidebar.get_by_role('link',name='Разделы',exact=True).click()

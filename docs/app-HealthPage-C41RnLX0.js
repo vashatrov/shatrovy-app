@@ -1,4 +1,4 @@
-import{C as e,E as t,O as n,S as r,T as i,a,b as o,c as s,i as c,n as l,r as u,s as d,v as f,x as p,y as m}from"./app-core-D6mAfUFJ.js";import{a as h,i as g,n as _,o as v,r as y,s as b}from"./app-journal-BPe2hszZ.js";var x=i(),S=`<!doctype html>
+import{C as e,E as t,O as n,S as r,T as i,a,b as o,c as s,i as c,n as l,r as u,s as d,v as f,x as p,y as m}from"./app-core-Ckl2Hyhs.js";import{a as h,i as g,n as _,o as v,r as y,s as b}from"./app-journal-ZIPXbE6Q.js";var x=i(),S=`<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Здоровье · Шатровы</title>
 <style>
 :root{color-scheme:light;--bg:#f4f2ee;--fg:#222421;--dim:#625f59;--line:#e6e3dc;--paper:#fffdfa;--dark:#252b25;--accent:#3f674b;--green:#517655;--blue:#566c9d;--orange:#946033;--plum:#8c587a;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg)}button,input,textarea,select{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #46745a;outline-offset:3px}h1,h2,h3,p{margin:0}button[hidden],section[hidden]{display:none!important}.frame{max-width:1160px;margin:auto;padding:0 32px 38px}.top{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}.brand{font-weight:730;display:flex;align-items:center;gap:9px;white-space:nowrap}.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:var(--dark);color:white}.tabs,.period{display:flex;gap:3px;border-radius:14px;background:#e9e6df;padding:4px}.tabs button,.period button{border:0;border-radius:10px;min-height:37px;background:transparent;padding:5px 12px;color:#494943;font-weight:650;font-size:13px;white-space:nowrap}.tabs button[aria-pressed=true],.period button[aria-pressed=true]{background:var(--paper);color:var(--fg);box-shadow:0 1px 5px #312c2015}.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:32px 0 22px}.eyebrow{letter-spacing:.15em;font-size:10px;text-transform:uppercase;font-weight:780;color:#5d6457;margin-bottom:8px}.intro h1{font-size:clamp(43px,8vw,68px);font-weight:790;letter-spacing:-.07em;line-height:1}.lead{color:var(--dim);margin-top:11px;max-width:450px;font-size:15px}.primary{border:0;border-radius:13px;background:var(--dark);color:#fff;font-weight:700;min-height:46px;padding:8px 15px;white-space:nowrap}.primary span{font-size:17px;margin-right:3px}.day{display:flex;gap:10px;align-items:center;margin-bottom:14px;color:var(--dim);font-size:13px;font-weight:620}.day input{background:#fffdfa;border:1px solid var(--line);border-radius:11px;padding:6px 8px;min-height:36px;color:var(--fg)}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.metric{border:1px solid var(--line);background:var(--paper);text-align:left;border-radius:19px;min-height:119px;padding:13px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;overflow:hidden}.metric[aria-pressed=true]{border-color:#829181;box-shadow:inset 0 0 0 1px #829181}.metric-title{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700}.icon{width:26px;height:26px;border-radius:9px;display:inline-grid;place-items:center;flex:none}.icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.weight{background:#e5eee2;color:#386044}.sleep{background:#e8ecf7;color:#455d90}.food{background:#f5ebdc;color:#805127}.run{background:#f1e7ee;color:#7a4969}.metric b{font-size:27px;font-weight:780;letter-spacing:-.055em;line-height:1.07}.metric b small{font-size:14px;font-weight:650;letter-spacing:0}.metric small{font-size:12px;color:var(--dim);font-weight:500;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:14px;align-items:start}.card{background:var(--paper);border:1px solid var(--line);border-radius:23px;padding:19px 21px}.cardhead{display:flex;align-items:start;justify-content:space-between;gap:10px}.cardhead h2,.card h2{font-size:22px;letter-spacing:-.045em;line-height:1.2}.sub{color:var(--dim);font-size:13px;margin-top:4px}.period button{font-size:12px;padding:4px 8px;min-height:30px}.chart{display:block;width:100%;margin-top:12px;min-height:166px;max-height:240px}.chart text{font:10.5px -apple-system,sans-serif;fill:var(--dim)}.chart [data-point]{cursor:pointer}.chart [data-point]:focus{outline:none;stroke:#201c18;stroke-width:3px}.chart-foot{color:var(--dim);font-size:12px;min-height:37px;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}.entries{list-style:none;padding:0;margin:13px 0 0}.entries li{display:flex;gap:9px;align-items:flex-start;border-top:1px solid var(--line);padding:10px 0}.entries li>div{flex:1;min-width:0}.entries strong{display:block;font-size:14px;overflow-wrap:anywhere}.entries small{font-size:12px;color:var(--dim)}.edit{background:transparent;border:0;border-radius:9px;min-width:36px;min-height:40px;padding:4px 7px;color:var(--dim);font-size:17px}.soft{border:1px solid var(--line);border-radius:11px;background:var(--paper);min-height:42px;padding:7px 12px;color:var(--fg);font-weight:660;font-size:13px}.under{margin-top:14px}.note{font-size:12px;color:var(--dim);margin:14px 0 0}.dash{max-width:900px;margin:31px auto 0}.dash h1{font-size:48px;line-height:1;letter-spacing:-.06em;margin-bottom:20px}.dash-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}.dash-plan{background:var(--dark);color:white;border-color:transparent}.dash-plan .sub{color:#d8dfd3}.dash-health .metrics{grid-template-columns:repeat(2,minmax(0,1fr));margin:15px 0 0}.dash-health .metric{min-height:105px;background:#f6f4f0;border:0;box-shadow:none}.dash-health .metric b{font-size:22px}.dash-health .metric small{font-size:11px}.banner{text-align:center;margin-top:28px;font-size:11px;color:#66615a}.banner b{color:#454b3f}
@@ -144,10 +144,6 @@ html,body{overscroll-behavior-y:none}
  .table-wrap[data-wide-journal] .secondary-cell{display:table-cell}
  .table-wrap[data-wide-journal] th,.table-wrap[data-wide-journal] td{padding-inline:6px;vertical-align:middle}
  .table-wrap[data-wide-journal] :is(th,td):last-child{width:26px}
- .table-wrap[data-wide-journal="run"] table{width:680px}
- .table-wrap[data-wide-journal="run"] :is(.date-cell,.main-cell,.third-cell){width:53px}
- .table-wrap[data-wide-journal="run"] .pace-cell{width:61px}
- .table-wrap[data-wide-journal="run"] :is(.type-cell,.pulse-cell,.cadence-cell){width:68px}
  .table-wrap[data-wide-journal="food"] table{width:606px}
  .table-wrap[data-wide-journal="food"] .date-cell{width:64px}
  .table-wrap[data-wide-journal="food"] .score-cell{width:37px;text-align:center}
@@ -225,6 +221,23 @@ html[data-desktop-browser] .health-intro { margin-block-start: 28px; }
  html[data-desktop-browser] .tracker { padding: 20px; }
  html[data-desktop-browser] .table-wrap { min-width: 0; }
 }
+/* Keep short measurements readable regardless of the comment length or chart width. */
+.log:has([data-wide-journal="run"]){container:run-log / inline-size}
+.table-wrap[data-wide-journal="run"]{overscroll-behavior-x:contain}
+.table-wrap[data-wide-journal="run"] table{table-layout:fixed;width:100%;min-width:552px}
+.table-wrap[data-wide-journal="run"] :is(th,td){white-space:nowrap;overflow-wrap:normal;padding-inline:7px;vertical-align:middle}
+.table-wrap[data-wide-journal="run"] th{height:36px}
+.table-wrap[data-wide-journal="run"] .date-cell{width:60px}
+.table-wrap[data-wide-journal="run"] .main-cell{width:48px}
+.table-wrap[data-wide-journal="run"] .third-cell{width:57px}
+.table-wrap[data-wide-journal="run"] .pace-cell{width:56px}
+.table-wrap[data-wide-journal="run"] .type-cell{width:79px}
+.table-wrap[data-wide-journal="run"] :is(.pulse-cell,.cadence-cell){width:49px}
+.table-wrap[data-wide-journal="run"] :is(th,td):last-child{width:29px}
+.table-wrap[data-wide-journal="run"] :is(.type-cell,.comment-cell){overflow:hidden;text-overflow:ellipsis}
+.table-wrap[data-wide-journal="run"] .go-detail{min-height:36px}
+@container run-log (max-width:551px){#table-hint-run{display:block;color:var(--dim);font-size:11px;padding:7px 8px;border-bottom:1px solid var(--line)}}
+@container run-log (min-width:552px){#table-hint-run{display:none}}
 </style></head>
 <body><div class="preview-canvas"><main class="frame">
 <section id="health"><div class="intro health-intro"><p class="eyebrow">Личное пространство</p><div class="health-title"><h1>Здоровье</h1><button class="primary icon-add" type="button" data-add aria-label="Добавить запись" title="Добавить запись"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12m-6-6v12"/></svg></button></div><p class="lead">Бег, вес, сон и питание</p></div>
@@ -537,12 +550,20 @@ function chartFor(key){
 
 }
 const columns={
- run:[[0,'Дата'],[2,'Км'],[3,'Время','Время'],[4,'Темп /км','Темп/км','pace-cell'],[1,'Тип','Тип','type-cell'],[5,'Пульс','Пульс','pulse-cell'],[6,'Каденс','Каденс','cadence-cell'],[7,'Комментарий']],
+ run:[[0,'Дата',null,null,'calendar'],[2,'Км',null,null,'distance'],[3,'Время',null,null,'timer'],[4,'Темп/км',null,'pace-cell','pace'],[1,'Тип',null,'type-cell','runType'],[5,'Пульс',null,'pulse-cell','pulse'],[6,'Каденс',null,'cadence-cell','cadence'],[7,'Комментарий',null,'comment-cell','comment']],
  weight:[[0,'Дата'],[1,'Вес, кг'],[3,'Энергия'],[2,'Настроение'],[4,'Жир, %'],[5,'Мышцы, кг'],[6,'Талия, см']],
  sleep:[[0,'Дата'],[1,'Лёг',null,'time-cell','bed'],[2,'Встал',null,'time-cell','wake'],[3,'Сон',null,'duration-cell'],[4,'Состояние'],[5,'Комментарий']],
  food:[[0,'Когда'],[2,'Голод до',null,'score-cell','hunger'],[3,'Сытость после',null,'score-cell','full'],[1,'Что ел',null,'meal-cell'],[4,'Состояние',null,'state-cell'],[5,'Комментарий']]
 };
 const columnIcons={
+ calendar:'<rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 4v4m8-4v4M4 10h16"/>',
+ distance:'<path d="m3 16 13-13 5 5L8 21zM7 12l2 2m1-5 2 2m1-5 2 2"/>',
+ timer:'<circle cx="12" cy="14" r="7"/><path d="M12 14V10m-3-7h6m-3 0v4"/>',
+ pace:'<path d="M4 17a8 8 0 1 1 16 0M12 15l4-5M4 17h16"/>',
+ runType:'<path d="M4 18h16M6 14l4-6 3 4 2-2 3 4M7 5h.01"/>',
+ pulse:'<path d="M20 9c0 4-8 9-8 9s-8-5-8-9a4 4 0 0 1 8-1 4 4 0 0 1 8 1z"/><path d="M5 11h4l2-2 2 4 2-2h4"/>',
+ cadence:'<path d="M7 5v8M17 11v8"/><ellipse cx="7" cy="7" rx="2.5" ry="3"/><ellipse cx="17" cy="13" rx="2.5" ry="3"/><circle cx="7" cy="14" r="1.5"/><circle cx="17" cy="20" r="1.5"/>',
+ comment:'<path d="M20 15a2 2 0 0 1-2 2h-6l-4 3v-3H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2zM8 9h8m-8 4h6"/>',
  hunger:'<path d="M5 4v7a3 3 0 0 0 6 0V4M8 4v16M18 4c-2 2-3 5-3 9h4v7M19 4v9"/>',
  full:'<circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.4 2.4 4.6-4.6"/>',
  bed:'<path d="M20 15.5A8 8 0 0 1 8.5 4a8 8 0 1 0 11.5 11.5Z"/>',
