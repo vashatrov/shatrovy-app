@@ -78,7 +78,8 @@ def mock_database(page):
 
 
 def check_mobile(browser, url, width):
-    context = browser.new_context(viewport={"width": width, "height": 740}, is_mobile=True, has_touch=True)
+    context = browser.new_context(viewport={"width": width, "height": 740}, is_mobile=True, has_touch=True,
+                                  user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15")
     page = context.new_page()
     mock_database(page)
     page.goto(url + "#/s/films")
@@ -109,7 +110,8 @@ def check_mobile(browser, url, width):
     assert backdrop.evaluate("element => getComputedStyle(element).backgroundColor") == "rgb(255, 255, 255)"
     rect = dialog.bounding_box()
     assert abs(rect["y"] - 82) <= 1, rect
-    assert abs(rect["y"] + rect["height"] - (page.viewport_size["height"] - 240)) <= 1, rect
+    # Leave space for the native iPhone accessory bar, not just the keyboard.
+    assert abs(rect["y"] + rect["height"] - (page.viewport_size["height"] - 240 - 48)) <= 1, rect
     button = submit.bounding_box()
     assert button["y"] >= 82 and button["y"] + button["height"] <= rect["y"] + rect["height"]
     assert dialog.evaluate("element => getComputedStyle(element).paddingBottom") == "0px"

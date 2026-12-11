@@ -193,6 +193,13 @@ def main():
             frame.get_by_role('link', name='Прогресс').click()
             expect(frame.get_by_role('heading', name='Прогресс')).to_be_in_viewport()
             assert main.evaluate('node => node.scrollTop') == 0
+            frame.get_by_text('Год', exact=True).click()
+            graph = frame.locator('#plots section').filter(has_text='Сон · час')
+            point = graph.locator('[data-chart-point]').first
+            point.click()
+            expect(graph.locator('.chart-point-result')).to_be_visible()
+            expect(graph.locator('.chart-point-result')).to_contain_text('7 ч 25 мин')
+            expect(point).to_have_attribute('aria-pressed', 'true')
             frame.get_by_role('link', name='Сегодня').click()
             frame.get_by_role('button', name='Выбрать дело на сегодня').click()
             expect(frame.get_by_role('heading', name='Задачи')).to_be_in_viewport()

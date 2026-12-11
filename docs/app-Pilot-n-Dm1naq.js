@@ -1,4 +1,4 @@
-import{D as e,S as t,T as n,_ as r,b as i,s as a,v as o,w as s,x as c,y as l}from"./app-core-DHqjCrZJ.js";var u=s(),d=(e,t)=>{if(Object.is(e,t))return!0;if(e===null||t===null||typeof e!=`object`||typeof t!=`object`)return!1;if(Array.isArray(e)||Array.isArray(t))return Array.isArray(e)&&Array.isArray(t)&&e.length===t.length&&e.every((e,n)=>d(e,t[n]));let n=e,r=t;return Object.keys(n).length===Object.keys(r).length&&Object.keys(n).every(e=>Object.prototype.hasOwnProperty.call(r,e)&&d(n[e],r[e]))},f=e=>e&&typeof e==`object`&&!Array.isArray(e)?e:{},p=e=>Array.isArray(e.tasks)?e.tasks.filter(e=>Number.isSafeInteger(f(e).id)):[],m=(e,t)=>Object.prototype.hasOwnProperty.call(e,t)?e[t]:void 0;function h(e,t){let n=[];for(let r of[`views`,`fields`,`goals`,`template`,`tabOrder`,`navOptions`,`goalStepsClosed`,`dashVisible`,`dashCompact`,`dashTodayMode`,`dashStepsClosed`,`dashFinishedOpen`,`kanbanHistory`])d(e[r],t[r])||n.push({key:r,before:e[r],after:t[r]});let r=new Map(p(e).map(e=>[e.id,e]));for(let e of p(t)){let t=r.get(e.id);if(!t)n.push({task:e.id,key:`new task`,before:void 0,after:e});else for(let r of new Set([...Object.keys(t),...Object.keys(e)])){if(r===`id`||r===`today`||!/^[a-zA-Z][a-zA-Z0-9_]*$/.test(r)||r===`constructor`||r===`prototype`)continue;let i=m(t,r),a=m(e,r);d(i,a)||n.push({task:e.id,key:r,before:i,after:a})}}return n}function g(e,t){let n=new Map(p(e).map(e=>[e.id,{...e}])),r={...e},i=[];for(let e of t){let t=e.task===void 0?void 0:n.get(e.task),a=e.task===void 0?r:t,o=e.key===`new task`?t:a&&m(a,e.key);d(o,e.after)||(!d(o,e.before)||!a&&e.key!==`new task`?i.push({...e,current:o}):e.key===`new task`&&e.task!==void 0?n.set(e.task,e.after):a&&(e.after===void 0?delete a[e.key]:a[e.key]=e.after))}return r.tasks=[...n.values()],{state:r,conflicts:i}}var _=`<!doctype html>
+import{D as e,S as t,T as n,_ as r,b as i,s as a,v as o,w as s,x as c,y as l}from"./app-core-BCACEeal.js";var u=s(),d=(e,t)=>{if(Object.is(e,t))return!0;if(e===null||t===null||typeof e!=`object`||typeof t!=`object`)return!1;if(Array.isArray(e)||Array.isArray(t))return Array.isArray(e)&&Array.isArray(t)&&e.length===t.length&&e.every((e,n)=>d(e,t[n]));let n=e,r=t;return Object.keys(n).length===Object.keys(r).length&&Object.keys(n).every(e=>Object.prototype.hasOwnProperty.call(r,e)&&d(n[e],r[e]))},f=e=>e&&typeof e==`object`&&!Array.isArray(e)?e:{},p=e=>Array.isArray(e.tasks)?e.tasks.filter(e=>Number.isSafeInteger(f(e).id)):[],m=(e,t)=>Object.prototype.hasOwnProperty.call(e,t)?e[t]:void 0;function h(e,t){let n=[];for(let r of[`views`,`fields`,`goals`,`template`,`tabOrder`,`navOptions`,`goalStepsClosed`,`dashVisible`,`dashCompact`,`dashTodayMode`,`dashStepsClosed`,`dashFinishedOpen`,`kanbanHistory`])d(e[r],t[r])||n.push({key:r,before:e[r],after:t[r]});let r=new Map(p(e).map(e=>[e.id,e]));for(let e of p(t)){let t=r.get(e.id);if(!t)n.push({task:e.id,key:`new task`,before:void 0,after:e});else for(let r of new Set([...Object.keys(t),...Object.keys(e)])){if(r===`id`||r===`today`||!/^[a-zA-Z][a-zA-Z0-9_]*$/.test(r)||r===`constructor`||r===`prototype`)continue;let i=m(t,r),a=m(e,r);d(i,a)||n.push({task:e.id,key:r,before:i,after:a})}}return n}function g(e,t){let n=new Map(p(e).map(e=>[e.id,{...e}])),r={...e},i=[];for(let e of t){let t=e.task===void 0?void 0:n.get(e.task),a=e.task===void 0?r:t,o=e.key===`new task`?t:a&&m(a,e.key);d(o,e.after)||(!d(o,e.before)||!a&&e.key!==`new task`?i.push({...e,current:o}):e.key===`new task`&&e.task!==void 0?n.set(e.task,e.after):a&&(e.after===void 0?delete a[e.key]:a[e.key]=e.after))}return r.tasks=[...n.values()],{state:r,conflicts:i}}var _=`<!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Дела · Шатровы</title>
 <style>
@@ -466,6 +466,15 @@ html[data-appearance] .dash-quick-options{border-color:var(--ui-line)}
 html[data-appearance] .dash-steps-box :is(.step-row,.step-row input:checked+span,.dash-steps-head){color:var(--ui-muted);border-color:var(--ui-line)}
 html[data-appearance] :is(.dash-steps-toggle,.kanban-step-toggle){background:var(--light-warm);color:var(--ink)}
 html[data-appearance] :is(#panel,.dash-properties) :is(input:not([type=checkbox],[type=radio]),select,textarea){background:var(--shade);color:var(--ink);border-color:var(--edge)}
+.dash-attention-swipe{position:relative;overflow:hidden;border-radius:16px;min-width:0}
+.dash-attention-swipe .dash-card{position:relative;touch-action:pan-y;transition:transform 150ms ease}
+.dash-attention-swipe[data-open=true] .dash-card{transform:translateX(-96px)}
+.dash-attention-action{position:absolute;inset:0 0 0 auto;width:96px;border:0;border-radius:12px;background:#50392c;color:#fff4e8;font-weight:650}
+[data-theme=light] .dash-attention-action{background:#f2dec7;color:#372821}
+.dash-attention-action:focus-visible{outline-offset:-4px}
+.dash-attention-notice{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:9px 0 0;font-size:13px;color:var(--muted)}
+.dash-attention-notice .tool,.dash-edit-actions [data-act=dashdismissattention]{min-height:44px}
+@media (prefers-reduced-motion:reduce){.dash-attention-swipe .dash-card{transition:none}}
 </style>
 <div id="stage" class="stage">
 <header class="top"><div class="topin"><span class="brand"><i>Ш</i> Шатровы <span class="trail">/ Личное</span></span><nav class="screens" aria-label="Экраны макета"><button class="chip" id="nav-deeds" aria-pressed="true">Дела</button><button class="chip" id="nav-dash" aria-pressed="false">Дашборд</button></nav><button class="device" id="device" aria-pressed="false">▯ Вид с телефона</button></div></header>
@@ -876,6 +885,36 @@ function tabOrderDialog(order=[...orderedTabs]){show('Порядок вклад�
  panel.querySelectorAll('[data-tab-index]').forEach(b=>b.onclick=()=>{const i=+b.dataset.tabIndex,j=i+ +b.dataset.dir;[order[i],order[j]]=[order[j],order[i]];tabOrderDialog(order)})}
 
 
+let attentionSwipeId=null,attentionUndo=null,attentionDrag=null,attentionSwallow=null;
+const attentionSig=t=>JSON.stringify([t.due||'',t.planned||'']);
+function deservesAttention(t,day=todayDate(),calendarDay=relDate()){
+ return isActive(t)&&t.planned!==day&&Boolean((t.due&&t.due<=calendarDay)||(t.planned&&t.planned<day));
+}
+function changeAttention(id,hide){
+ const t=materialize(id);
+ if(!t)return;
+ const signature=attentionSig(t);
+ if(hide){
+  if(!deservesAttention(t)||t.dashAttentionDismissedFor===signature)return;
+  t.dashAttentionDismissedFor=signature;
+  attentionUndo={id,signature};
+ }else{
+  if(attentionUndo?.id!==id||t.dashAttentionDismissedFor!==attentionUndo.signature)return;
+  delete t.dashAttentionDismissedFor;
+  attentionUndo=null;
+ }
+ attentionSwipeId=null;
+ persist();render(false);
+ const focus=hide?'[data-act=dashrestoreattention]':'[data-dash-card="'+id+'"] [data-act=dashexpand]';
+ $(focus)?.focus({preventScroll:true});
+}
+function setAttentionSwipe(id){
+ attentionSwipeId=id;
+ document.querySelectorAll('.dash-attention-swipe').forEach(row=>{
+  const open=id===+row.dataset.attentionSwipe;row.dataset.open=String(open);
+  row.firstElementChild.hidden=!open;
+ });
+}
 const dashOpen=new Set(),dashStepsClosed=new Set(Array.isArray(archive?.dashStepsClosed)?archive.dashStepsClosed:[]);
 let completedOpen=archive?.dashFinishedOpen!==false;
 const dashboardFields=['status','tag','due','priority','goal','progress','notes'];
@@ -934,7 +973,8 @@ function dashTask(t,kind,reason=''){
  (steps(t).length||dashVisible.includes('progress')?dashStepBox(t):'')+
  '<div class="dash-edit-actions"><button class="tool" type="button" data-act="task" data-id="'+t.id+'">Все поля</button>'+
  '<button class="tool" type="button" data-act="showkanban" data-id="'+t.id+'">Показать канбан</button>'+
- (kind==='plan'?'<button class="tool" type="button" data-act="unplan" data-id="'+t.id+'">Убрать из плана</button>':'')+'</div>'+noteRow+'</div>':
+ (kind==='plan'?'<button class="tool" type="button" data-act="unplan" data-id="'+t.id+'">Убрать из плана</button>':'')+
+ (kind==='attention'?'<button class="tool" type="button" data-act="dashdismissattention" data-id="'+t.id+'">Скрыть из «Требуют внимания»</button>':'')+'</div>'+noteRow+'</div>':
  (chips||stepToggle?'<div class="dash-chips dash-chips-compact '+(planned?'dash-chips-indent':'')+'">'+chips+stepToggle+'</div>':'')+
  '<div hidden id="dash-body-'+t.id+'"></div>'+
  (onlySteps?dashStepBox(t,{independent:true}):stepToggle?'<div hidden id="dash-steps-'+t.id+'"></div>':'')+noteRow)+'</article>';
@@ -1043,8 +1083,16 @@ function editStep(id,stepId,inDetails=false){
 function dashboardMarkup(){
  const day=todayDate(),calendarDay=relDate(),active=tasks.filter(isActive),inDay=active.filter(t=>t.planned===day);
  const done=tasks.filter(t=>!t.archived&&t.status===3&&(t.completed?t.completed===day:t.planned===day)),planned=inDay.filter(t=>t.status!==3),total=done.length+planned.length,ratio=total?Math.round(done.length/total*100):0;
- const attention=active.filter(t=>t.planned!==day&&((t.due&&t.due<=calendarDay)||(t.planned&&t.planned<day))).sort((a,b)=>(a.due&&a.due<=calendarDay?a.due:'9999').localeCompare(b.due&&b.due<=calendarDay?b.due:'9999'));
- const rows=(arr,kind,empty)=>arr.length?'<div class="dash-card-list">'+arr.map(t=>dashTask(t,kind,kind==='attention'?(t.due&&t.due<calendarDay?'Просрочено':t.due===calendarDay?'Срок сегодня':'Не сделано в прошлый день'):'')).join('')+'</div>':'<p class="dash-dim">'+empty+'</p>';
+ const attention=active.filter(t=>deservesAttention(t,day,calendarDay)&&t.dashAttentionDismissedFor!==attentionSig(t)).sort((a,b)=>(a.due&&a.due<=calendarDay?a.due:'9999').localeCompare(b.due&&b.due<=calendarDay?b.due:'9999'));
+ const rows=(arr,kind,empty)=>arr.length?'<div class="dash-card-list">'+arr.map(t=>{
+  if(kind!=='attention')return dashTask(t,kind);
+  const reason=t.due&&t.due<calendarDay?'Просрочено':t.due===calendarDay?'Срок сегодня':'Не сделано в прошлый день';
+  const open=attentionSwipeId===t.id;
+  return '<div class="dash-attention-swipe" data-attention-swipe="'+t.id+'" data-open="'+open+'"><button class="dash-attention-action" type="button" data-act="dashdismissattention" data-id="'+t.id+'" aria-label="Скрыть из «Требуют внимания»: '+esc(t.title)+'" '+(open?'':'hidden')+'>Скрыть</button>'+dashTask(t,kind,reason)+'</div>';
+ }).join('')+'</div>':'<p class="dash-dim">'+empty+'</p>';
+ const undoTask=attentionUndo&&byId(attentionUndo.id);
+ const attentionNotice=undoTask?.dashAttentionDismissedFor===attentionUndo?.signature&&undoTask?
+  '<div class="dash-attention-notice"><span role="status">Скрыто с дашборда. Дело осталось на канбане.</span><button class="tool" type="button" data-act="dashrestoreattention" data-id="'+undoTask.id+'">Вернуть</button></div>':'';
  return '<div class="dashboard-main">'+
  '<section class="dash-section dash-meter" aria-labelledby="dash-meter-title"><div><h2 id="dash-meter-title">План на день</h2><p aria-live="polite">Выполнено <strong>'+done.length+' из '+total+'</strong></p></div><div class="dash-ring" style="--percent:'+ratio+'%" aria-hidden="true"><span>'+ratio+'%</span></div></section>'+
  '<section class="dash-section dash-today" aria-labelledby="main-plan-heading"><div class="dash-heading"><h2 id="main-plan-heading">Дела на сегодня <span class="pill">'+planned.length+'</span></h2><div class="dash-toolbar"><button class="tool" data-act="dashfields" title="Поля карточек дашборда" aria-label="Поля карточек дашборда">⚙</button><div class="dash-add-anchor"><button class="primary" type="button" data-act="addTodayMenu" title="Добавить дело на сегодня" aria-label="Добавить дело на сегодня" aria-expanded="false" aria-controls="dash-composer">'+navIcon('plus')+'</button></div></div></div>'+
@@ -1052,7 +1100,7 @@ function dashboardMarkup(){
  '<div class="dash-inline-picker"><button type="button" class="tool" data-act="todayFromBoard" aria-label="Выбрать из канбана" aria-controls="dash-picker-content" aria-expanded="false">Выбрать из канбана</button><div id="dash-picker-content" hidden aria-label="Выбрать из канбана"></div></div></div>'+
  rows(planned,'plan','Пока нет дел на сегодня.')+
  (done.length?'<details class="dash-finished" id="finished-day" '+(completedOpen?'open':'')+'><summary>Выполнено · '+done.length+'</summary>'+rows(done,'done','')+'</details>':'')+'</section>'+
- '<section class="dash-section dash-attention" aria-labelledby="dash-attention-title"><div class="dash-heading"><div><h2 id="dash-attention-title">Требуют внимания <span class="pill">'+attention.length+'</span></h2><p class="summary">Вне плана: срок сегодня или уже прошёл, либо дело не закрыто в ранее запланированный день.</p></div></div>'+rows(attention,'attention','На сегодня ничего не требует внимания.')+'</section>'+
+ '<section class="dash-section dash-attention" aria-labelledby="dash-attention-title"><div class="dash-heading"><div><h2 id="dash-attention-title">Требуют внимания <span class="pill">'+attention.length+'</span></h2><p class="summary">Вне плана: срок сегодня или уже прошёл, либо дело не закрыто в ранее запланированный день.</p></div></div>'+rows(attention,'attention','На сегодня ничего не требует внимания.')+attentionNotice+'</section>'+
  '</div>';
 }
 function closeNewToday(){
@@ -1500,6 +1548,8 @@ function act(k,id,key){const v=vs(); if(k==='view'){highlightedTask=null;linkBoa
  if(k==='cancelNewToday'){closeNewToday();return}
  if(k==='picker'||k==='todayFromBoard'){picker();return}
  if(k==='dashfields'){dashSettings();return}
+ if(k==='dashdismissattention'&&screen==='dashboard'){changeAttention(id,true);return}
+ if(k==='dashrestoreattention'&&screen==='dashboard'){changeAttention(id,false);return}
  if(k==='dashprop'){dashEditProp(id,key);return}
  if(k==='dashsteps'){if(dashStepsClosed.has(id))dashStepsClosed.delete(id);else dashStepsClosed.add(id);persist();render(false);document.querySelector('[data-dash-card="'+id+'"] .dash-steps-toggle')?.focus({preventScroll:true});return}
  if(k==='dashaddstep'){dashAddStep(id);return}
@@ -1532,7 +1582,33 @@ function act(k,id,key){const v=vs(); if(k==='view'){highlightedTask=null;linkBoa
  if(k==='addview')show('Новое представление','Данные те же, настройки сохраняются отдельно.',field('Название',inputs('name','','text','required maxlength="24"'))+field('Вид',sel('layout',[['board','Канбан'],['table','Таблица']],'board')),'Создать',d=>{const name=d.get('name').trim();if(!name){say('Введи название вида');return false}const layout=d.get('layout');views.push({name,layout,group:layout==='board'?'status':'',visible:layout==='board'?['tag','due']:['status','tag','due']});view=views.length-1});
 }
 $('#device').onclick=e=>{phone=!phone;$('#stage').classList.toggle('phone',phone);e.currentTarget.setAttribute('aria-pressed',phone);e.currentTarget.textContent=phone?'▣ Вид с Mac':'▯ Вид с телефона'};
-$('main').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.navEdit&&navSuppress?.key===b.dataset.navEdit&&navSuppress.until>Date.now()){navSuppress=null;return}act(b.dataset.act,Number(b.dataset.id),b.dataset.key)};
+const main=$('main');
+main.addEventListener('pointerdown',e=>{
+ const row=e.target.closest('.dash-attention-swipe');
+ if(!row||!e.target.closest('.dash-card')||e.target.closest('input,select,textarea')||!e.isPrimary||e.button!==0)return;
+ attentionSwallow=null;attentionDrag={id:e.pointerId,x:e.clientX,y:e.clientY,row};
+ e.target.setPointerCapture(e.pointerId);
+});
+main.addEventListener('pointercancel',e=>{if(attentionDrag?.id===e.pointerId)attentionDrag=null});
+main.addEventListener('pointerup',e=>{
+ const drag=attentionDrag;
+ if(!drag||drag.id!==e.pointerId)return;
+ attentionDrag=null;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.25)return;
+ const id=+drag.row.dataset.attentionSwipe;
+ attentionSwallow=id;
+ setAttentionSwipe(dx<0?id:null);
+});
+main.addEventListener('click',e=>{
+ const row=e.target.closest('.dash-attention-swipe');
+ if(row&&attentionSwallow===+row.dataset.attentionSwipe&&e.target.closest('.dash-card')&&e.detail){
+  attentionSwallow=null;e.preventDefault();e.stopImmediatePropagation();return;
+ }
+ if(attentionSwipeId!==null&&(!row||+row.dataset.attentionSwipe!==attentionSwipeId))setAttentionSwipe(null);
+},true);
+main.addEventListener('keydown',e=>{if(e.key==='Escape'&&attentionSwipeId!==null&&!panel.open)setAttentionSwipe(null)});
+main.onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.navEdit&&navSuppress?.key===b.dataset.navEdit&&navSuppress.until>Date.now()){navSuppress=null;return}act(b.dataset.act,Number(b.dataset.id),b.dataset.key)};
 $('#nav-deeds').onclick=()=>{screen='deeds';render()};$('#nav-dash').onclick=()=>{screen='dashboard';render()};
 function revealKanbanTask(){
  const card=$('[data-kanban-target=true]'),board=$('#kanban-board');

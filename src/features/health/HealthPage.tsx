@@ -4,7 +4,7 @@ import { FullError, FullLoading } from '../../components/Feedback'
 import { href } from '../../lib/router'
 import { supabase } from '../../lib/supabase'
 import { NotFoundPage } from '../section/NotFoundPage'
-import { frameEntry, isKind, journalDay, readJournal, saveJournalEntry } from './journal'
+import { deleteFoodEntry, frameEntry, isKind, journalDay, readJournal, saveJournalEntry } from './journal'
 import { getFoodReminder, isPushReady, scheduleFoodReminder, cancelFoodReminder, type FoodReminder } from '../reminders/api'
 import { pairedFrame, type Appearance } from '../../lib/appearance'
 import rawTemplate from './health.html?raw'
@@ -103,6 +103,22 @@ export function HealthPage({ userId, journal, appearance }: { userId: string; jo
           if (port.current===port1) port1.postMessage({type:'meal-reminder-result',request:data.request,
             message:e instanceof Error ? e.message : 'Не удалось изменить напоминание.'})
         } finally { reminderPending = false }
+      }
+      if (data.type === 'delete-food' && !pending && Number.isSafeInteger(data.request)) {
+        pending = true
+        try {
+          const id = await deleteFoodEntry(userId, data.id, data.revision, entries.current.find(x => x.id === data.id))
+          entries.current = entries.current.filter(x => x.id !== id)
+          // The database cancels only a reminder linked to the deleted meal.
+          if (reminders.current.current?.mealId === id) reminders.current.current = null
+          if (port.current === port1) port1.postMessage({type:'food-deleted',request:data.request,id})
+        } catch (e) {
+          if (port.current === port1) port1.postMessage({type:'food-deleted',request:data.request,
+            message:e instanceof Error && e.message === 'Conflict'
+              ? 'Эта запись изменилась или уже удалена. Обнови журнал перед повторной попыткой.'
+              : 'Не удалось удалить запись. Попробуй ещё раз.'})
+        } finally { pending = false }
+        return
       }
       if (data.type === 'save' && !pending && Number.isSafeInteger(data.request) && data.entry && typeof data.entry === 'object') {
         pending = true

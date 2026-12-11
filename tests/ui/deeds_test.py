@@ -509,6 +509,98 @@ def kanban_links_and_history(page,url):
     print('Dashboard → Kanban identity, target reveal, independent persisted columns, table unchanged: PASS')
 
 
+def hide_attention_only(page, url):
+    page.clock.set_fixed_time(datetime(2026,12,11,9,0,tzinfo=timezone.utc))
+    tasks=[
+        {'id':41,'title':'Дело со сроком','tag':'Дом','status':2,'due':'2026-12-10','planned':'','steps':[{'id':551,'title':'Проверить срок','done':False}]},
+        {'id':42,'title':'Дело из вчерашнего плана','tag':'Дом','status':1,'planned':'2026-12-10','steps':[]},
+        {'id':43,'title':'В плане сегодня','tag':'Работа','status':1,'planned':'2026-12-11','steps':[]},
+    ]
+    state={'state':{'tasks':tasks,'goals':[],'fields':{},'template':{'visible':[],'values':{}},
+                    'views':[{'name':'Рабочий канбан','layout':'board','group':'status','visible':['tag','due']}]},'revision':0}
+    pilot_mock(page, OWNER, state)
+    login(page,url)
+    page.set_default_timeout(7000)
+    page.get_by_role('link',name='Мой дашборд',exact=True).click()
+    dash=page.frame_locator('iframe[title="Мой дашборд"]').frame_locator('iframe[title="Дела на сегодня"]')
+    attention=dash.locator('.dash-attention')
+    row=attention.locator('[data-attention-swipe="41"]')
+    card=row.locator('[data-dash-card="41"]')
+    heading=card.locator('[data-act=dashexpand]')
+    action=row.locator('.dash-attention-action')
+    def save():
+        return page.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok)
+    def actual(id):
+        return next(t for t in state['state']['tasks'] if t['id']==id)
+    cdp=page.context.new_cdp_session(page) if page.context.browser.browser_type.name=='chromium' else None
+    def swipe(direction):
+        expect(heading).to_be_visible()
+        page.locator('.sh-main').evaluate('(m,y) => m.scrollTop += y-300',heading.bounding_box()['y'])
+        rect=heading.bounding_box()
+        x=rect['x']+rect['width']*.65
+        y=rect['y']+rect['height']/2
+        if cdp:
+            cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
+            for step in range(1,7):
+                cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+direction*95*step/6,'y':y+2}]})
+            cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+        else:
+            page.mouse.move(x,y)
+            page.mouse.down()
+            page.mouse.move(x+direction*95,y+2,steps=6)
+            page.mouse.up()
+
+    expect(dash.locator('.dash-today [data-dash-card="43"]')).to_be_visible()
+    expect(heading).to_have_attribute('aria-expanded','false')
+    expect(action).to_be_hidden()
+    swipe(-1)
+    expect(row).to_have_attribute('data-open','true')
+    expect(action).to_be_visible()
+    expect(heading).to_have_attribute('aria-expanded','false')
+    swipe(1)
+    expect(action).to_be_hidden()
+    swipe(-1)
+    with save():
+        action.click()
+    expect(card).to_have_count(0)
+    expect(attention.locator('[data-dash-card="42"]')).to_be_visible()
+    assert {k:v for k,v in actual(41).items() if k!='dashAttentionDismissedFor'}==tasks[0]
+    with save():
+        attention.get_by_role('button',name='Вернуть',exact=True).click()
+    expect(card).to_be_visible()
+    assert 'dashAttentionDismissedFor' not in actual(41)
+
+    # The same operation is available to keyboard and pointer users without swiping.
+    heading.click()
+    fallback=card.get_by_role('button',name='Скрыть из «Требуют внимания»',exact=True)
+    expect(fallback).to_be_visible()
+    fallback.focus()
+    with save():
+        fallback.press('Enter')
+    expect(card).to_have_count(0)
+    page.reload()
+    expect(attention.locator('[data-dash-card="42"]')).to_be_visible()
+    expect(card).to_have_count(0)
+    page.goto(url+'#/s/deeds')
+    board=page.frame_locator('iframe[title="Дела"]')
+    same_card=board.locator('[data-lane="2"] [data-drag-task="41"]')
+    expect(same_card).to_contain_text('Дело со сроком')
+    expect(same_card).to_contain_text('10')
+    expect(same_card.locator('[data-toggle-step="551"]')).not_to_be_checked()
+    assert {k:v for k,v in actual(41).items() if k!='dashAttentionDismissedFor'}==tasks[0]
+
+    # A new deadline is a new reason to pay attention; old dismissal no longer applies.
+    same_card.locator('button.card').click()
+    board.locator('[data-task-field=due]').click()
+    with save():
+        board.locator('#panel [name=due]').fill('2026-12-11')
+    board.get_by_role('button',name='Назад к карточке').click()
+    board.get_by_role('button',name='Закрыть',exact=True).click()
+    page.goto(url+'#/s/dashboard')
+    expect(card).to_contain_text('Срок сегодня')
+    print('Attention swipe and keyboard hide, undo, reload, unchanged Kanban task, new deadline: PASS')
+
+
 def plan_rollover(page, url):
     # 06:59:59 on the 10th in Moscow, although the emulated phone is in another zone.
     page.clock.set_fixed_time(datetime(2026, 12, 10, 3, 59, 59, tzinfo=timezone.utc))
@@ -549,6 +641,9 @@ def main():
             engine=os.getenv('DEEDS_BROWSER','chromium')
             args={'executable_path':os.environ['CHROME']} if engine=='chromium' and os.getenv('CHROME') else {}
             browser=getattr(p,engine).launch(**args)
+            if os.getenv('DEEDS_ATTENTION_ONLY'):
+                hide_attention_only(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
+                return
             if os.getenv('DEEDS_ROLLOVER_ONLY'):
                 plan_rollover(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,timezone_id='Asia/Yekaterinburg'),url)
                 return
@@ -660,6 +755,7 @@ def main():
             partner.goto(url+'#/s/deeds')
             expect(partner.locator('iframe[title="Дела"]')).to_have_count(0)
             assert not errors, errors
+            hide_attention_only(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
             quick_today(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
             plan_rollover(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,timezone_id='Asia/Yekaterinburg'),url)
             full_task_step_editing(browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True),url)
