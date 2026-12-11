@@ -28,7 +28,7 @@ def main():
          'fields': {'bed': '00:20', 'wake': '07:35', 'dur': '7:15'}, 'revision': 0},
         {'id': 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'kind': 'weight',
          'entry_day': (day - timedelta(days=1)).isoformat(),
-         'fields': {'weight': 88.6}, 'revision': 0},
+         'fields': {'weight': 88.6, 'mood':'Бодро', 'energy':'Okay'}, 'revision': 0},
         {'id': 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'kind': 'food',
          'entry_day': (day - timedelta(days=1)).isoformat(),
          'fields': {'meal': 'Овсянка', 'time': '10:00', 'hunger': 5, 'full': 8,
@@ -226,27 +226,83 @@ def main():
             }""")
             weight = wiz.get_by_label('Вес, кг')
             expect(weight).to_have_attribute('inputmode', 'decimal')
-            weight.press_sequentially('87,4')
-            expect(weight).to_have_value('87,4')
-            wiz.get_by_role('button', name='Дальше', exact=True).click()
-            wiz.get_by_text('Дополнительно', exact=True).click()
+            weight.press_sequentially('87,45')
+            expect(weight).to_have_value('87,45')
+            wiz.get_by_role('button', name='Добавить замеры', exact=True).click()
+            expect(wiz.get_by_role('heading', name='Замеры и самочувствие')).to_be_visible()
+            expect(wiz.locator('.wizard-summary')).to_contain_text('87,45 кг')
+            mood = wiz.get_by_label('Настроение', exact=True)
+            condition = wiz.get_by_label('Состояние', exact=True)
+            expect(mood.locator('option')).to_have_count(11)
+            expect(condition).to_have_value('')
+            mood.select_option('1'); condition.select_option('10')
             wiz.get_by_label('Талия, см').fill('88,2')
+            last_measurement = wiz.get_by_label('Нога, см', exact=True)
+            expect(last_measurement).to_have_attribute('inputmode','decimal')
+            last_measurement.tap()
+            owner.evaluate("""() => {
+                const v = window.visualViewport;
+                Object.defineProperty(v, 'height', {configurable:true, value:255});
+                Object.defineProperty(v, 'offsetTop', {configurable:true, value:45});
+                v.dispatchEvent(new Event('resize'));
+            }""")
+            expect(frame.locator('html')).to_have_attribute('data-keyboard-compact','')
+            assert last_measurement.evaluate("""async el => {
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                const label = el.closest('label').getBoundingClientRect();
+                const box = el.closest('.journal-form-body').getBoundingClientRect();
+                const save = el.form.querySelector('#wizard-next').getBoundingClientRect();
+                return label.top >= box.top && label.bottom <= box.bottom &&
+                    save.top >= label.bottom && save.bottom <= 300;
+            }""")
+            last_measurement.press_sequentially('58,6')
+            expect(last_measurement).to_have_value('58,6')
+            if screen := os.environ.get('WEIGHT_SCREEN'):
+                owner.screenshot(path=screen,scale='css')
+            owner.evaluate("""() => {
+                const v = window.visualViewport;
+                delete v.height;
+                delete v.offsetTop;
+                v.dispatchEvent(new Event('resize'));
+            }""")
+            wiz.get_by_role('button', name='Назад', exact=True).click()
+            expect(weight).to_have_value('87.45')
+            wiz.get_by_role('button', name='Добавить замеры', exact=True).click()
+            expect(mood).to_have_value('1')
+            expect(last_measurement).to_have_value('58,6')
             with owner.expect_response(lambda r: r.request.method=='POST' and 'private_health_entries' in r.url) as reply:
                 wiz.get_by_role('button', name='Сохранить', exact=True).click()
-            assert reply.value.ok and reply.value.request.post_data_json['fields']['waist'] == 88.2
+            payload = reply.value.request.post_data_json['fields']
+            assert reply.value.ok and payload == {'weight':87.45,'waist':88.2,'leg':58.6,'moodScore':1,'conditionScore':10},payload
             expect(wiz).to_be_hidden()
             owner.reload()
             expect(frame.locator('#block-weight')).to_be_visible()
-            expect(frame.locator('#block-weight tbody').get_by_text('87,4', exact=True)).to_be_visible()
-            frame.locator('#block-weight tbody').get_by_role('button', name='Открыть запись: 87,4', exact=False).click()
+            expect(frame.locator('#block-weight tbody').get_by_text('87,45', exact=True)).to_be_visible()
+            expect(frame.locator('#block-weight .chart-foot')).to_contain_text('87,45 кг')
+            expect(frame.locator('#block-weight tbody').get_by_text('10 / 10', exact=True)).to_be_visible()
+
+            frame.locator('#block-weight tbody').get_by_role('button', name='Открыть запись: 88,6', exact=False).click()
+            expect(frame.locator('#entry-info')).to_contain_text('Бодро')
+            expect(frame.locator('#entry-info')).to_contain_text('Okay')
             frame.get_by_role('button', name='Редактировать', exact=True).click()
             form = frame.locator('#entry')
             expect(form.locator('#type')).to_be_hidden()
-            form.get_by_label('Вес, кг').fill('87,1')
+            expect(form.get_by_label('Настроение',exact=True)).to_have_value('')
+            form.get_by_label('Состояние',exact=True).select_option('8')
             with owner.expect_response(lambda r: r.request.method=='PATCH' and 'private_health_entries' in r.url) as reply:
                 form.get_by_role('button', name='Сохранить', exact=True).click()
             assert reply.value.ok
+            edited=reply.value.request.post_data_json['fields']
+            assert edited.get('mood')=='Бодро' and edited.get('energy')=='Okay' and edited.get('conditionScore')==8 and 'moodScore' not in edited,edited
             expect(form).to_be_hidden()
+
+            frame.get_by_role('button', name='Добавить: вес', exact=True).click()
+            wiz.get_by_label('Вес, кг',exact=True).fill('87,1')
+            wiz.locator('input[name=date]').fill(today)
+            with owner.expect_response(lambda r: r.request.method=='POST' and 'private_health_entries' in r.url) as reply:
+                wiz.get_by_role('button', name='Сохранить', exact=True).click()
+            assert reply.value.ok and reply.value.request.post_data_json['fields']=={'weight':87.1}
+            expect(wiz).to_be_hidden()
             expect(frame.locator('#block-weight tbody').get_by_text('87,1', exact=True)).to_be_visible()
             # The iPhone decimal keyboard can emit a comma, which number inputs may drop.
             owner.goto(url + '#/s/health/run')
