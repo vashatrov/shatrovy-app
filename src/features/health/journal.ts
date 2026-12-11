@@ -65,6 +65,12 @@ export function checkedWrite(value: unknown) {
       break
     case 'weight':
       num('weight', 1,499); str('mood', 160); str('energy', 160)
+      for (const key of ['moodScore','conditionScore'] as const) {
+        const val = x[key]
+        if (val === undefined || val === null || val === '') continue
+        if ((typeof val !== 'string' && typeof val !== 'number') || !/^(?:[1-9]|10)$/.test(String(val))) return
+        fields[key] = Number(val)
+      }
       for (const k of ['fat','muscle','waist','hips','biceps','leg','bmi'] as const) num(k, optionalNumbers[k][0], optionalNumbers[k][1])
       if (!fields.weight && !editing) return
       if (!fields.weight && !Object.keys(fields).some(k => k in optionalNumbers)) return
