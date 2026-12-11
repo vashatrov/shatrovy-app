@@ -288,12 +288,40 @@ def main():
             form = frame.locator('#entry')
             expect(form.locator('#type')).to_be_hidden()
             expect(form.get_by_label('Настроение',exact=True)).to_have_value('')
-            form.get_by_label('Состояние',exact=True).select_option('8')
+            condition_edit = form.get_by_label('Состояние',exact=True)
+            assert condition_edit.evaluate("el => el.tagName === 'SELECT'")
+            condition_edit.select_option('8')
+
+            # Existing weight entry: exercise the text keyboard in the last
+            # field; the replacement for the old energy input is a select.
+            comment = form.get_by_label('Комментарий',exact=True)
+            comment.tap()
+            owner.evaluate("""() => {
+                const v = window.visualViewport;
+                Object.defineProperty(v,'height',{configurable:true,value:255});
+                Object.defineProperty(v,'offsetTop',{configurable:true,value:90});
+                v.dispatchEvent(new Event('resize'));
+            }""")
+            expect(frame.locator('html')).to_have_attribute('data-keyboard-compact','')
+            assert comment.evaluate("""async el => {
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                const label = el.closest('label').getBoundingClientRect();
+                const box = el.closest('.journal-form-body').getBoundingClientRect();
+                const save = el.form.querySelector('#edit-food-save').getBoundingClientRect();
+                return label.top >= box.top && label.bottom <= box.bottom &&
+                    save.height >= 44 && save.top >= label.bottom && save.bottom <= 345;
+            }""")
+            comment.fill('Проверка клавиатуры')
+            owner.evaluate("""() => {
+                delete visualViewport.height;
+                delete visualViewport.offsetTop;
+                visualViewport.dispatchEvent(new Event('resize'));
+            }""")
             with owner.expect_response(lambda r: r.request.method=='PATCH' and 'private_health_entries' in r.url) as reply:
                 form.get_by_role('button', name='Сохранить', exact=True).click()
             assert reply.value.ok
             edited=reply.value.request.post_data_json['fields']
-            assert edited.get('mood')=='Бодро' and edited.get('energy')=='Okay' and edited.get('conditionScore')==8 and 'moodScore' not in edited,edited
+            assert edited.get('mood')=='Бодро' and edited.get('energy')=='Okay' and edited.get('conditionScore')==8 and edited.get('note')=='Проверка клавиатуры' and 'moodScore' not in edited,edited
             expect(form).to_be_hidden()
 
             frame.get_by_role('button', name='Добавить: вес', exact=True).click()
@@ -304,6 +332,22 @@ def main():
             assert reply.value.ok and reply.value.request.post_data_json['fields']=={'weight':87.1}
             expect(wiz).to_be_hidden()
             expect(frame.locator('#block-weight tbody').get_by_text('87,1', exact=True)).to_be_visible()
+            # The existing sleep editor must not pan sideways when native
+            # date/time/selection controls are visited on a narrow phone.
+            owner.goto(url + '#/s/health/sleep')
+            frame.locator('#block-sleep tbody').get_by_role('button',name='Открыть запись:',exact=False).first.click()
+            frame.get_by_role('button',name='Редактировать',exact=True).click()
+            sleep_editor = frame.locator('#entry')
+            expect(sleep_editor.locator('[name=bed]')).to_have_value('00:20')
+            assert sleep_editor.locator('.journal-form-body').evaluate("""body => {
+                const b = body.getBoundingClientRect();
+                return body.scrollWidth <= body.clientWidth + 1 && body.scrollLeft === 0 &&
+                  [...body.querySelectorAll('input,select,textarea')].every(el => {
+                    const r = el.getBoundingClientRect(), l = el.closest('label').getBoundingClientRect();
+                    return Math.min(r.left,l.left) >= b.left && Math.max(r.right,l.right) <= b.right + 1;
+                  });
+            }""")
+            sleep_editor.get_by_role('button',name='Закрыть',exact=True).click()
             # The iPhone decimal keyboard can emit a comma, which number inputs may drop.
             owner.goto(url + '#/s/health/run')
             expect(frame.locator('#block-run')).to_be_visible()

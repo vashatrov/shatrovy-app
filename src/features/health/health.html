@@ -42,7 +42,10 @@ dialog{position:fixed;inset:calc(var(--journal-clip-top,0px) + 10px) 0 calc(var(
  max-height:var(--journal-dialog-height);overscroll-behavior:contain}
 :is(#entry,#entry-wizard)[open]{overflow:hidden}
 :is(#form,#wizard-form){display:flex;flex-direction:column;max-height:calc(var(--journal-dialog-height) - 2px);min-height:0;gap:0;overflow:hidden}
-.journal-form-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:8px;padding:3px}
+.journal-form-body{min-height:0;min-width:0;overflow:hidden auto;overscroll-behavior:contain;scroll-padding-block:8px;padding:3px}
+.journal-form-body .inputs{grid-template-columns:repeat(2,minmax(0,1fr));min-inline-size:0;max-inline-size:100%}
+.journal-form-body :is(input,textarea,select){min-inline-size:0;max-inline-size:100%}
+:root[data-keyboard-compact] .journal-form-body .inputs{grid-template-columns:minmax(0,1fr)}
  :is(#form .form-head,.journal-entry-actions,.wizard-head,.wizard-actions){flex:none}
 .journal-entry-actions{display:flex;gap:7px;justify-content:flex-end;align-items:center;margin-top:8px;flex-wrap:wrap}
 .journal-entry-actions button{min-height:44px;margin:0}
@@ -913,6 +916,10 @@ function queueRevealJournalField(){
   else if(field.bottom>box.bottom-8)body.scrollTop+=field.bottom-box.bottom+8;
   else if(field.top<box.top+8)body.scrollTop+=field.top-box.top-8;
  });
+}
+// iOS can pan a scroll container horizontally while focusing a native control.
+for(const body of document.querySelectorAll('.journal-form-body')){
+ body.addEventListener('scroll',()=>{if(body.scrollLeft)body.scrollLeft=0;},{passive:true});
 }
 document.addEventListener('focusin',queueRevealJournalField);
 function syncVisualHeight(){const h=window.visualViewport?.height;if(h) document.documentElement.style.setProperty('--available-height',Math.max(1,h-20)+'px');queueRevealJournalField()}
