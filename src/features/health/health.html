@@ -37,8 +37,19 @@ td:nth-child(2){font-weight:650}td:last-child{padding:1px 5px}tr:nth-child(even)
 [hidden]{display:none!important}
 .inputs :is(input,textarea,select),.day input{font-size:16px}
 :root[data-touch-preview], [data-touch-preview] :is(.preview-scroll,.table-wrap,dialog) {touch-action:pan-x pan-y}
+:root{--journal-dialog-height:min(86dvh,var(--available-height,86dvh),var(--journal-viewport-height,86dvh))}
 dialog{position:fixed;inset:calc(var(--journal-clip-top,0px) + 10px) 0 calc(var(--journal-clip-bottom,0px) + 10px);margin:auto;
- max-height:min(86dvh,var(--available-height,86dvh),var(--journal-viewport-height,86dvh));overscroll-behavior:contain}
+ max-height:var(--journal-dialog-height);overscroll-behavior:contain}
+:is(#entry,#entry-wizard)[open]{overflow:hidden}
+:is(#form,#wizard-form){display:flex;flex-direction:column;max-height:calc(var(--journal-dialog-height) - 2px);min-height:0;gap:0;overflow:hidden}
+.journal-form-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:8px;padding:3px}
+:is(#form .form-head,#form > .save,.wizard-head,.wizard-actions){flex:none}
+:root[data-keyboard] :is(#form,#wizard-form){padding-block:8px}
+:root[data-keyboard] :is(.wizard-head,#form .form-head){margin-bottom:5px}
+:root[data-keyboard] .wizard-progress{margin-bottom:6px}
+:root[data-keyboard] .wizard-hint{margin-bottom:5px}
+:root[data-keyboard] .wizard-actions{margin-top:5px}
+:root[data-keyboard-compact] :is(#wizard-count,.wizard-hint){display:none}
 .scope-control{display:flex;align-items:center;gap:6px}
 .scope-control .period button{min-height:36px}
 .health-controls{flex-wrap:wrap}
@@ -199,11 +210,11 @@ html,body{overscroll-behavior-y:none}
 <div id="metrics" class="metrics" aria-label="Дневники"></div>
 <div class="health-blocks" id="health-blocks"></div></section>
 </main></div>
-<dialog id="entry"><form id="form"><header class="form-head"><h2 id="form-title">Новая запись</h2><button class="close" type="button" aria-label="Закрыть" id="close">×</button></header><nav class="type" id="type" aria-label="Тип записи"></nav><div class="inputs" id="fields"></div><p id="edit-error" class="wizard-error" role="alert" hidden></p><button class="primary save" type="submit">Сохранить</button></form></dialog><dialog id="entry-wizard" aria-labelledby="wizard-question"><form class="wizard-form" id="wizard-form">
+<dialog id="entry"><form id="form"><header class="form-head"><h2 id="form-title">Новая запись</h2><button class="close" type="button" aria-label="Закрыть" id="close">×</button></header><div class="journal-form-body"><nav class="type" id="type" aria-label="Тип записи"></nav><div class="inputs" id="fields"></div><p id="edit-error" class="wizard-error" role="alert" hidden></p></div><button class="primary save" type="submit">Сохранить</button></form></dialog><dialog id="entry-wizard" aria-labelledby="wizard-question"><form class="wizard-form" id="wizard-form">
 <header class="wizard-head"><div class="wizard-context" id="wizard-context"></div><button class="close" type="button" id="wizard-close" aria-label="Закрыть новую запись">×</button></header>
-<div id="wizard-progress" class="wizard-progress" aria-hidden="true"><i></i></div><div class="wizard-count" id="wizard-count"></div>
+<div class="journal-form-body"><div id="wizard-progress" class="wizard-progress" aria-hidden="true"><i></i></div><div class="wizard-count" id="wizard-count"></div>
 <h2 id="wizard-question" tabindex="-1"></h2><p id="wizard-hint" class="wizard-hint"></p><p id="wizard-error" class="wizard-error" role="alert" hidden></p>
-<div id="wizard-fields"></div><div class="wizard-actions"><button class="soft" type="button" id="wizard-back">Назад</button><button class="soft" type="button" id="wizard-skip">Пропустить</button><button class="primary" type="submit" id="wizard-next">Дальше</button></div>
+<div id="wizard-fields"></div></div><div class="wizard-actions"><button class="soft" type="button" id="wizard-back">Назад</button><button class="soft" type="button" id="wizard-skip">Пропустить</button><button class="primary" type="submit" id="wizard-next">Дальше</button></div>
 </form></dialog><dialog id="meal-reminder-offer" aria-labelledby="meal-offer-title"><div class="meal-offer-body">
 <div class="meal-handle" aria-hidden="true"></div><div class="meal-reminder-title"><i class="meal-reminder-icon meal-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></i><div><h2 id="meal-offer-title" tabindex="-1">Еда записана</h2><p class="sub" id="meal-offer-summary"></p></div></div>
 <p class="meal-offer-prompt" id="meal-offer-prompt">Напомнить через 4 часа после еды?</p><p class="wizard-error" role="alert" id="meal-offer-error" hidden></p>
@@ -348,6 +359,9 @@ window.addEventListener('message',function init(event){
    css.setProperty('--journal-clip-bottom',r.bottom+'px');
    css.setProperty('--journal-safe-bottom',r.safeBottom+'px');
    css.setProperty('--journal-viewport-height',Math.max(1,r.height-20)+'px');
+   document.documentElement.toggleAttribute('data-keyboard',r.keyboard===true);
+   document.documentElement.toggleAttribute('data-keyboard-compact',r.keyboard===true&&r.height<345);
+   queueRevealJournalField();
    return;
   }
   if(r?.type==='meal-reminder-config'){
@@ -652,7 +666,7 @@ function renderWizard(focus=true){
   :review?wizardReview(k,d)
   :step.values?'<div class="'+(step.scale?'scale-grid':'wizard-choice')+'">'+step.values.map(v=>'<button type="button" data-wizard-value="'+esc(v)+'" aria-pressed="'+(d[step.key]===v)+'">'+esc(v)+'</button>').join('')+'</div>'
   :'<div class="inputs">'+step.make(d)+'</div>';
- if(focus){W.scrollTop=0;$('#wizard-question').focus({preventScroll:true});}
+ if(focus){W.querySelector('.journal-form-body').scrollTop=0;$('#wizard-question').focus({preventScroll:true});}
 }
 function rememberWizard(){
  const details=W.querySelector('.wizard-extras');
@@ -720,7 +734,20 @@ if(matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints>1){
  for(const type of ['gesturestart','gesturechange']) document.addEventListener(type,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 }
 for(const selector of ['#entry','#entry-wizard']) $(selector).addEventListener('cancel',e=>{if(pendingSave?.dialog===e.target)e.preventDefault()});
-function syncVisualHeight(){const h=window.visualViewport?.height;if(h) document.documentElement.style.setProperty('--available-height',Math.max(145,h-26)+'px')}
+let journalRevealFrame=0;
+function queueRevealJournalField(){
+ cancelAnimationFrame(journalRevealFrame);
+ journalRevealFrame=requestAnimationFrame(()=>{
+  const input=document.activeElement,body=input?.closest('dialog[open] .journal-form-body');
+  if(!body||!input.matches('input,textarea,select'))return;
+  const field=input.getBoundingClientRect(),box=body.getBoundingClientRect();
+  if(field.height>box.height-16)body.scrollTop+=field.top-box.top-8;
+  else if(field.bottom>box.bottom-8)body.scrollTop+=field.bottom-box.bottom+8;
+  else if(field.top<box.top+8)body.scrollTop+=field.top-box.top-8;
+ });
+}
+document.addEventListener('focusin',queueRevealJournalField);
+function syncVisualHeight(){const h=window.visualViewport?.height;if(h) document.documentElement.style.setProperty('--available-height',Math.max(1,h-20)+'px');queueRevealJournalField()}
 window.visualViewport?.addEventListener('resize',syncVisualHeight);syncVisualHeight();
 draw();
 </script></body></html>

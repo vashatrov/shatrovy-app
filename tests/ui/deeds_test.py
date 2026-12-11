@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 import functools
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
+import re
 import threading
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
@@ -279,9 +280,24 @@ def quick_today(page, url):
     field = panel.get_by_label('Название', exact=True)
     expect(field).to_be_focused()
     assert field.evaluate('(input) => getComputedStyle(input).fontSize') == '16px'
+    page.evaluate("""() => {
+        Object.defineProperty(visualViewport, 'height', {configurable:true, value:300});
+        Object.defineProperty(visualViewport, 'offsetTop', {configurable:true, value:55});
+        visualViewport.dispatchEvent(new Event('resize'));
+    }""")
+    add = panel.get_by_role('button', name='Добавить', exact=True)
+    expect(dash.locator('html')).to_have_attribute('style', re.compile(r'--editor-height:\s*[1-2][0-9]{2}px'))
+    for element in (field, add):
+        rect = element.bounding_box()
+        assert rect and rect['y'] >= 54 and rect['y'] + rect['height'] <= 355, rect
     field.fill('Первый шаг')
     with page.expect_response(lambda r: '/rpc/save_private_deeds_pilot' in r.url and r.ok):
-        panel.get_by_role('button', name='Добавить', exact=True).click()
+        add.click()
+    page.evaluate("""() => {
+        delete visualViewport.height;
+        delete visualViewport.offsetTop;
+        visualViewport.dispatchEvent(new Event('resize'));
+    }""")
     saved = next(t for t in state['state']['tasks'] if t['id'] == quick['id'])
     step_id = saved['steps'][0]['id']
     edit = card.get_by_role('button', name='Редактировать шаг: Первый шаг', exact=True)

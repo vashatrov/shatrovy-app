@@ -1,3 +1,4 @@
+import { observeVisibleViewport, visibleViewport } from '../../lib/visibleViewport'
 import { useEffect, useRef, useState } from 'react'
 import { FullError, FullLoading } from '../../components/Feedback'
 import { href } from '../../lib/router'
@@ -50,13 +51,13 @@ export function HealthPage({ userId, journal, appearance }: { userId: string; jo
     const node = frame.current
     const bounds = node?.getBoundingClientRect()
     if (!node || !bounds || !port.current || bounds.height <= 0) return
-    const visual = window.visualViewport
-    const top = Math.max(0, (visual?.offsetTop ?? 0) - bounds.top)
+    const visual = visibleViewport()
+    const top = Math.max(0, visual.top - bounds.top)
     const main = node.closest('.sh-main')
     const safeBottom = main && window.matchMedia('(max-width: 899px)').matches
       ? Number.parseFloat(window.getComputedStyle(main).paddingBottom) || 0 : 0
-    const bottom = Math.max(safeBottom, bounds.bottom - ((visual?.offsetTop ?? 0) + (visual?.height ?? window.innerHeight)))
-    if (top + bottom < bounds.height) port.current.postMessage({ type: 'viewport', top, bottom, safeBottom, height: bounds.height - top - bottom })
+    const bottom = Math.max(safeBottom, bounds.bottom - visual.bottom)
+    if (top + bottom < bounds.height) port.current.postMessage({ type: 'viewport', top, bottom, safeBottom, height: bounds.height - top - bottom, keyboard: visual.keyboard })
   }
 
   useEffect(() => {
@@ -64,15 +65,10 @@ export function HealthPage({ userId, journal, appearance }: { userId: string; jo
     if (!node) return
     const observer = new ResizeObserver(syncJournalViewport)
     observer.observe(node)
-    const visual = window.visualViewport
-    visual?.addEventListener('resize', syncJournalViewport)
-    visual?.addEventListener('scroll', syncJournalViewport)
-    window.addEventListener('resize', syncJournalViewport)
+    const stopViewport = observeVisibleViewport(syncJournalViewport)
     return () => {
       observer.disconnect()
-      visual?.removeEventListener('resize', syncJournalViewport)
-      visual?.removeEventListener('scroll', syncJournalViewport)
-      window.removeEventListener('resize', syncJournalViewport)
+      stopViewport()
     }
   }, [result, journal])
 
