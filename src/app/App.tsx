@@ -79,7 +79,7 @@ export function App({ root }: { root: HTMLElement }) {
   }
   return (
     <ToastProvider>
-      <Shell route={route} householdName={family.householdName}>
+      <Shell route={route} householdName={family.householdName} userId={family.me.userId}>
         <SectionLoadBoundary routeKey={route.name === 'section' ? route.key : route.name}>
           <Suspense fallback={<FullLoading layout={layout} />}>{page}</Suspense>
         </SectionLoadBoundary>

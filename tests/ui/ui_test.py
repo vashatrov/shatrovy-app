@@ -145,7 +145,12 @@ with sync_playwright() as p:
     pg=ctx.new_page(); pg.on('pageerror', lambda e: errors.append(str(e))); mock(pg)
     pg.goto(BASE); pg.get_by_label('Email').fill('v@test.invalid'); pg.get_by_label('Пароль').fill('right'); pg.keyboard.press('Enter')
     pg.locator('#sh-root .sh-tile').first.wait_for(timeout=5000)
-    links=pg.locator('#sh-root .sh-side-link').count(); check('боковая панель: 13 разделов + 3', links==16, links)
+    side = pg.locator('#sh-root .sh-sidebar')
+    check('на Mac три семейных раздела открыты сразу', side.locator('.sh-side-link:visible').count() == 6)
+    side.locator('summary').click()
+    links=side.locator('.sh-side-link:visible').count()
+    check('остальные разделы доступны на Mac', links == 16, links)
+    side.locator('summary').click()
     check('на Mac остаётся боковая панель, без мобильного меню', not pg.get_by_role('button',name='Меню').is_visible())
     if engine=='chromium':
         pg.keyboard.press('Tab'); f=pg.evaluate("document.activeElement.className"); check('фокус клавиатурой работает', 'sh-' in f, f)

@@ -217,6 +217,14 @@ html,body{overscroll-behavior-y:none}
 .chart-value{position:absolute;z-index:2;max-width:calc(100% - 12px);padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--ui-field,var(--paper));color:var(--fg);box-shadow:0 2px 6px #0003;font-size:12px;font-weight:720;line-height:1.3;pointer-events:none}
 .chart-value[hidden]{display:none}
 .chart [data-point][aria-pressed="true"]{stroke:var(--fg);stroke-width:2.5}
+html[data-desktop-browser] .frame { max-width: 1470px; padding-inline: clamp(24px, 3.2vw, 44px); }
+html[data-desktop-browser] .health-title h1 { font-size: clamp(38px, 4vw, 48px); }
+html[data-desktop-browser] .health-intro { margin-block-start: 28px; }
+@container preview (min-width: 740px) {
+ html[data-desktop-browser] .tracker-content { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: start; gap: 16px; }
+ html[data-desktop-browser] .tracker { padding: 20px; }
+ html[data-desktop-browser] .table-wrap { min-width: 0; }
+}
 </style></head>
 <body><div class="preview-canvas"><main class="frame">
 <section id="health"><div class="intro health-intro"><p class="eyebrow">Личное пространство</p><div class="health-title"><h1>Здоровье</h1><button class="primary icon-add" type="button" data-add aria-label="Добавить запись" title="Добавить запись"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12m-6-6v12"/></svg></button></div><p class="lead">Бег, вес, сон и питание</p></div>
@@ -359,6 +367,8 @@ window.addEventListener('message',function init(event){
  window.removeEventListener('message',init);parentPort=event.ports[0];
  syncAppearance(event.data.appearance);
  const p=event.data.preferences;
+ document.documentElement.toggleAttribute('data-desktop-browser',event.data.desktop===true);
+ if(event.data.desktop===true&&!p){journalLayout='tabs';current=activeJournal='weight';}
  if(p){if(['overview','tabs'].includes(p.layout))journalLayout=p.layout;if(kindList.includes(p.journal))current=activeJournal=p.journal;}
  if(kindList.includes(event.data.journal)){journalLayout='tabs';current=activeJournal=event.data.journal;directedJournal=true;}
  if(Array.isArray(event.data.entries))data.splice(0,data.length,...event.data.entries);
@@ -374,6 +384,7 @@ window.addEventListener('message',function init(event){
    css.setProperty('--journal-clip-bottom',r.bottom+'px');
    css.setProperty('--journal-safe-bottom',r.safeBottom+'px');
    css.setProperty('--journal-viewport-height',Math.max(1,r.height-20)+'px');
+   document.documentElement.toggleAttribute('data-desktop-browser',r.desktop===true);
    document.documentElement.toggleAttribute('data-keyboard',r.keyboard===true);
    document.documentElement.toggleAttribute('data-keyboard-compact',r.keyboard===true&&r.height<345);
    queueRevealJournalField();

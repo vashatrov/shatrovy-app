@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react'
-import { ChevronLeft, Gauge, House, LayoutGrid, Menu, Search, UserRound, X } from 'lucide-react'
+import { ChevronLeft, ClipboardList, Gauge, HeartPulse, House, LayoutGrid, Menu, Search, UserRound, X } from 'lucide-react'
 import { SECTIONS } from '../lib/sections'
+import { DESKTOP_LAYOUT } from '../lib/desktop'
+import { supabase } from '../lib/supabase'
 import { backWithinApp, href, type Route } from '../lib/router'
 
 const NAV = [
@@ -9,9 +11,47 @@ const NAV = [
   { path: '/profile', label: 'Профиль', icon: UserRound, match: (r: Route) => r.name === 'profile' },
 ]
 
-export function Shell({ route, householdName, children }: { route: Route; householdName: string; children: ReactNode }) {
+const sharedPrimary = SECTIONS.filter(s => ['products', 'films', 'storage'].includes(s.key))
+const sharedOther = SECTIONS.filter(s => !sharedPrimary.includes(s))
+const personal = [
+  { key: 'dashboard', title: 'Дашборд', icon: Gauge },
+  { key: 'deeds', title: 'Дела', icon: ClipboardList },
+  { key: 'health', title: 'Здоровье', icon: HeartPulse },
+]
+
+export function Shell({ route, householdName, userId, children }: { route: Route; householdName: string; userId: string; children: ReactNode }) {
   const activeKey = route.name === 'section' ? route.key : null
   const [menuOpen, setMenuOpen] = useState(false)
+  const [access, setAccess] = useState({ userId: '', journal: false, deeds: false })
+  const title = route.name === 'home' ? 'Разделы' : route.name === 'search' ? 'Поиск'
+    : route.name === 'profile' ? 'Профиль'
+    : personal.find(s => s.key === activeKey)?.title ?? SECTIONS.find(s => s.key === activeKey)?.title ?? 'Раздел'
+  const desktopPersonal = access.userId === userId ? personal.filter(s => s.key === 'deeds' ? access.deeds : access.journal) : []
+  const mark = document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"][sizes="180x180"]')?.href
+  useEffect(() => {
+    const media = matchMedia(DESKTOP_LAYOUT)
+    let serial = 0
+    const refresh = () => {
+      const current = ++serial
+      if (!media.matches) return
+      void Promise.all([
+        supabase.from('private_dashboards').select('owner_id').eq('owner_id', userId).maybeSingle(),
+        supabase.from('private_deeds_pilots').select('owner_id').eq('owner_id', userId).maybeSingle(),
+      ]).then(([journal, deeds]) => {
+        if (serial === current) setAccess({ userId, journal: journal.data?.owner_id === userId, deeds: deeds.data?.owner_id === userId })
+      }).catch(() => { /* Keep private links hidden when access cannot be checked. */ })
+    }
+    const search = (event: KeyboardEvent) => {
+      if (!media.matches || !(event.metaKey || event.ctrlKey) || event.altKey || event.key.toLowerCase() !== 'k' ||
+          document.querySelector('#sh-root [aria-modal="true"]')) return
+      event.preventDefault()
+      window.location.hash = href('/search')
+    }
+    refresh()
+    media.addEventListener('change', refresh)
+    document.addEventListener('keydown', search)
+    return () => { serial++; media.removeEventListener('change', refresh); document.removeEventListener('keydown', search) }
+  }, [userId])
   const menuButton = useRef<HTMLButtonElement>(null)
   const menuPanel = useRef<HTMLElement>(null)
   const touch = useRef<{ id: number; x: number; y: number; start: number } | null>(null)
@@ -51,27 +91,43 @@ export function Shell({ route, householdName, children }: { route: Route; househ
 
   return (
     <div className="sh-shell" data-section={activeKey ?? undefined}>
-      <aside className="sh-sidebar" aria-label="Разделы">
-        <a className="sh-sidebar-title" href={href('/')}>{householdName}</a>
-        <nav>
+      <aside className="sh-sidebar" aria-label="Боковое меню">
+        <a className="sh-sidebar-title" href={href('/')} aria-label="Shatrovs: главная">
+          {mark && <img className="sh-sidebar-mark" src={mark} alt="" width={32} height={32} />} Shatrovs
+        </a>
+        <nav className="sh-sidebar-links">
           <a className="sh-side-link" href={href('/')} aria-current={route.name === 'home' ? 'page' : undefined}>
-            <House aria-hidden="true" size={20} /> <span>Главная</span>
+            <House aria-hidden="true" size={18} /> <span>Разделы</span>
           </a>
-          <a className="sh-side-link" href={href('/search')} aria-current={route.name === 'search' ? 'page' : undefined}>
-            <Search aria-hidden="true" size={20} /> <span>Поиск</span>
-          </a>
-          <div className="sh-side-sep" />
-          {SECTIONS.map((s) => (
-            <a key={s.key} className="sh-side-link" href={href('/s/' + s.key)} aria-current={activeKey === s.key ? 'page' : undefined}>
-              <s.icon aria-hidden="true" size={20} /> <span>{s.title}</span>
-            </a>
+          {desktopPersonal.length > 0 && <div className="sh-side-label">Личное</div>}
+          {desktopPersonal.map(s => (
+            <a key={s.key} className="sh-side-link" href={href('/s/' + s.key)} aria-label={'Раздел: ' + s.title}
+              aria-current={activeKey === s.key ? 'page' : undefined}><s.icon aria-hidden="true" size={18} /> {s.title}</a>
           ))}
-          <div className="sh-side-sep" />
-          <a className="sh-side-link" href={href('/profile')} aria-current={route.name === 'profile' ? 'page' : undefined}>
-            <UserRound aria-hidden="true" size={20} /> <span>Профиль</span>
-          </a>
+          <div className="sh-side-label">Семья</div>
+          {sharedPrimary.map(s => (
+            <a key={s.key} className="sh-side-link" href={href('/s/' + s.key)} aria-label={'Раздел: ' + s.title}
+              aria-current={activeKey === s.key ? 'page' : undefined}><s.icon aria-hidden="true" size={18} /> {s.title}</a>
+          ))}
+          <details className="sh-side-more" open={sharedOther.some(s => s.key === activeKey) || undefined}>
+            <summary className="sh-side-link">Все разделы</summary>
+            {sharedOther.map(s => (
+              <a key={s.key} className="sh-side-link" href={href('/s/' + s.key)} aria-current={activeKey === s.key ? 'page' : undefined}>
+                <s.icon aria-hidden="true" size={18} /> {s.title}
+              </a>
+            ))}
+          </details>
         </nav>
+        <a className="sh-side-link sh-desktop-profile" href={href('/profile')} aria-current={route.name === 'profile' ? 'page' : undefined}>
+          <UserRound aria-hidden="true" size={18} /> Профиль
+        </a>
       </aside>
+      <header className="sh-desktop-toolbar">
+        <div className="sh-desktop-path"><span>{householdName}</span><span aria-hidden="true">/</span><strong>{title}</strong></div>
+        <a className="sh-btn sh-btn-secondary" href={href('/search')} aria-label="Поиск по приложению">
+          <Search size={16} aria-hidden="true" /> Поиск <kbd>⌘K</kbd>
+        </a>
+      </header>
       <div className="sh-mobile-toolbar">
         <button ref={menuButton} type="button" className="sh-mobile-menu-toggle" aria-label="Меню"
           aria-expanded={menuOpen} aria-controls={menuOpen ? 'sh-mobile-navigation' : undefined}

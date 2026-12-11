@@ -57,8 +57,9 @@ export function ListTab({ data, actions, nameOf, categories }: {
   }
 
   return (
-    <div className="sh-stack">
+    <div className="sh-stack sh-shopping-layout">
       <QuickAdd data={data} actions={actions} categories={categories} onOpenExisting={setEditing} />
+      <div className="sh-shopping-rows">
       {data.active.length === 0 && purchased.length === 0 ? (
         <div className="sh-empty">
           <h2 className="sh-card-title">Список покупок пуст</h2>
@@ -115,6 +116,7 @@ export function ListTab({ data, actions, nameOf, categories }: {
             onClick={() => downloadShoppingList(shoppingListFile(groups))}>Скачать файл</button>
         </div>
       )}
+      </div>
       {editing && (
         <EditItemSheet
           key={editing.id}

@@ -1,3 +1,4 @@
+import { desktopLayout } from '../../lib/desktop'
 import { observeVisibleViewport, visibleViewport } from '../../lib/visibleViewport'
 import { useEffect, useRef, useState } from 'react'
 import { FullError, FullLoading } from '../../components/Feedback'
@@ -57,7 +58,7 @@ export function HealthPage({ userId, journal, appearance }: { userId: string; jo
     const safeBottom = main && window.matchMedia('(max-width: 899px)').matches
       ? Number.parseFloat(window.getComputedStyle(main).paddingBottom) || 0 : 0
     const bottom = Math.max(safeBottom, bounds.bottom - visual.bottom)
-    if (top + bottom < bounds.height) port.current.postMessage({ type: 'viewport', top, bottom, safeBottom, height: bounds.height - top - bottom, keyboard: visual.keyboard })
+    if (top + bottom < bounds.height) port.current.postMessage({ type: 'viewport', top, bottom, safeBottom, height: bounds.height - top - bottom, keyboard: visual.keyboard, desktop: desktopLayout() })
   }
 
   useEffect(() => {
@@ -142,7 +143,7 @@ export function HealthPage({ userId, journal, appearance }: { userId: string; jo
         } finally { pending = false }
       }
     }
-    target.postMessage({type:'health:init',appearance,entries:entries.current.map(frameEntry),day:journalDay(),
+    target.postMessage({type:'health:init',appearance,desktop:desktopLayout(),entries:entries.current.map(frameEntry),day:journalDay(),
       journal: isKind(journal) ? journal : null,
       mealReminders:reminders.current.available, mealPushReady:reminders.current.ready, mealReminder:reminders.current.current,
       preferences:validPreferences(preferences) ? preferences : null}, '*', [port2])
