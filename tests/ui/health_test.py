@@ -172,12 +172,21 @@ def main():
                     '(cells, labels) => labels.every((label, i) => (cells[i].getAttribute("aria-label") || cells[i].textContent) === label)',
                     immediately_visible
                 )
-                for label in {'Голод до', 'Сытость после', 'Лёг', 'Встал'}.intersection(immediately_visible):
+                for label in (immediately_visible + all_fields if journal == 'run' else
+                              {'Голод до', 'Сытость после', 'Лёг', 'Встал'}.intersection(immediately_visible)):
                     header = wrap.get_by_role('columnheader', name=label, exact=True)
                     expect(header.locator('svg')).to_be_visible()
                     expect(header).to_have_text('')
                 for label in all_fields:
                     expect(wrap.get_by_role('columnheader', name=label, exact=True)).to_be_visible()
+                if journal == 'run':
+                    row = wrap.locator('tbody tr').first
+                    expect(row.locator('td').nth(1)).to_have_text('2,01')
+                    expect(row.locator('td').nth(2)).to_have_text('16:13')
+                    expect(row.locator('td').nth(3)).to_have_text('8:02')
+                    assert row.evaluate("el => [...el.cells].slice(0,7).every(td => getComputedStyle(td).whiteSpace === 'nowrap')")
+                    if screen := os.environ.get('RUN_SCREENSHOT'):
+                        frame.locator('#block-run .log').screenshot(path=screen)
                 assert wrap.evaluate('el => { el.scrollLeft = el.scrollWidth; return el.scrollLeft > 0; }')
             expect(frame.locator('#block-run .table-wrap')).to_contain_text('Беговой комментарий')
             expect(frame.locator('#block-food .table-wrap')).to_contain_text('Пищевой комментарий')
