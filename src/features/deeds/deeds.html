@@ -446,6 +446,8 @@ html[data-appearance] :is(.hero .hero-add,#panel .primary,.dash-edit-actions .pr
  background:var(--ui-accent);color:var(--ui-on);border-color:var(--ui-accent)
 }
 html[data-appearance] :is(.dash-today .dash-add-anchor button.primary,.dash-toolbar .primary)::before{background:var(--ui-accent)}
+html[data-appearance] :is(#panel,.dash-today .dash-add-anchor button.primary)[data-act=addTodayMenu]{background:transparent}
+
 html[data-appearance] .dash-check input:checked{background:var(--ui-accent);border-color:var(--ui-accent)}
 html[data-appearance] .dash-check input:checked::after{color:var(--ui-on)}
 html[data-appearance] .dash-meter :is(h2,p,small){color:inherit}
