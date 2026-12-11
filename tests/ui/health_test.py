@@ -23,6 +23,12 @@ def main():
          'entry_day': (day - timedelta(days=1)).isoformat(),
          'fields': {'km': 2.01, 'dur': '16:13', 'paceSeconds': 482, 'type': 'Дорожка',
                     'pulse': 149, 'cadence': 163, 'note': 'Беговой комментарий'}, 'revision': 0},
+        {'id': 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'kind': 'sleep',
+         'entry_day': (day - timedelta(days=1)).isoformat(),
+         'fields': {'bed': '00:20', 'wake': '07:35', 'dur': '7:15'}, 'revision': 0},
+        {'id': 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'kind': 'weight',
+         'entry_day': (day - timedelta(days=1)).isoformat(),
+         'fields': {'weight': 88.6}, 'revision': 0},
         {'id': 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'kind': 'food',
          'entry_day': (day - timedelta(days=1)).isoformat(),
          'fields': {'meal': 'Овсянка', 'time': '10:00', 'hunger': 5, 'full': 8,
@@ -130,6 +136,19 @@ def main():
             expect(frame.locator('#health-tabs')).to_be_hidden()
             expect(frame.locator('[data-metric="run"] b')).to_have_text('2,01 км')
             expect(frame.locator('#block-run .chart-foot')).to_contain_text('2,01 км')
+            for journal, value in (('run', '2,01 км'), ('weight', '88,6 кг'), ('sleep', '7 ч 15 мин'),
+                                   ('food', 'Голод до: 5 из 10'), ('food', 'Сытость после: 8 из 10')):
+                block = frame.locator(f'#block-{journal}')
+                point = block.get_by_role('button', name=re.compile(re.escape(value))).first
+                point.tap()
+                expect(point).to_have_attribute('aria-pressed', 'true')
+                readout = block.get_by_role('status')
+                expect(readout).to_have_text(value)
+                expect(readout).to_be_in_viewport()
+                expect(frame.locator('#day')).to_have_value(today)
+            point = frame.locator('#block-weight').get_by_role('button', name=re.compile('88,6 кг'))
+            point.press('Enter')
+            expect(frame.locator('#block-weight').get_by_role('status')).to_have_text('88,6 кг')
             frame.get_by_role('button', name='За день', exact=True).click()
             expect(frame.locator('#block-run .log-empty')).to_contain_text('Нет записей за')
             expect(frame.locator('#block-run table')).to_have_count(0)
@@ -137,7 +156,8 @@ def main():
             expect(frame.locator('#block-run table')).to_have_count(1)
             for journal, immediately_visible, all_fields in (
                 ('run', ['Дата', 'Км', 'Время', 'Темп/км'], ['Тип', 'Пульс', 'Каденс', 'Комментарий']),
-                ('food', ['Когда', 'Что ел', 'Голод до', 'Сытость после'], ['Состояние', 'Комментарий']),
+                ('food', ['Когда', 'Голод до', 'Сытость после', 'Что ел'], ['Состояние', 'Комментарий']),
+                ('sleep', ['Дата', 'Лёг', 'Встал', 'Сон'], ['Состояние', 'Комментарий']),
             ):
                 wrap = frame.locator(f'#block-{journal} .table-wrap')
                 expect(frame.locator(f'#block-{journal} .table-hint')).to_be_visible()
@@ -148,11 +168,21 @@ def main():
                       const right = th.closest('.table-wrap').getBoundingClientRect().right;
                       return th.getBoundingClientRect().right <= right + 1;
                     }'''), label
+                assert wrap.get_by_role('columnheader').evaluate_all(
+                    '(cells, labels) => labels.every((label, i) => (cells[i].getAttribute("aria-label") || cells[i].textContent) === label)',
+                    immediately_visible
+                )
+                for label in {'Голод до', 'Сытость после', 'Лёг', 'Встал'}.intersection(immediately_visible):
+                    header = wrap.get_by_role('columnheader', name=label, exact=True)
+                    expect(header.locator('svg')).to_be_visible()
+                    expect(header).to_have_text('')
                 for label in all_fields:
                     expect(wrap.get_by_role('columnheader', name=label, exact=True)).to_be_visible()
                 assert wrap.evaluate('el => { el.scrollLeft = el.scrollWidth; return el.scrollLeft > 0; }')
             expect(frame.locator('#block-run .table-wrap')).to_contain_text('Беговой комментарий')
             expect(frame.locator('#block-food .table-wrap')).to_contain_text('Пищевой комментарий')
+            expect(frame.locator('#block-sleep .table-wrap')).to_contain_text('00:20')
+            expect(frame.locator('#block-sleep .table-wrap')).to_contain_text('07:35')
             assert frame.locator('html').evaluate('''() => {
               const scroll = document.scrollingElement;
               const bottom = scroll.scrollHeight - scroll.clientHeight;
@@ -199,7 +229,7 @@ def main():
             owner.reload()
             expect(frame.locator('#block-weight')).to_be_visible()
             expect(frame.locator('#block-weight tbody').get_by_text('87,4', exact=True)).to_be_visible()
-            frame.locator('#block-weight tbody').get_by_role('button', name='Открыть запись:', exact=False).click()
+            frame.locator('#block-weight tbody').get_by_role('button', name='Открыть запись: 87,4', exact=False).click()
             frame.get_by_role('button', name='Редактировать', exact=True).click()
             form = frame.locator('#entry')
             expect(form.locator('#type')).to_be_hidden()

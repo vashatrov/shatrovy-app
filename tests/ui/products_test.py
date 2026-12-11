@@ -299,6 +299,7 @@ with sync_playwright() as p:
         Object.defineProperty(visualViewport, 'height', {configurable: true, value: 330});
         visualViewport.dispatchEvent(new Event('resize'));
     }''')
+    pg.wait_for_function("document.querySelector('.sh-sheet-backdrop').hasAttribute('data-keyboard')")
     check('каталог: кнопка остаётся над имитацией клавиатуры', save_is_reachable())
     rect = save.bounding_box()
     pg.mouse.click(rect['x'] + rect['width'] / 2, rect['y'] + rect['height'] / 2)

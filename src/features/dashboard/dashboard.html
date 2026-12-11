@@ -399,6 +399,12 @@ button[aria-pressed="true"], .plan-task .status-select { background:var(--preset
 .mood-stat progress::-moz-progress-bar { background:var(--preset-chart-3); }
 #latest .metric-trend { color:var(--preset-chart-3); opacity:.24; }
 .chart-frame .chart-gridline { stroke:var(--edge); }
+.chart-frame{position:relative}
+.chart-point-touch{fill:transparent;pointer-events:all}
+.chart-point{cursor:pointer;outline:none}
+.chart-point:is(:focus-visible,[aria-pressed=true]) .chart-point-dot{stroke:var(--ink);stroke-width:2}
+.chart-point-result{position:absolute;inset:1px 5px auto auto;z-index:1;pointer-events:none;max-width:85%;overflow-wrap:anywhere;padding:4px 8px;border:1px solid var(--edge);border-radius:8px;background:var(--surface);color:var(--ink);font-size:12px;font-weight:650;}
+
 small, .muted, footer { color:var(--muted); }
 
 
@@ -1498,17 +1504,18 @@ $('plots').innerHTML = series.map(([name, unit, rows, measure, format, metric]) 
   ).join('');
   const dots = points.map(([x,y], index) => {
     const row = ascending[index];
-    return '<circle cx="' + x + '" cy="' + y + '" r="3" fill="var(--preset-chart-4)"><title>' +
-      date(row.d) + ' · ' + esc(format(row)) + '</title></circle><text x="' + x +
+    const label=esc(date(row.d) + ' · ' + format(row));
+    return '<g class="chart-point" data-chart-point="' + label + '" aria-label="' + label + '" role="button" tabindex="0" aria-pressed="false">' +
+      '<circle class="chart-point-touch" cx="' + x + '" cy="' + y + '" r="19"/><circle class="chart-point-dot" cx="' + x + '" cy="' + y + '" r="3" fill="var(--preset-chart-4)"/></g><text x="' + x +
       '" y="99" text-anchor="middle">' + date(row.d).slice(0,5) + '</text>';
   }).join('');
   return '<section><h2>' + name + ' · ' + unit + '</h2>' + status + chartSummary(name, unit, values) +
     '<div class="chart-frame"><svg class="chart-axis" viewBox="0 0 36 108" aria-hidden="true">' +
     tickLabels + '</svg><div class="chart-scroll" tabindex="0"><svg style="width:max(100%,' +
-    width + 'px)" role="img" aria-label="' + name +
+    width + 'px)" role="group" aria-label="' + name +
     ' по последним записям. Шкала от ' + lower.toLocaleString('ru') + ' до ' + upper.toLocaleString('ru') + ' ' + unit +
     '">' + gridLines + trend + dots +
-    '</svg></div></div><details><summary>Записи · ' + filtered.length + '</summary>' + filtered.map(row =>
+    '</svg></div><output class="chart-point-result" aria-live="polite" hidden></output></div><details><summary>Записи · ' + filtered.length + '</summary>' + filtered.map(row =>
       name === 'Бег'
         ? '<div class="run-record"><time datetime="' + esc(row.d) + '">' + date(row.d) + '</time><strong>' +
           esc(measurement(row.km, 'км')) + '</strong><span>' + (row.seconds == null ? '—' : esc(runMinutes(row.seconds) + ' мин')) + '</span></div>'
@@ -1528,7 +1535,21 @@ function navigate(id) {
   pinControls(0);
   channel.postMessage({type:'scroll-to-top'});
 }
+function revealDashboardPoint(point){
+  const chart=point.closest('.chart-frame'),out=chart?.querySelector('.chart-point-result');
+  if(!out)return;
+  chart.querySelector('[data-chart-point][aria-pressed=true]')?.setAttribute('aria-pressed','false');
+  point.setAttribute('aria-pressed','true');
+  out.textContent=point.dataset.chartPoint;
+  out.hidden=false;
+}
+$('plots').addEventListener('keydown', event=>{
+  const point=event.target.closest('[data-chart-point]');
+  if(point&&(event.key==='Enter'||event.key===' ')){event.preventDefault();revealDashboardPoint(point);}
+});
 document.addEventListener('click', event => {
+  const point=event.target.closest('[data-chart-point]');
+  if(point){revealDashboardPoint(point);return;}
   const link = event.target.closest('a[href^="#"]');
   if (!link) return;
   event.preventDefault();

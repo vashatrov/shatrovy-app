@@ -1,4 +1,4 @@
-import{D as e,S as t,T as n,_ as r,a as i,b as a,i as o,n as s,r as c,s as l,v as u,w as d,x as f,y as p}from"./app-core-DHqjCrZJ.js";import{a as m,i as h,n as g,o as _,r as v}from"./app-journal-Chdaz3Kd.js";var y=d(),b=`<!doctype html>
+import{D as e,S as t,T as n,_ as r,a as i,b as a,i as o,n as s,r as c,s as l,v as u,w as d,x as f,y as p}from"./app-core-BCACEeal.js";import{a as m,i as h,n as g,o as _,r as v,s as y}from"./app-journal-BPeetF7K.js";var b=d(),x=`<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Здоровье · Шатровы</title>
 <style>
 :root{color-scheme:light;--bg:#f4f2ee;--fg:#222421;--dim:#625f59;--line:#e6e3dc;--paper:#fffdfa;--dark:#252b25;--accent:#3f674b;--green:#517655;--blue:#566c9d;--orange:#946033;--plum:#8c587a;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg)}button,input,textarea,select{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #46745a;outline-offset:3px}h1,h2,h3,p{margin:0}button[hidden],section[hidden]{display:none!important}.frame{max-width:1160px;margin:auto;padding:0 32px 38px}.top{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}.brand{font-weight:730;display:flex;align-items:center;gap:9px;white-space:nowrap}.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:var(--dark);color:white}.tabs,.period{display:flex;gap:3px;border-radius:14px;background:#e9e6df;padding:4px}.tabs button,.period button{border:0;border-radius:10px;min-height:37px;background:transparent;padding:5px 12px;color:#494943;font-weight:650;font-size:13px;white-space:nowrap}.tabs button[aria-pressed=true],.period button[aria-pressed=true]{background:var(--paper);color:var(--fg);box-shadow:0 1px 5px #312c2015}.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:32px 0 22px}.eyebrow{letter-spacing:.15em;font-size:10px;text-transform:uppercase;font-weight:780;color:#5d6457;margin-bottom:8px}.intro h1{font-size:clamp(43px,8vw,68px);font-weight:790;letter-spacing:-.07em;line-height:1}.lead{color:var(--dim);margin-top:11px;max-width:450px;font-size:15px}.primary{border:0;border-radius:13px;background:var(--dark);color:#fff;font-weight:700;min-height:46px;padding:8px 15px;white-space:nowrap}.primary span{font-size:17px;margin-right:3px}.day{display:flex;gap:10px;align-items:center;margin-bottom:14px;color:var(--dim);font-size:13px;font-weight:620}.day input{background:#fffdfa;border:1px solid var(--line);border-radius:11px;padding:6px 8px;min-height:36px;color:var(--fg)}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.metric{border:1px solid var(--line);background:var(--paper);text-align:left;border-radius:19px;min-height:119px;padding:13px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;overflow:hidden}.metric[aria-pressed=true]{border-color:#829181;box-shadow:inset 0 0 0 1px #829181}.metric-title{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700}.icon{width:26px;height:26px;border-radius:9px;display:inline-grid;place-items:center;flex:none}.icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.weight{background:#e5eee2;color:#386044}.sleep{background:#e8ecf7;color:#455d90}.food{background:#f5ebdc;color:#805127}.run{background:#f1e7ee;color:#7a4969}.metric b{font-size:27px;font-weight:780;letter-spacing:-.055em;line-height:1.07}.metric b small{font-size:14px;font-weight:650;letter-spacing:0}.metric small{font-size:12px;color:var(--dim);font-weight:500;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:14px;align-items:start}.card{background:var(--paper);border:1px solid var(--line);border-radius:23px;padding:19px 21px}.cardhead{display:flex;align-items:start;justify-content:space-between;gap:10px}.cardhead h2,.card h2{font-size:22px;letter-spacing:-.045em;line-height:1.2}.sub{color:var(--dim);font-size:13px;margin-top:4px}.period button{font-size:12px;padding:4px 8px;min-height:30px}.chart{display:block;width:100%;margin-top:12px;min-height:166px;max-height:240px}.chart text{font:10.5px -apple-system,sans-serif;fill:var(--dim)}.chart [data-point]{cursor:pointer}.chart [data-point]:focus{outline:none;stroke:#201c18;stroke-width:3px}.chart-foot{color:var(--dim);font-size:12px;min-height:37px;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}.entries{list-style:none;padding:0;margin:13px 0 0}.entries li{display:flex;gap:9px;align-items:flex-start;border-top:1px solid var(--line);padding:10px 0}.entries li>div{flex:1;min-width:0}.entries strong{display:block;font-size:14px;overflow-wrap:anywhere}.entries small{font-size:12px;color:var(--dim)}.edit{background:transparent;border:0;border-radius:9px;min-width:36px;min-height:40px;padding:4px 7px;color:var(--dim);font-size:17px}.soft{border:1px solid var(--line);border-radius:11px;background:var(--paper);min-height:42px;padding:7px 12px;color:var(--fg);font-weight:660;font-size:13px}.under{margin-top:14px}.note{font-size:12px;color:var(--dim);margin:14px 0 0}.dash{max-width:900px;margin:31px auto 0}.dash h1{font-size:48px;line-height:1;letter-spacing:-.06em;margin-bottom:20px}.dash-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}.dash-plan{background:var(--dark);color:white;border-color:transparent}.dash-plan .sub{color:#d8dfd3}.dash-health .metrics{grid-template-columns:repeat(2,minmax(0,1fr));margin:15px 0 0}.dash-health .metric{min-height:105px;background:#f6f4f0;border:0;box-shadow:none}.dash-health .metric b{font-size:22px}.dash-health .metric small{font-size:11px}.banner{text-align:center;margin-top:28px;font-size:11px;color:#66615a}.banner b{color:#454b3f}
@@ -43,7 +43,12 @@ dialog{position:fixed;inset:calc(var(--journal-clip-top,0px) + 10px) 0 calc(var(
 :is(#entry,#entry-wizard)[open]{overflow:hidden}
 :is(#form,#wizard-form){display:flex;flex-direction:column;max-height:calc(var(--journal-dialog-height) - 2px);min-height:0;gap:0;overflow:hidden}
 .journal-form-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:8px;padding:3px}
-:is(#form .form-head,#form > .save,.wizard-head,.wizard-actions){flex:none}
+ :is(#form .form-head,.journal-entry-actions,.wizard-head,.wizard-actions){flex:none}
+.journal-entry-actions{display:flex;gap:7px;justify-content:flex-end;align-items:center;margin-top:8px;flex-wrap:wrap}
+.journal-entry-actions button{min-height:44px;margin:0}
+.journal-remove{color:light-dark(#a12330,#ffb4bc)!important;border-color:currentColor!important}
+.journal-remove-info{padding:9px 0}
+.journal-remove-info p{margin-bottom:8px}
 :root[data-keyboard] :is(#form,#wizard-form){padding-block:8px}
 :root[data-keyboard] :is(.wizard-head,#form .form-head){margin-bottom:5px}
 :root[data-keyboard] .wizard-progress{margin-bottom:6px}
@@ -145,9 +150,13 @@ html,body{overscroll-behavior-y:none}
  .table-wrap[data-wide-journal="run"] :is(.type-cell,.pulse-cell,.cadence-cell){width:68px}
  .table-wrap[data-wide-journal="food"] table{width:606px}
  .table-wrap[data-wide-journal="food"] .date-cell{width:64px}
- .table-wrap[data-wide-journal="food"] .main-cell{width:88px}
- .table-wrap[data-wide-journal="food"] :is(.third-cell,.score-cell){width:55px}
+ .table-wrap[data-wide-journal="food"] .score-cell{width:37px;text-align:center}
+ .table-wrap[data-wide-journal="food"] .meal-cell{width:115px}
  .table-wrap[data-wide-journal="food"] .state-cell{width:150px}
+ .table-wrap[data-wide-journal="sleep"] table{width:560px}
+ .table-wrap[data-wide-journal="sleep"] .date-cell{width:61px}
+ .table-wrap[data-wide-journal="sleep"] .time-cell{width:48px}
+ .table-wrap[data-wide-journal="sleep"] .duration-cell{width:79px}
 }
 
 :root[data-appearance] {--bg:var(--ui-bg);--paper:var(--ui-card);--fg:var(--ui-text);--dim:var(--ui-muted);--line:var(--ui-line);
@@ -202,6 +211,12 @@ html,body{overscroll-behavior-y:none}
 .meal-reminder-card .meal-cancel{margin-left:auto;color:var(--ui-accent,var(--accent))}
 .meal-reminder-card .wizard-error{flex-basis:100%}
 .meal-reminder-primary:disabled,.meal-cancel:disabled,.meal-reminder-secondary:disabled{opacity:.55;cursor:wait}
+.table-column-icon{display:inline-flex;vertical-align:middle}
+.table-column-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.plot{position:relative}
+.chart-value{position:absolute;z-index:2;max-width:calc(100% - 12px);padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--ui-field,var(--paper));color:var(--fg);box-shadow:0 2px 6px #0003;font-size:12px;font-weight:720;line-height:1.3;pointer-events:none}
+.chart-value[hidden]{display:none}
+.chart [data-point][aria-pressed="true"]{stroke:var(--fg);stroke-width:2.5}
 </style></head>
 <body><div class="preview-canvas"><main class="frame">
 <section id="health"><div class="intro health-intro"><p class="eyebrow">Личное пространство</p><div class="health-title"><h1>Здоровье</h1><button class="primary icon-add" type="button" data-add aria-label="Добавить запись" title="Добавить запись"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12m-6-6v12"/></svg></button></div><p class="lead">Бег, вес, сон и питание</p></div>
@@ -210,7 +225,7 @@ html,body{overscroll-behavior-y:none}
 <div id="metrics" class="metrics" aria-label="Дневники"></div>
 <div class="health-blocks" id="health-blocks"></div></section>
 </main></div>
-<dialog id="entry"><form id="form"><header class="form-head"><h2 id="form-title">Новая запись</h2><button class="close" type="button" aria-label="Закрыть" id="close">×</button></header><div class="journal-form-body"><nav class="type" id="type" aria-label="Тип записи"></nav><div class="inputs" id="fields"></div><p id="edit-error" class="wizard-error" role="alert" hidden></p></div><button class="primary save" type="submit">Сохранить</button></form></dialog><dialog id="entry-wizard" aria-labelledby="wizard-question"><form class="wizard-form" id="wizard-form">
+<dialog id="entry"><form id="form"><header class="form-head"><h2 id="form-title">Новая запись</h2><button class="close" type="button" aria-label="Закрыть" id="close">×</button></header><div class="journal-form-body"><nav class="type" id="type" aria-label="Тип записи"></nav><div class="inputs" id="fields"></div><div class="journal-remove-info" id="delete-food-info" hidden><p id="delete-food-prompt" tabindex="-1">Удалить эту запись о питании?</p><p class="sub">Действие нельзя отменить. Напоминание, связанное с этой записью, тоже отменится.</p></div><p id="edit-error" class="wizard-error" role="alert" hidden></p></div><div class="journal-entry-actions"><button class="soft journal-remove" type="button" id="delete-food-start" hidden>Удалить запись</button><button class="primary save" type="submit" id="edit-food-save">Сохранить</button><button class="soft" type="button" id="delete-food-cancel" hidden>Отмена</button><button class="soft journal-remove" type="button" id="delete-food-confirm" hidden>Удалить</button></div></form></dialog><dialog id="entry-wizard" aria-labelledby="wizard-question"><form class="wizard-form" id="wizard-form">
 <header class="wizard-head"><div class="wizard-context" id="wizard-context"></div><button class="close" type="button" id="wizard-close" aria-label="Закрыть новую запись">×</button></header>
 <div class="journal-form-body"><div id="wizard-progress" class="wizard-progress" aria-hidden="true"><i></i></div><div class="wizard-count" id="wizard-count"></div>
 <h2 id="wizard-question" tabindex="-1"></h2><p id="wizard-hint" class="wizard-hint"></p><p id="wizard-error" class="wizard-error" role="alert" hidden></p>
@@ -265,7 +280,7 @@ function cells(r){
 const kindList=['run','weight','sleep','food'];
 
 let journalLayout=matchMedia('(max-width:760px)').matches?'tabs':'overview',activeJournal='run',directedJournal=false;
-let parentPort,pendingSave=null,requestCounter=0;
+let parentPort,pendingSave=null,pendingFoodDelete=null,requestCounter=0;
 let mealReminders=false,mealPushReady=false,activeMealReminder=null,mealOffer=null,mealRequest=null,mealCardError='';
 const mealDialog=$('#meal-reminder-offer'),mealConfirm=$('#meal-offer-confirm'),mealSkip=$('#meal-offer-skip');
 const mealReminderClock='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>';
@@ -382,6 +397,21 @@ window.addEventListener('message',function init(event){
    else{toast('Напоминание отменено.');$('#block-food [data-add-key]')?.focus({preventScroll:true});}
    return;
   }
+  if(r?.type==='food-deleted'&&pendingFoodDelete?.request===r.request){
+   const {id}=pendingFoodDelete;
+   pendingFoodDelete=null;
+   $('#form').querySelectorAll('button').forEach(b=>b.disabled=false);
+   if(r.id!==id){
+    const error=$('#edit-error');error.hidden=false;error.textContent=r.message||'Не удалось удалить запись.';
+    return;
+   }
+   const i=data.findIndex(x=>x.id===id);
+   if(i>=0)data.splice(i,1);
+   if(activeMealReminder?.mealId===id)applyMealState(null);
+   $('#entry').close();draw();
+   $('#block-food [data-add-key]')?.focus({preventScroll:true});
+   toast('Запись удалена.');return;
+  }
   if(r?.type!=='saved'||!pendingSave||pendingSave.request!==r.request)return;
   const {dialog,error}=pendingSave;
   pendingSave=null;dialog.querySelectorAll('button').forEach(b=>b.disabled=false);
@@ -397,7 +427,7 @@ window.addEventListener('message',function init(event){
 });
 function rememberLayout(){if(!directedJournal)parentPort?.postMessage({type:'preferences',layout:journalLayout,journal:activeJournal});}
 function persistEntry(dialog,error,entry){
- if(pendingSave)return;
+ if(pendingSave||pendingFoodDelete)return;
  if(!parentPort){error.hidden=false;error.textContent='Журнал не подключился. Обнови страницу.';return;}
  const request=++requestCounter;
  error.hidden=true;pendingSave={request,dialog,error};
@@ -453,7 +483,7 @@ function foodChart(){
   }
   if(segments)svg+='<path d="'+segments+'" stroke="'+color+'" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
   if(bridges)svg+='<path data-missing-bridge d="'+bridges+'" stroke="'+color+'" stroke-width="1.75" opacity=".8" fill="none" stroke-dasharray="4 4" pointer-events="none"/>';
-  for(const p of vals){const v=p.score[j];if(v===null)continue;svg+='<circle class="plot-point" cx="'+X(p.i)+'" cy="'+Y(v)+'" r="'+(range>30?2.3:3.3)+'" fill="'+color+'" stroke="#191919" tabindex="0" role="button" aria-label="'+label+': '+n(v)+' из 10, '+dateText(p.d)+'" data-point="'+p.d+'" data-point-key="food"/>';}
+  for(const p of vals){const v=p.score[j];if(v===null)continue;const value=label+': '+n(v)+' из 10';svg+='<circle class="plot-point" cx="'+X(p.i)+'" cy="'+Y(v)+'" r="'+(range>30?2.3:3.3)+'" fill="'+color+'" stroke="#191919"'+pointAttrs(p.d,value)+'/>';}
  });
  for(const i of [0,Math.floor(range/2),range-1])svg+='<text x="'+X(i)+'" y="166" text-anchor="'+(i===range-1?'end':i===0?'start':'middle')+'">'+dateText(dates[i])+'</text>';
  const last=vals.findLast(p=>p.score.some(v=>v!==null));
@@ -471,11 +501,14 @@ function periodLength(period, end) {
  first.setUTCDate(Math.min(last.getUTCDate(),daysInMonth));
  return Math.round((last-first)/86400000)+1;
 }
+function pointAttrs(day,value){
+ return ' data-point="'+day+'" data-value="'+esc(value)+'" role="button" tabindex="0" aria-pressed="false" aria-label="'+esc(dateText(day)+': '+value)+'"';
+}
 function chartFor(key){
  if(key==='food')return foodChart();
  const k=kinds[key], range=periodLength(ranges[key],day);
  const dates=Array.from({length:range},(_,i)=>from(i-range+1,day));
- const vals=dates.map((d,i)=>{const a=journal(key,d).filter(r=>key==='weight'?r.weight!=null:key==='sleep'?!!r.dur:true);return {d,i,v:!a.length?null:key==='weight'?Number(a.at(-1).weight):key==='sleep'?mins(a.at(-1).dur)/60:key==='run'?a.reduce((s,x)=>s+Number(x.km),0):a.length}});
+ const vals=dates.map((d,i)=>{const a=journal(key,d).filter(r=>key==='weight'?r.weight!=null:key==='sleep'?!!r.dur:true);return {d,i,sleep:a.at(-1)?.dur,v:!a.length?null:key==='weight'?Number(a.at(-1).weight):key==='sleep'?mins(a.at(-1).dur)/60:key==='run'?a.reduce((s,x)=>s+Number(x.km),0):a.length}});
  const points=vals.filter(x=>x.v!==null);
  if(!points.length)return '<p class="chart-empty">Нет записей за этот период</p>';
  const line=key==='weight'||key==='sleep', vs=points.map(p=>p.v);
@@ -486,7 +519,7 @@ function chartFor(key){
  const ticks=tight?.ticks??Array.from({length:4},(_,i)=>lo+(hi-lo)*i/3);
  for(const v of ticks){const y=Y(v);svg+='<path d="M37 '+y+'H325" stroke="#42413d" stroke-dasharray="3 4"/><text x="0" y="'+(y+3)+'" data-axis-tick>'+n(v,tight?2:1)+(key==='sleep'?' ч':'')+'</text>';}
  if(line){const d=points.map(p=>X(p.i)+','+Y(p.v)).join(' ');svg+='<polygon points="'+X(points[0].i)+',142 '+d+' '+X(points.at(-1).i)+',142" fill="'+k[4]+'" opacity=".14"/><polyline points="'+d+'" stroke="'+k[4]+'" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';}
- for(const p of points){const x=X(p.i),y=Y(p.v);const a=' data-point="'+p.d+'" data-point-key="'+key+'" role="button" tabindex="0" aria-label="'+dateText(p.d)+': '+n(p.v,key==='run'?2:1)+' '+k[3]+'" fill="'+k[4]+'"';if(line)svg+='<circle cx="'+x+'" cy="'+y+'" r="'+(p.d===day?5.8:range>30?2.1:3.5)+'" stroke="#1b1b1a" stroke-width="1"'+a+'/>';else{const w=Math.min(19,270/range);svg+='<rect x="'+(x-w/2)+'" y="'+y+'" width="'+w+'" height="'+(142-y)+'" rx="2"'+a+'/>';}}
+ for(const p of points){const x=X(p.i),y=Y(p.v);const value=key==='sleep'?durText(p.sleep):n(p.v,key==='run'?2:1)+' '+k[3];const a=pointAttrs(p.d,value)+' fill="'+k[4]+'"';if(line)svg+='<circle cx="'+x+'" cy="'+y+'" r="'+(p.d===day?5.8:range>30?2.1:3.5)+'" stroke="#1b1b1a" stroke-width="1"'+a+'/>';else{const w=Math.min(19,270/range);svg+='<rect x="'+(x-w/2)+'" y="'+y+'" width="'+w+'" height="'+(142-y)+'" rx="2"'+a+'/>';}}
  for(const i of [0,Math.floor(range/2),range-1])svg+='<text x="'+X(i)+'" y="165" text-anchor="'+(i===range-1?'end':i===0?'start':'middle')+'">'+dateText(dates[i])+'</text>';
  const last=points.at(-1);
  return svg+'</svg><p class="chart-foot">Последняя запись в периоде: '+dateText(last.d)+' · '+n(last.v,key==='run'?2:1)+' '+k[3].replace(/\\.$/,'')+'.</p>';
@@ -495,22 +528,29 @@ function chartFor(key){
 const columns={
  run:[[0,'Дата'],[2,'Км'],[3,'Время','Время'],[4,'Темп /км','Темп/км','pace-cell'],[1,'Тип','Тип','type-cell'],[5,'Пульс','Пульс','pulse-cell'],[6,'Каденс','Каденс','cadence-cell'],[7,'Комментарий']],
  weight:[[0,'Дата'],[1,'Вес, кг'],[3,'Энергия'],[2,'Настроение'],[4,'Жир, %'],[5,'Мышцы, кг'],[6,'Талия, см']],
- sleep:[[0,'Дата'],[3,'Сон'],[4,'Состояние'],[1,'Лёг'],[2,'Встал'],[5,'Комментарий']],
- food:[[0,'Когда'],[1,'Что ел'],[2,'Голод до'],[3,'Сытость после','Сытость после','score-cell'],[4,'Состояние','Состояние','state-cell'],[5,'Комментарий']]
+ sleep:[[0,'Дата'],[1,'Лёг',null,'time-cell','bed'],[2,'Встал',null,'time-cell','wake'],[3,'Сон',null,'duration-cell'],[4,'Состояние'],[5,'Комментарий']],
+ food:[[0,'Когда'],[2,'Голод до',null,'score-cell','hunger'],[3,'Сытость после',null,'score-cell','full'],[1,'Что ел',null,'meal-cell'],[4,'Состояние',null,'state-cell'],[5,'Комментарий']]
+};
+const columnIcons={
+ hunger:'<path d="M5 4v7a3 3 0 0 0 6 0V4M8 4v16M18 4c-2 2-3 5-3 9h4v7M19 4v9"/>',
+ full:'<circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.4 2.4 4.6-4.6"/>',
+ bed:'<path d="M20 15.5A8 8 0 0 1 8.5 4a8 8 0 1 0 11.5 11.5Z"/>',
+ wake:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>'
 };
 function tableFor(key){
- const wide=key==='run'||key==='food', classes=['date-cell','main-cell','third-cell'];
+ const wide=key!=='weight', classes=['date-cell','main-cell','third-cell'];
+ const detailIndex={run:2,weight:1,sleep:3,food:1}[key];
  const rows=data.filter(r=>r.kind===key&&(scope==='day'?r.date===day:r.date<=day)).sort((a,b)=>b.date.localeCompare(a.date)||(b.time||'').localeCompare(a.time||''));
  const show=scope==='day'||expanded[key]?rows:rows.slice(0,3);
  const cols=columns[key].filter(([index])=>key!=='food'||index!==5||rows.some(r=>r.note));
- const columnClass=(i,extra)=>classes[i]||('secondary-cell'+(extra?' '+extra:''));
+ const columnClass=(i,extra)=>(classes[i]||'secondary-cell')+(extra?' '+extra:'');
  const empty=scope==='day'?'Нет записей за '+dateText(day):'Нет записей до выбранной даты';
  if(!show.length)return '<p class="log-empty">'+empty+'</p>';
  const expl=scope==='day'?'За '+dateText(day):'По '+dateText(day)+' включительно';
  const hintId='table-hint-'+key;
  return (wide?'<p class="table-hint" id="'+hintId+'">↔ Листай таблицу, чтобы увидеть все столбцы</p>':'')+
- '<div class="table-wrap" tabindex="0" role="region" '+(wide?'data-wide-journal="'+key+'" aria-describedby="'+hintId+'" ':'')+'aria-label="'+kinds[key][0]+' — таблица записей"><table><thead><tr>'+cols.map(([,label,compact,extra],i)=>'<th scope="col" class="'+columnClass(i,extra)+'">'+(compact||label)+'</th>').join('')+'<th scope="col"><span class="sr">Детали</span></th></tr></thead><tbody>'+
- show.map(r=>{const values=cells(r);return '<tr data-detail-row="'+esc(r.id)+'">'+cols.map(([j,,,extra],i)=>'<td class="'+columnClass(i,extra)+'">'+(i===1?'<button class="go-detail" type="button" data-details="'+esc(r.id)+'" aria-label="Открыть запись: '+esc((key==='food'?r.meal:values[j])+' · '+dateText(r.date))+'">'+esc(values[j]??'—')+'</button>':esc(values[j]??'—'))+'</td>').join('')+'<td class="detail-arrow" aria-hidden="true">›</td></tr>'}).join('')+
+ '<div class="table-wrap" tabindex="0" role="region" '+(wide?'data-wide-journal="'+key+'" aria-describedby="'+hintId+'" ':'')+'aria-label="'+kinds[key][0]+' — таблица записей"><table><thead><tr>'+cols.map(([,label,compact,extra,iconName],i)=>'<th scope="col" class="'+columnClass(i,extra)+'"'+(iconName?' aria-label="'+label+'" title="'+label+'"><span class="table-column-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">'+columnIcons[iconName]+'</svg></span>':'>'+(compact||label))+'</th>').join('')+'<th scope="col"><span class="sr">Детали</span></th></tr></thead><tbody>'+
+ show.map(r=>{const values=cells(r);return '<tr data-detail-row="'+esc(r.id)+'">'+cols.map(([j,,,extra],i)=>'<td class="'+columnClass(i,extra)+'">'+(j===detailIndex?'<button class="go-detail" type="button" data-details="'+esc(r.id)+'" aria-label="Открыть запись: '+esc((key==='food'?r.meal:values[j])+' · '+dateText(r.date))+'">'+esc(values[j]??'—')+'</button>':esc(values[j]??'—'))+'</td>').join('')+'<td class="detail-arrow" aria-hidden="true">›</td></tr>'}).join('')+
  '</tbody></table></div><div class="table-foot"><span>'+expl+' · '+(scope==='day'?show.length:show.length+' из '+rows.length)+'</span>'+(scope==='history'&&rows.length>3?'<button class="soft" type="button" data-expand="'+key+'">'+(expanded[key]?'Свернуть историю':'Вся история')+'</button>':'')+'</div>';
 }
 function showDetails(id,source){
@@ -532,7 +572,7 @@ $('#edit-from-details').onclick=()=>{
 function sectionFor(key){
  const k=kinds[key];
  return '<section class="card tracker" id="block-'+key+'" aria-labelledby="heading-'+key+'"><header class="tracker-head"><div class="tracker-name">'+icon(key)+'<div><h2 id="heading-'+key+'">'+k[0]+'</h2><p class="sub">'+kindNotes[key]+'</p></div></div><button class="soft icon-add" type="button" data-add-key="'+key+'" aria-label="Добавить: '+k[0].toLowerCase()+'" title="Добавить: '+k[0].toLowerCase()+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></header>'+
- (key==='food'&&mealReminders?'<div id="meal-reminder-slot"></div>':'')+'<div class="tracker-content"><div class="plot"><div class="plot-head"><div><h3>'+k[1]+'</h3><p class="sub">'+k[2]+'</p></div><div class="period" aria-label="Период: '+k[0]+'">'+(key==='weight'?weightPeriods:chartPeriods).map(([n,label])=>'<button data-range="'+n+'" data-range-key="'+key+'" aria-pressed="'+(ranges[key]===n)+'">'+label+'</button>').join('')+'</div></div>'+chartFor(key)+'</div><div class="log">'+tableFor(key)+'</div></div></section>';
+ (key==='food'&&mealReminders?'<div id="meal-reminder-slot"></div>':'')+'<div class="tracker-content"><div class="plot"><div class="plot-head"><div><h3>'+k[1]+'</h3><p class="sub">'+k[2]+'</p></div><div class="period" aria-label="Период: '+k[0]+'">'+(key==='weight'?weightPeriods:chartPeriods).map(([n,label])=>'<button data-range="'+n+'" data-range-key="'+key+'" aria-pressed="'+(ranges[key]===n)+'">'+label+'</button>').join('')+'</div></div>'+chartFor(key)+'<p class="chart-value" role="status" hidden></p></div><div class="log">'+tableFor(key)+'</div></div></section>';
 }
 function draw(){
 
@@ -580,8 +620,41 @@ function normalizeDecimalFields(form,values,error){
  return true;
 }
 const select=(label,key,opts,value)=>'<label>'+label+'<select name="'+key+'">'+opts.map(x=>'<option '+(x===value?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>';
+function showDeleteFood(confirm){
+ const available=kind==='food'&&!!editId;
+ $('#fields').hidden=confirm;
+ $('#delete-food-info').hidden=!confirm;
+ $('#delete-food-start').hidden=!available||confirm;
+ $('#edit-food-save').hidden=confirm;
+ $('#delete-food-cancel').hidden=!confirm;
+ $('#delete-food-confirm').hidden=!confirm;
+ $('#edit-error').hidden=true;
+}
+$('#delete-food-start').onclick=()=>{
+ if(!pendingSave&&!pendingFoodDelete){
+  showDeleteFood(true);
+  $('#delete-food-prompt').focus({preventScroll:true});
+ }
+};
+$('#delete-food-cancel').onclick=()=>{
+ showDeleteFood(false);$('#delete-food-start').focus({preventScroll:true});
+};
+$('#delete-food-confirm').onclick=()=>{
+ if(pendingSave||pendingFoodDelete)return;
+ const existing=data.find(x=>x.id===editId&&x.kind==='food');
+ if(!existing||!parentPort){
+  const error=$('#edit-error');error.hidden=false;error.textContent='Журнал не подключился. Обнови страницу.';
+  return;
+ }
+ const request=++requestCounter;
+ pendingFoodDelete={request,id:existing.id};
+ $('#edit-error').hidden=true;
+ $('#form').querySelectorAll('button').forEach(b=>b.disabled=true);
+ parentPort.postMessage({type:'delete-food',request,id:existing.id,revision:existing.revision});
+};
 function showForm(k,id){
  kind=k;editId=id;const r=data.find(x=>x.id===id)??{};
+ showDeleteFood(false);
  $('#edit-error').hidden=true;
  $('#form-title').textContent=id?'Редактировать запись':'Новая запись';
  $('#type').hidden=true;$('#type').replaceChildren();
@@ -598,7 +671,7 @@ function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTim
 
 $('#form').onsubmit=e=>{
  e.preventDefault();
- const existing=data.find(x=>x.id===editId);if(!existing)return;
+ const existing=data.find(x=>x.id===editId);if(!existing||!$('#delete-food-info').hidden)return;
  const x=Object.fromEntries(new FormData(e.target));
  if(!normalizeDecimalFields(e.target,x,$('#edit-error')))return;
  persistEntry($('#entry'),$('#edit-error'),{...existing,...x,id:editId,kind,revision:existing.revision});
@@ -701,13 +774,34 @@ $('#wizard-skip').onclick=()=>{const t=wizardSteps[wiz.k][wiz.index];delete wiz.
 $('#wizard-close').onclick=()=>W.close();
 $('#close').onclick=()=>$('#entry').close();
 $('#day').onchange=e=>{if(e.target.value){day=e.target.value;draw()}};
-function pickPoint(key,d){
- day=d;scope='day';draw();
- $('#block-'+key+' .log')?.scrollIntoView({block:'nearest'});
+function pickPoint(point){
+ const plot=point.closest('.plot'), tip=plot.querySelector('.chart-value'), chart=point.closest('svg');
+ chart.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
+ point.setAttribute('aria-pressed','true');
+ tip.textContent=point.dataset.value;
+ tip.hidden=false;
+ const p=point.getBoundingClientRect(), box=plot.getBoundingClientRect(), v=window.visualViewport;
+ const viewportTop=v?.offsetTop??0, viewportBottom=viewportTop+(v?.height??window.innerHeight);
+ const height=tip.offsetHeight, above=p.top-height-6, below=p.bottom+6;
+ const top=above>=Math.max(viewportTop,box.top+4)?above:Math.min(below,viewportBottom-height-4,box.bottom-height-4);
+ tip.style.top=Math.max(viewportTop,box.top+4,top)-box.top+'px';
+ tip.style.left=Math.max(6,Math.min(plot.clientWidth-tip.offsetWidth-6,(p.left+p.right-tip.offsetWidth)/2-box.left))+'px';
 }
-document.addEventListener('keydown',e=>{if(e.target?.dataset?.point&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickPoint(e.target.dataset.pointKey,e.target.dataset.point)}});
+function closestChartPoint(event,chart){
+ let best=null, distance=22*22;
+ for(const p of chart.querySelectorAll('[data-point]')){
+  const r=p.getBoundingClientRect(), x=event.clientX-(r.left+r.right)/2;
+  const y=p.tagName==='rect'?Math.max(0,r.top-event.clientY,event.clientY-r.bottom):event.clientY-(r.top+r.bottom)/2;
+  const d=x*x+y*y;
+  if(d<distance){distance=d;best=p}
+ }
+ return best;
+}
+document.addEventListener('keydown',e=>{if(e.target?.dataset?.point&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickPoint(e.target)}});
 document.addEventListener('click',e=>{
- const b=e.target.closest('button,[data-point]');
+ const chart=e.target.closest('svg.chart');
+ if(chart){const point=e.target.closest('[data-point]')??closestChartPoint(e,chart);if(point)pickPoint(point);return;}
+ const b=e.target.closest('button');
  if(!b){const row=e.target.closest('[data-detail-row]');if(row)showDetails(row.dataset.detailRow,row.querySelector('button'));return;}
  if(b.hasAttribute('data-meal-cancel')){if(activeMealReminder)requestMeal('cancel',activeMealReminder.mealId);return;}
  if(b.dataset.details){showDetails(b.dataset.details,b);return;}
@@ -724,7 +818,6 @@ document.addEventListener('click',e=>{
  }
  if(b.dataset.range){ranges[b.dataset.rangeKey]=+b.dataset.range;draw()}
  if(b.dataset.expand){expanded[b.dataset.expand]=!expanded[b.dataset.expand];draw()}
- if(b.dataset.point)pickPoint(b.dataset.pointKey,b.dataset.point);
  if(b.hasAttribute('data-add'))openWizard();
  if(b.dataset.addKey)openWizard(b.dataset.addKey);
  if(b.dataset.edit){const r=data.find(r=>r.id===b.dataset.edit);if(r)showForm(r.kind,r.id)}
@@ -733,7 +826,7 @@ if(matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints>1){
  document.documentElement.dataset.touchPreview='';
  for(const type of ['gesturestart','gesturechange']) document.addEventListener(type,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 }
-for(const selector of ['#entry','#entry-wizard']) $(selector).addEventListener('cancel',e=>{if(pendingSave?.dialog===e.target)e.preventDefault()});
+for(const selector of ['#entry','#entry-wizard']) $(selector).addEventListener('cancel',e=>{if(pendingSave?.dialog===e.target||(pendingFoodDelete&&e.target.id==='entry'))e.preventDefault()});
 let journalRevealFrame=0;
 function queueRevealJournalField(){
  cancelAnimationFrame(journalRevealFrame);
@@ -751,4 +844,4 @@ function syncVisualHeight(){const h=window.visualViewport?.height;if(h) document
 window.visualViewport?.addEventListener('resize',syncVisualHeight);syncVisualHeight();
 draw();
 <\/script></body></html>
-`,x=p(),S=a(b),C=e=>e&&(e.layout===`overview`||e.layout===`tabs`)&&v(e.journal);function w({userId:a,journal:d,appearance:p}){let[b,w]=(0,y.useState)(),[T,E]=(0,y.useState)(0),D=(0,y.useRef)(null),O=(0,y.useRef)(null),k=(0,y.useRef)([]),A=(0,y.useRef)({available:!1,ready:!1,current:null}),j=`shatrovy.health.preferences.`+a;(0,y.useEffect)(()=>{let e=!0;return(async()=>{try{let{data:n,error:r}=await t.from(`private_dashboards`).select(`owner_id`).eq(`owner_id`,a).maybeSingle();if(!e)return;if(r)throw r;if(n?.owner_id!==a){w(`denied`);return}let i=await m(a);if(!e)return;k.current=i,w(i),Promise.all([c(),o()]).then(([t,n])=>{e&&(A.current={available:!0,ready:n,current:t},O.current?.postMessage({type:`meal-reminder-config`,mealReminders:!0,mealPushReady:n,mealReminder:t}))}).catch(()=>{})}catch{e&&w(`error`)}})(),()=>{e=!1,O.current?.close(),O.current=null}},[a,T]),(0,y.useEffect)(()=>{O.current?.postMessage({type:`theme`,appearance:p})},[p]);function M(){let t=D.current,n=t?.getBoundingClientRect();if(!t||!n||!O.current||n.height<=0)return;let r=e(),i=Math.max(0,r.top-n.top),a=t.closest(`.sh-main`),o=a&&window.matchMedia(`(max-width: 899px)`).matches&&Number.parseFloat(window.getComputedStyle(a).paddingBottom)||0,s=Math.max(o,n.bottom-r.bottom);i+s<n.height&&O.current.postMessage({type:`viewport`,top:i,bottom:s,safeBottom:o,height:n.height-i-s,keyboard:r.keyboard})}(0,y.useEffect)(()=>{let e=D.current;if(!e)return;let t=new ResizeObserver(M);t.observe(e);let r=n(M);return()=>{t.disconnect(),r()}},[b,d]);function N(){let e=D.current?.contentWindow;if(!e)return;O.current?.close();let{port1:t,port2:n}=new MessageChannel;O.current=t;let r=null;try{r=JSON.parse(localStorage.getItem(j)??`null`)}catch{}let o=!1,l=!1;t.onmessage=async({data:e})=>{if(e&&typeof e==`object`){if(e.type===`preferences`&&C(e))try{localStorage.setItem(j,JSON.stringify({layout:e.layout,journal:e.journal}))}catch{}if(e.type===`meal-reminder-settings`&&A.current.available&&(window.location.hash=f(`/profile`)),e.type===`meal-reminder`&&A.current.available&&!l&&Number.isSafeInteger(e.request)&&typeof e.entryId==`string`){l=!0;try{if(e.action===`schedule`&&k.current.some(t=>t.kind===`food`&&t.id===e.entryId))A.current.current=await i(e.entryId);else if(e.action===`cancel`)await s(e.entryId),A.current.current=await c();else throw Error(`Напоминание не найдено.`);O.current===t&&t.postMessage({type:`meal-reminder-result`,request:e.request,mealReminder:A.current.current})}catch(n){O.current===t&&t.postMessage({type:`meal-reminder-result`,request:e.request,message:n instanceof Error?n.message:`Не удалось изменить напоминание.`})}finally{l=!1}}if(e.type===`save`&&!o&&Number.isSafeInteger(e.request)&&e.entry&&typeof e.entry==`object`){o=!0;try{let n=await _(a,e.entry,k.current.find(t=>t.id===e.entry.id));k.current=[n,...k.current.filter(e=>e.id!==n.id)];let r={};if(n.kind===`food`&&A.current.available&&A.current.current)try{A.current.current=await c(),r={mealReminder:A.current.current}}catch{}O.current===t&&t.postMessage({type:`saved`,request:e.request,entry:g(n),...r})}catch(n){O.current===t&&t.postMessage({type:`saved`,request:e.request,message:n instanceof Error&&n.message===`Conflict`?`Эту запись уже изменили. Закрой форму и обнови журнал перед правкой.`:`Не удалось сохранить. Заполненные поля остались в форме; попробуй ещё раз.`})}finally{o=!1}}}},e.postMessage({type:`health:init`,appearance:p,entries:k.current.map(g),day:h(),journal:v(d)?d:null,mealReminders:A.current.available,mealPushReady:A.current.ready,mealReminder:A.current.current,preferences:C(r)?r:null},`*`,[n]),M()}return b?b===`denied`?(0,x.jsx)(l,{}):b===`error`?(0,x.jsx)(r,{message:`Не удалось загрузить журнал здоровья.`,onRetry:()=>{w(void 0),E(e=>e+1)}}):(0,x.jsxs)(`div`,{className:`sh-dashboard-page sh-health-page`,children:[(0,x.jsx)(`header`,{className:`sh-dashboard-header`,children:(0,x.jsx)(`a`,{className:`sh-dashboard-back`,href:f(`/`),children:`← Разделы`})}),(0,x.jsx)(`iframe`,{title:`Здоровье`,className:`sh-dashboard-frame sh-health-frame`,sandbox:`allow-scripts allow-forms`,srcDoc:S,ref:D,onLoad:N},d)]}):(0,x.jsx)(u,{layout:`health`})}export{w as HealthPage};
+`,S=p(),C=a(x),w=e=>e&&(e.layout===`overview`||e.layout===`tabs`)&&h(e.journal);function T({userId:a,journal:d,appearance:p}){let[x,T]=(0,b.useState)(),[E,D]=(0,b.useState)(0),O=(0,b.useRef)(null),k=(0,b.useRef)(null),A=(0,b.useRef)([]),j=(0,b.useRef)({available:!1,ready:!1,current:null}),M=`shatrovy.health.preferences.`+a;(0,b.useEffect)(()=>{let e=!0;return(async()=>{try{let{data:n,error:r}=await t.from(`private_dashboards`).select(`owner_id`).eq(`owner_id`,a).maybeSingle();if(!e)return;if(r)throw r;if(n?.owner_id!==a){T(`denied`);return}let i=await _(a);if(!e)return;A.current=i,T(i),Promise.all([c(),o()]).then(([t,n])=>{e&&(j.current={available:!0,ready:n,current:t},k.current?.postMessage({type:`meal-reminder-config`,mealReminders:!0,mealPushReady:n,mealReminder:t}))}).catch(()=>{})}catch{e&&T(`error`)}})(),()=>{e=!1,k.current?.close(),k.current=null}},[a,E]),(0,b.useEffect)(()=>{k.current?.postMessage({type:`theme`,appearance:p})},[p]);function N(){let t=O.current,n=t?.getBoundingClientRect();if(!t||!n||!k.current||n.height<=0)return;let r=e(),i=Math.max(0,r.top-n.top),a=t.closest(`.sh-main`),o=a&&window.matchMedia(`(max-width: 899px)`).matches&&Number.parseFloat(window.getComputedStyle(a).paddingBottom)||0,s=Math.max(o,n.bottom-r.bottom);i+s<n.height&&k.current.postMessage({type:`viewport`,top:i,bottom:s,safeBottom:o,height:n.height-i-s,keyboard:r.keyboard})}(0,b.useEffect)(()=>{let e=O.current;if(!e)return;let t=new ResizeObserver(N);t.observe(e);let r=n(N);return()=>{t.disconnect(),r()}},[x,d]);function P(){let e=O.current?.contentWindow;if(!e)return;k.current?.close();let{port1:t,port2:n}=new MessageChannel;k.current=t;let r=null;try{r=JSON.parse(localStorage.getItem(M)??`null`)}catch{}let o=!1,l=!1;t.onmessage=async({data:e})=>{if(e&&typeof e==`object`){if(e.type===`preferences`&&w(e))try{localStorage.setItem(M,JSON.stringify({layout:e.layout,journal:e.journal}))}catch{}if(e.type===`meal-reminder-settings`&&j.current.available&&(window.location.hash=f(`/profile`)),e.type===`meal-reminder`&&j.current.available&&!l&&Number.isSafeInteger(e.request)&&typeof e.entryId==`string`){l=!0;try{if(e.action===`schedule`&&A.current.some(t=>t.kind===`food`&&t.id===e.entryId))j.current.current=await i(e.entryId);else if(e.action===`cancel`)await s(e.entryId),j.current.current=await c();else throw Error(`Напоминание не найдено.`);k.current===t&&t.postMessage({type:`meal-reminder-result`,request:e.request,mealReminder:j.current.current})}catch(n){k.current===t&&t.postMessage({type:`meal-reminder-result`,request:e.request,message:n instanceof Error?n.message:`Не удалось изменить напоминание.`})}finally{l=!1}}if(e.type===`delete-food`&&!o&&Number.isSafeInteger(e.request)){o=!0;try{let n=await g(a,e.id,e.revision,A.current.find(t=>t.id===e.id));A.current=A.current.filter(e=>e.id!==n),j.current.current?.mealId===n&&(j.current.current=null),k.current===t&&t.postMessage({type:`food-deleted`,request:e.request,id:n})}catch(n){k.current===t&&t.postMessage({type:`food-deleted`,request:e.request,message:n instanceof Error&&n.message===`Conflict`?`Эта запись изменилась или уже удалена. Обнови журнал перед повторной попыткой.`:`Не удалось удалить запись. Попробуй ещё раз.`})}finally{o=!1}}else if(e.type===`save`&&!o&&Number.isSafeInteger(e.request)&&e.entry&&typeof e.entry==`object`){o=!0;try{let n=await y(a,e.entry,A.current.find(t=>t.id===e.entry.id));A.current=[n,...A.current.filter(e=>e.id!==n.id)];let r={};if(n.kind===`food`&&j.current.available&&j.current.current)try{j.current.current=await c(),r={mealReminder:j.current.current}}catch{}k.current===t&&t.postMessage({type:`saved`,request:e.request,entry:v(n),...r})}catch(n){k.current===t&&t.postMessage({type:`saved`,request:e.request,message:n instanceof Error&&n.message===`Conflict`?`Эту запись уже изменили. Закрой форму и обнови журнал перед правкой.`:`Не удалось сохранить. Заполненные поля остались в форме; попробуй ещё раз.`})}finally{o=!1}}}},e.postMessage({type:`health:init`,appearance:p,entries:A.current.map(v),day:m(),journal:h(d)?d:null,mealReminders:j.current.available,mealPushReady:j.current.ready,mealReminder:j.current.current,preferences:w(r)?r:null},`*`,[n]),N()}return x?x===`denied`?(0,S.jsx)(l,{}):x===`error`?(0,S.jsx)(r,{message:`Не удалось загрузить журнал здоровья.`,onRetry:()=>{T(void 0),D(e=>e+1)}}):(0,S.jsxs)(`div`,{className:`sh-dashboard-page sh-health-page`,children:[(0,S.jsx)(`header`,{className:`sh-dashboard-header`,children:(0,S.jsx)(`a`,{className:`sh-dashboard-back`,href:f(`/`),children:`← Разделы`})}),(0,S.jsx)(`iframe`,{title:`Здоровье`,className:`sh-dashboard-frame sh-health-frame`,sandbox:`allow-scripts allow-forms`,srcDoc:C,ref:O,onLoad:P},d)]}):(0,S.jsx)(u,{layout:`health`})}export{T as HealthPage};

@@ -112,6 +112,18 @@ export async function saveJournalEntry(userId: string, value: unknown, existing?
   throw new Error(error ? 'Write failed' : 'Conflict')
 }
 
+// Food deletion only: match the document and revision that the user reviewed.
+export async function deleteFoodEntry(userId: string, value: unknown, revision: unknown, existing?: Entry) {
+  if (typeof value !== 'string' || !uuid.test(value) || existing?.id !== value || existing.kind !== 'food' ||
+      typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 0 || existing.revision !== revision) {
+    throw new Error('Conflict')
+  }
+  const { data, error } = await supabase.from('private_health_entries').delete()
+    .eq('owner_id', userId).eq('id', value).eq('kind', 'food').eq('revision', revision).select('id').maybeSingle()
+  if (error || data?.id !== value) throw new Error(error ? 'Delete failed' : 'Conflict')
+  return value
+}
+
 export async function dashboardJournal(userId: string) {
   const today = journalDay()
   const since = new Date(Date.parse(today) - 365 * 86400000).toISOString().slice(0, 10)

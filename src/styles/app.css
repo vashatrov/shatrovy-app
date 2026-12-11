@@ -141,15 +141,21 @@ html.sh-page-lock body {
 
 #sh-root .sh-mobile-toolbar, #sh-root .sh-swipe-edge { display: none; }
 @media (max-width: 899px) {
-  #sh-root .sh-shell { flex-direction: column; }
-  #sh-root .sh-main { height: auto; min-height: 0; padding-top: var(--space-1); }
+  #sh-root .sh-shell {
+    flex-direction: column;
+    --mobile-title-air: 14px;
+    /* A solid, non-scrolling status area: neither native screens nor nested
+       journals can draw behind the system's top edge while scrolling. */
+    padding-top: var(--safe-top);
+  }
+  #sh-root .sh-main { height: auto; min-height: 0; padding-top: var(--mobile-title-air); }
   #sh-root .sh-main .sh-back,
   #sh-root .sh-main .sh-dashboard-back,
   #sh-root .sh-main .sh-film-eyebrow { display: none; }
   #sh-root .sh-shell:has(.sh-main[data-frame-overlay="true"]) .sh-mobile-toolbar { visibility: hidden; }
   #sh-root .sh-mobile-toolbar {
     display: flex; justify-content: flex-end; flex-shrink: 0; align-items: center; pointer-events: none;
-    min-height: calc(var(--safe-top) + 52px); padding: var(--safe-top) calc(var(--safe-right) + 16px) 0;
+    min-height: 52px; padding: 0 calc(var(--safe-right) + 16px);
   }
   #sh-root .sh-mobile-menu-toggle {
     position: relative; z-index: 18; display: grid; place-items: center; padding: 0; pointer-events: auto;
@@ -726,7 +732,7 @@ html.sh-page-lock body {
   /* The dashboard menu shares the title row instead of taking up a row. */
   #sh-root .sh-shell[data-section="dashboard"] .sh-mobile-toolbar {
     position: absolute;
-    top: calc(var(--safe-top) + 8px);
+    top: calc(var(--safe-top) + var(--mobile-title-air) + 8px);
     right: max(calc(var(--safe-right) + clamp(16px, 5vw, 25px)), calc((100% - 540px) / 2 + 25px));
     z-index: 18;
     min-height: 0;
@@ -734,10 +740,10 @@ html.sh-page-lock body {
     background: transparent;
   }
   #sh-root .sh-shell[data-section="dashboard"] .sh-mobile-menu {
-    top: calc(var(--safe-top) + 56px);
+    top: calc(var(--safe-top) + var(--mobile-title-air) + 56px);
     right: max(calc(var(--safe-right) + clamp(16px, 5vw, 25px)), calc((100% - 540px) / 2 + 25px));
   }
-  #sh-root .sh-shell[data-section="dashboard"] .sh-main { padding-top: var(--safe-top); }
+  #sh-root .sh-shell[data-section="dashboard"] .sh-main { padding-top: var(--mobile-title-air); }
   #sh-root .sh-dashboard-page > .sh-dashboard-header {
     min-height: 54px;
     padding-inline-end: calc(clamp(16px, 5vw, 25px) + 48px);
@@ -752,7 +758,7 @@ html.sh-page-lock body {
     --compact-menu-right: calc(var(--safe-right) + 16px);
   }
   #sh-root .sh-shell:has(> .sh-main > .sh-page > .sh-page-header) > .sh-main {
-    padding-top: calc(var(--safe-top) + 4px);
+    padding-top: calc(var(--mobile-title-air) + 4px);
   }
   #sh-root .sh-shell:has(> .sh-main > .sh-page > .sh-page-header) .sh-page-header {
     min-height: 44px;
@@ -760,13 +766,14 @@ html.sh-page-lock body {
   }
   #sh-root .sh-shell:has(> .sh-main > .sh-page > .sh-page-header) > .sh-mobile-toolbar {
     position: absolute;
-    top: calc(var(--safe-top) + 4px);
+    top: calc(var(--safe-top) + var(--mobile-title-air) + 4px);
     right: var(--compact-menu-right);
     z-index: 18;
     min-height: 0;
     padding: 0;
   }
   #sh-root .sh-shell:has(> .sh-main > .sh-page > .sh-page-header) > .sh-mobile-menu {
+    top: calc(var(--safe-top) + var(--mobile-title-air) + 52px);
     right: var(--compact-menu-right);
   }
 }
@@ -787,21 +794,19 @@ html.sh-page-lock body {
   #sh-root[data-theme="dark"] .sh-shell:has(.sh-deeds-header) { --deeds-canvas: #0c0c0c; }
   #sh-root .sh-shell:has(:is(.sh-health-page, .sh-deeds-header)) > .sh-mobile-toolbar {
     position: absolute;
-    top: calc(var(--safe-top) + 4px);
+    top: calc(var(--safe-top) + var(--mobile-title-air) + 4px);
     right: var(--compact-menu-right);
     z-index: 18;
     min-height: 0;
     padding: 0;
   }
   #sh-root .sh-shell:has(:is(.sh-health-page, .sh-deeds-header)) > .sh-mobile-menu {
+    top: calc(var(--safe-top) + var(--mobile-title-air) + 52px);
     right: var(--compact-menu-right);
   }
-  #sh-root .sh-main:has(> .sh-health-page) { padding-top: var(--safe-top); }
+  #sh-root .sh-main:has(> .sh-health-page) { padding-top: var(--mobile-title-air); }
   #sh-root .sh-main:has(.sh-deeds-header) {
-    /* The iframe editor measures main's visible bounds. A margin, rather than
-       padding, keeps those bounds underneath the safe area after scrolling. */
-    margin-top: var(--safe-top);
-    padding-top: 0;
+    padding-top: var(--mobile-title-air);
     background: var(--deeds-canvas);
   }
   #sh-root .sh-deeds-header { display: none; }

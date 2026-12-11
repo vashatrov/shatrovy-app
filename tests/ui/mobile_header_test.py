@@ -35,22 +35,30 @@ def main():
             menu = page.get_by_role('button', name='Меню')
             main_scroll = page.locator('.sh-main')
             title = page.get_by_role('heading', name='Шатровы', exact=True)
-            assert box(main_scroll)['y'] == 0, 'Main still waits underneath a toolbar'
-            assert 62 <= box(menu)['y'] <= 70, 'Menu must respect the synthetic system safe inset'
+            assert box(main_scroll)['y'] == 62, 'The non-scrolling system inset must be outside main'
+            assert 76 <= box(menu)['y'] <= 82, 'Menu must respect the system inset and new title spacing'
             assert box(title)['y'] <= box(menu)['y'] + box(menu)['height']
+            assert box(title)['y'] >= box(main_scroll)['y'] + 16
+            assert main_scroll.evaluate("el => getComputedStyle(el.parentElement).backdropFilter") == 'none'
+            page.goto(url + '#/s/products')
+            products = page.get_by_role('heading', name='Продукты', exact=True)
+            expect(products).to_be_visible()
+            assert box(main_scroll)['y'] == 62 and box(products)['y'] >= 78
+            page.goto(url + '#/')
+            expect(title).to_be_visible()
             menu.click()
             nav = page.get_by_role('navigation', name='Навигация')
             expect(nav).to_be_visible()
             nav.get_by_role('link', name='Поиск').click()
             expect(page.get_by_role('heading', name='Поиск', exact=True)).to_be_visible()
-            assert box(main_scroll)['y'] == 0, 'Regular search screen should also reclaim the top row'
+            assert box(main_scroll)['y'] == 62, 'Search scrollport must stop below the status area'
 
             page.goto(url + '#/s/health')
             frame = page.frame_locator('iframe[title="Здоровье"]')
             heading = frame.get_by_role('heading', name='Здоровье', exact=True)
             add = frame.get_by_role('button', name='Добавить запись', exact=True)
             expect(heading).to_be_visible()
-            assert box(main_scroll)['y'] == 0, 'Health iframe still waits underneath a toolbar'
+            assert box(main_scroll)['y'] == 62, 'Health scrollport must stop below the status area'
             hb, ab, mb = map(box, (heading, add, menu))
             assert abs(ab['y'] - mb['y']) <= 2, (ab, mb)
             assert hb['x'] + hb['width'] <= ab['x'] and ab['x'] + ab['width'] + 7 <= mb['x'], (hb, ab, mb)
@@ -102,7 +110,7 @@ def main():
             expect(menu).to_be_hidden()
             dialog = box(board.locator('#panel'))
             assert box(main_scroll) == old_viewport, 'Toggling the modal must not move the underlying layout'
-            assert 62 <= dialog['y'] <= 80, dialog
+            assert 62 <= dialog['y'] <= 92, dialog
             board.get_by_role('button', name='Закрыть', exact=True).click()
             expect(menu).to_be_visible()
             print('PASS: Kanban editor begins below the safe area without a blank toolbar or layout jump')
