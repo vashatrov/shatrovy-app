@@ -1,4 +1,4 @@
-import{C as e,E as t,O as n,S as r,T as i,a,b as o,c as s,i as c,n as l,r as u,s as d,v as f,x as p,y as m}from"./app-core-DDQ-3XXf.js";import{a as h,i as g,n as _,o as v,r as y,s as b}from"./app-journal-oxYc-Fmt.js";var x=i(),S=`<!doctype html>
+import{C as e,E as t,O as n,S as r,T as i,a,b as o,c as s,i as c,n as l,r as u,s as d,v as f,x as p,y as m}from"./app-core-QZ6lVsB8.js";import{a as h,i as g,n as _,o as v,r as y,s as b}from"./app-journal-Ddm0_rQU.js";var x=i(),S=`<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Здоровье · Шатровы</title>
 <style>
 :root{color-scheme:light;--bg:#f4f2ee;--fg:#222421;--dim:#625f59;--line:#e6e3dc;--paper:#fffdfa;--dark:#252b25;--accent:#3f674b;--green:#517655;--blue:#566c9d;--orange:#946033;--plum:#8c587a;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg)}button,input,textarea,select{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #46745a;outline-offset:3px}h1,h2,h3,p{margin:0}button[hidden],section[hidden]{display:none!important}.frame{max-width:1160px;margin:auto;padding:0 32px 38px}.top{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}.brand{font-weight:730;display:flex;align-items:center;gap:9px;white-space:nowrap}.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:var(--dark);color:white}.tabs,.period{display:flex;gap:3px;border-radius:14px;background:#e9e6df;padding:4px}.tabs button,.period button{border:0;border-radius:10px;min-height:37px;background:transparent;padding:5px 12px;color:#494943;font-weight:650;font-size:13px;white-space:nowrap}.tabs button[aria-pressed=true],.period button[aria-pressed=true]{background:var(--paper);color:var(--fg);box-shadow:0 1px 5px #312c2015}.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:32px 0 22px}.eyebrow{letter-spacing:.15em;font-size:10px;text-transform:uppercase;font-weight:780;color:#5d6457;margin-bottom:8px}.intro h1{font-size:clamp(43px,8vw,68px);font-weight:790;letter-spacing:-.07em;line-height:1}.lead{color:var(--dim);margin-top:11px;max-width:450px;font-size:15px}.primary{border:0;border-radius:13px;background:var(--dark);color:#fff;font-weight:700;min-height:46px;padding:8px 15px;white-space:nowrap}.primary span{font-size:17px;margin-right:3px}.day{display:flex;gap:10px;align-items:center;margin-bottom:14px;color:var(--dim);font-size:13px;font-weight:620}.day input{background:#fffdfa;border:1px solid var(--line);border-radius:11px;padding:6px 8px;min-height:36px;color:var(--fg)}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.metric{border:1px solid var(--line);background:var(--paper);text-align:left;border-radius:19px;min-height:119px;padding:13px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;overflow:hidden}.metric[aria-pressed=true]{border-color:#829181;box-shadow:inset 0 0 0 1px #829181}.metric-title{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700}.icon{width:26px;height:26px;border-radius:9px;display:inline-grid;place-items:center;flex:none}.icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.weight{background:#e5eee2;color:#386044}.sleep{background:#e8ecf7;color:#455d90}.food{background:#f5ebdc;color:#805127}.run{background:#f1e7ee;color:#7a4969}.metric b{font-size:27px;font-weight:780;letter-spacing:-.055em;line-height:1.07}.metric b small{font-size:14px;font-weight:650;letter-spacing:0}.metric small{font-size:12px;color:var(--dim);font-weight:500;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:14px;align-items:start}.card{background:var(--paper);border:1px solid var(--line);border-radius:23px;padding:19px 21px}.cardhead{display:flex;align-items:start;justify-content:space-between;gap:10px}.cardhead h2,.card h2{font-size:22px;letter-spacing:-.045em;line-height:1.2}.sub{color:var(--dim);font-size:13px;margin-top:4px}.period button{font-size:12px;padding:4px 8px;min-height:30px}.chart{display:block;width:100%;margin-top:12px;min-height:166px;max-height:240px}.chart text{font:10.5px -apple-system,sans-serif;fill:var(--dim)}.chart [data-point]{cursor:pointer}.chart [data-point]:focus{outline:none;stroke:#201c18;stroke-width:3px}.chart-foot{color:var(--dim);font-size:12px;min-height:37px;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}.entries{list-style:none;padding:0;margin:13px 0 0}.entries li{display:flex;gap:9px;align-items:flex-start;border-top:1px solid var(--line);padding:10px 0}.entries li>div{flex:1;min-width:0}.entries strong{display:block;font-size:14px;overflow-wrap:anywhere}.entries small{font-size:12px;color:var(--dim)}.edit{background:transparent;border:0;border-radius:9px;min-width:36px;min-height:40px;padding:4px 7px;color:var(--dim);font-size:17px}.soft{border:1px solid var(--line);border-radius:11px;background:var(--paper);min-height:42px;padding:7px 12px;color:var(--fg);font-weight:660;font-size:13px}.under{margin-top:14px}.note{font-size:12px;color:var(--dim);margin:14px 0 0}.dash{max-width:900px;margin:31px auto 0}.dash h1{font-size:48px;line-height:1;letter-spacing:-.06em;margin-bottom:20px}.dash-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}.dash-plan{background:var(--dark);color:white;border-color:transparent}.dash-plan .sub{color:#d8dfd3}.dash-health .metrics{grid-template-columns:repeat(2,minmax(0,1fr));margin:15px 0 0}.dash-health .metric{min-height:105px;background:#f6f4f0;border:0;box-shadow:none}.dash-health .metric b{font-size:22px}.dash-health .metric small{font-size:11px}.banner{text-align:center;margin-top:28px;font-size:11px;color:#66615a}.banner b{color:#454b3f}
@@ -256,6 +256,25 @@ html[data-desktop-browser] .health-intro { margin-block-start: 28px; }
 @container preview (max-width:760px){:is(#entry,#entry-wizard)[data-journal-kind="weight"] .inputs{grid-template-columns:minmax(0,1fr)}}
 :root[data-keyboard] :is(#entry,#entry-wizard)[data-journal-kind="weight"] .inputs{grid-template-columns:minmax(0,1fr)}
 :root[data-keyboard-compact] #entry-wizard[data-journal-kind="weight"] :is(#wizard-question,#wizard-progress){display:none}
+/* Weight chart: actual dates and two explicit comparison points. */
+#block-weight .plot{--weight-line:#9abbe1;--weight-gain:#e2c29c;--weight-loss:#b4c8aa;padding-bottom:10px}
+:root[data-appearance] #block-weight .plot{--weight-line:light-dark(#305e99,#9abbe1);--weight-gain:light-dark(#805126,#e2c29c);--weight-loss:light-dark(#3e684b,#b4c8aa)}
+#block-weight .weight-chart{max-height:270px;touch-action:pan-y;color:var(--weight-line);cursor:crosshair}
+.weight-chart .peak-label{fill:var(--fg);font-weight:730;stroke:var(--paper);stroke-width:3px;paint-order:stroke;stroke-linejoin:round}
+.weight-chart .point-index{fill:var(--weight-line);font-weight:740}
+.weight-chart [data-point]{fill:transparent;stroke:none;outline:none}
+.weight-chart [data-point]:is(:focus-visible,[aria-pressed=true]){fill:var(--weight-line);stroke:var(--paper);stroke-width:2}
+.weight-chart [data-point][aria-pressed=true]{r:4.6px}
+.weight-chart g[aria-hidden=true]{pointer-events:none}
+.weight-instructions{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:33px;margin-top:3px;font-size:12px;color:var(--dim)}
+.weight-instructions button{min-height:38px;flex:none;padding:4px 8px;font-size:12px}
+.weight-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:6px 0}
+.weight-stat{min-width:0;background:var(--ui-field,var(--paper));border:1px solid var(--line);border-radius:11px;padding:8px;overflow-wrap:anywhere}
+.weight-stat small{display:block;color:var(--dim);font-size:11px}
+.weight-stat strong{display:block;font-size:clamp(17px,3vw,23px);line-height:1.16;margin:3px 0;letter-spacing:-.03em}
+.weight-stat [data-result=down]{color:var(--weight-loss)}
+.weight-stat [data-result=up]{color:var(--weight-gain)}
+.weight-scope{font-size:11px;color:var(--dim);margin-top:7px}
 </style></head>
 <body><div class="preview-canvas"><main class="frame">
 <section id="health"><div class="intro health-intro"><p class="eyebrow">Личное пространство</p><div class="health-title"><h1>Здоровье</h1><button class="primary icon-add" type="button" data-add aria-label="Добавить запись" title="Добавить запись"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12m-6-6v12"/></svg></button></div><p class="lead">Бег, вес, сон и питание</p></div>
@@ -535,7 +554,7 @@ function foodChart(){
  return '<div class="chart-legend"><span><i></i>Голод до</span><span><i></i>Сытость после</span></div>'+svg+'</svg><p class="chart-foot">'+dateText(last.d)+' · '+summary+'<br>Пунктир соединяет дни с оценками; в пропусках оценок нет.</p>';
 }
 const chartPeriods=[[7,'7 д'],[30,'30 д'],[90,'90 д']];
-const weightPeriods=[...chartPeriods,[6,'Полгода'],[12,'Год']];
+const weightPeriods=[...chartPeriods,[6,'Полгода'],[12,'Год'],[0,'Всё']];
 function periodLength(period, end) {
  if(period!==6&&period!==12)return period;
  const last=new Date(end+'T12:00:00Z'), first=new Date(last);
@@ -548,25 +567,108 @@ function periodLength(period, end) {
 function pointAttrs(day,value){
  return ' data-point="'+day+'" data-value="'+esc(value)+'" role="button" tabindex="0" aria-pressed="false" aria-label="'+esc(dateText(day)+': '+value)+'"';
 }
+const weightMs=86400000, weightFmt=new Intl.DateTimeFormat('ru-RU',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'});
+const weightMonth=new Intl.DateTimeFormat('ru-RU',{month:'short',timeZone:'UTC'}), weightPlural=new Intl.PluralRules('ru');
+let weightSelection=[], weightPlot=null;
+function weightMeasurements(){
+ return data.filter(r=>r.kind==='weight'&&typeof r.weight==='number'&&Number.isFinite(r.weight)&&r.weight>0)
+  .map(r=>({id:r.id,d:r.date,t:Date.parse(r.date+'T00:00:00Z'),v:r.weight}))
+  .filter(r=>Number.isFinite(r.t)).sort((a,b)=>a.t-b.t);
+}
+function weightElapsed(a,b){
+ const p=new Date(a),q=new Date(b);
+ let m=(q.getUTCFullYear()-p.getUTCFullYear())*12+q.getUTCMonth()-p.getUTCMonth();
+ const shifted=n=>{const x=new Date(Date.UTC(p.getUTCFullYear(),p.getUTCMonth()+n,1));x.setUTCDate(Math.min(p.getUTCDate(),new Date(Date.UTC(x.getUTCFullYear(),x.getUTCMonth()+1,0)).getUTCDate()));return +x;};
+ if(shifted(m)>b)m--;
+ const d=Math.round((b-shifted(m))/weightMs), y=Math.floor(m/12);m%=12;
+ const word=(v,forms)=>v+' '+(forms[weightPlural.select(v)]??forms.other);
+ return [y&&word(y,{one:'год',few:'года',other:'лет'}),m&&m+' мес.',d&&word(d,{one:'день',few:'дня',other:'дней'})].filter(Boolean).join(' ')||'В тот же день';
+}
+function weightReference(rows){
+ // readJournal sends more recent entries first for the same date; stable sort
+ // preserves that order. Use the first entry on the latest day.
+ const last=rows.find(r=>r.t===rows.at(-1)?.t);
+ if(!last)return [];
+ const max=rows.reduce((p,r)=>r.v>p.v||r.v===p.v&&r.t>p.t?r:p);
+ return [max,last].sort((a,b)=>a.t-b.t);
+}
+function weightSummaryHtml(){
+ return '<div class="weight-instructions"><p id="weight-compare-hint"></p><button class="soft" type="button" data-weight-reset hidden>Сбросить</button></div>'+
+ '<div class="weight-stat-grid" id="weight-compare-stats" aria-live="polite"></div><p class="weight-scope" id="weight-compare-scope"></p>';
+}
+function renderWeightComparison(){
+ const stats=$('#weight-compare-stats');if(!stats)return;
+ const rows=weightPlot?.all??weightMeasurements(), lookup=new Map(rows.map(r=>[r.id,r]));
+ const chosen=weightSelection.map(id=>lookup.get(id)).filter(Boolean);
+ const pair=chosen.length===2, [a,b]=pair?[...chosen].sort((a,b)=>a.t-b.t):weightReference(rows);
+ const hint=$('#weight-compare-hint'), reset=$('[data-weight-reset]');
+ reset.hidden=!chosen.length;
+ hint.textContent=chosen.length===1?'Первый замер: '+dateText(chosen[0].d)+' · '+weightText(chosen[0].v)+' кг. Выбери второй.'
+  :pair?'Нажми на другую точку для нового сравнения.':'Нажми на две точки, чтобы сравнить замеры.';
+ if(!a||!b){hint.textContent='Когда появятся замеры, здесь будет сравнение.';stats.replaceChildren();$('#weight-compare-scope').textContent='';return;}
+ const delta=Math.round((b.v-a.v)*100)/100, change=(delta<0?'−':delta>0?'+':'')+n(Math.abs(delta),2)+' кг';
+ const label=pair?(delta<0?'Сброшено':delta>0?'Набрано':'Без изменений'):'От максимума';
+ const earliest=weightFmt.format(a.t).replace(' г.',''), last=weightFmt.format(b.t).replace(' г.','');
+ stats.innerHTML='<div class="weight-stat"><small>'+label+'</small><strong id="weight-change" data-result="'+(delta<0?'down':delta>0?'up':'even')+'">'+esc(change)+'</strong><small>'+esc(weightText(a.v)+' → '+weightText(b.v)+' кг')+'</small></div>'+
+  '<div class="weight-stat"><small>Время между замерами</small><strong id="weight-elapsed">'+esc(weightElapsed(a.t,b.t))+'</strong><small>'+esc(earliest+' → '+last)+'</small></div>';
+ $('#weight-compare-scope').textContent=pair?'Сравнение выбранных замеров, от раннего к позднему.':'Максимум за всю историю журнала. Переключение периода меняет только график.';
+ const overlay=$('#weight-selection');if(!overlay||!weightPlot)return;
+ const {X,Y,top,bottom,start,end,left,right,points}=weightPlot, mapped=chosen.filter(r=>points.some(p=>p.id===r.id)).sort((a,b)=>a.t-b.t);
+ let marks='';
+ if(pair){const [from,to]=[...chosen].sort((a,b)=>a.t-b.t);if(to.t>=start&&from.t<=end){
+  const x=Math.max(left,X(from.t)), edge=Math.min(right,X(to.t));if(edge>x)marks+='<rect x="'+x+'" y="'+top+'" width="'+(edge-x)+'" height="'+(bottom-top)+'" fill="currentColor" opacity=".09"/>';
+ }}
+ for(const [i,p] of mapped.entries()){
+  const x=X(p.t),y=Y(p.v), idx=pair?[...chosen].sort((a,b)=>a.t-b.t).findIndex(r=>r.id===p.id)+1:i+1;
+  marks+='<line x1="'+x+'" x2="'+x+'" y1="'+top+'" y2="'+bottom+'" stroke="currentColor" stroke-dasharray="4 4" opacity=".75"/><circle cx="'+x+'" cy="'+y+'" r="4.7" fill="currentColor" stroke="var(--fg)" stroke-width="1.5"/><text class="point-index" x="'+x+'" y="'+(top-6)+'" text-anchor="middle">'+idx+'</text>';
+ }
+ overlay.innerHTML=marks;
+ const chart=overlay.closest('svg');
+ chart.querySelectorAll('[data-peak-label]').forEach(l=>{l.hidden=chosen.some(p=>p.id===l.dataset.peakLabel);l.setAttribute('visibility',l.hidden?'hidden':'visible');});
+}
+function weightChart(){
+ const all=weightMeasurements(), end=Date.parse(day+'T00:00:00Z'), possible=all.filter(r=>r.t<=end);
+ const range=ranges.weight, start=range===0?(possible[0]?.t??end):end-(periodLength(range,day)-1)*weightMs;
+ const perDay=new Map();for(const r of possible)if(r.t>=start&&!perDay.has(r.d))perDay.set(r.d,r);
+ const points=[...perDay.values()];
+ if(!points.length){weightPlot={all};return '<p class="chart-empty">Нет записей за этот период</p>'}
+ const {lo,hi,ticks}=scoreScale(points.map(r=>r.v),{minStep:.2}), left=38,right=321,top=25,bottom=186;
+ const X=t=>end===start?(left+right)/2:left+(t-start)/(end-start)*(right-left),Y=v=>bottom-(v-lo)/(hi-lo)*(bottom-top);
+ weightPlot={all,points,X,Y,top,bottom,start,end,left,right};
+ const svgStart='<svg class="chart weight-chart" viewBox="0 0 335 214" role="group" aria-label="Динамика веса">';
+ const grid=ticks.map(v=>{const y=Y(v);return '<path d="M37 '+y+'H325" stroke="var(--line)" stroke-dasharray="3 4"/><text x="0" y="'+(y+3)+'" data-axis-tick>'+n(v,2)+'</text>'}).join('');
+ const last=points.at(-1), peak=points.reduce((best,p)=>p.v>=best.v?p:best);
+ const path=points.map((p,j)=>(j?'L':'M')+X(p.t)+' '+Y(p.v)).join(' ');
+ const fill='<defs><linearGradient id="weight-gradient" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".2"/><stop offset="1" stop-color="currentColor" stop-opacity=".01"/></linearGradient></defs><path d="'+path+' L'+X(last.t)+' '+bottom+' L'+X(points[0].t)+' '+bottom+' Z" fill="url(#weight-gradient)"/>';
+ const segments=points.slice(1).map((p,i)=>{const q=points[i], gap=(p.t-q.t)/weightMs;return '<path d="M'+X(q.t)+' '+Y(q.v)+'L'+X(p.t)+' '+Y(p.v)+'" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"'+(gap>24?' stroke-dasharray="3 5" opacity=".6"':'')+'/>'}).join('');
+ let labels=[peak,last].filter((r,i,a)=>a.indexOf(r)===i);
+ if(labels.length>1&&Math.abs(X(peak.t)-X(last.t))<46&&Math.abs(Y(peak.v)-Y(last.v))<15)labels=[last];
+ const markers=labels.map(p=>'<g aria-hidden="true"><circle cx="'+X(p.t)+'" cy="'+Y(p.v)+'" r="3" fill="currentColor"/><text data-peak-label="'+esc(p.id)+'" class="peak-label" x="'+Math.max(left+12,Math.min(right-10,X(p.t)))+'" y="'+(Y(p.v)-8)+'" text-anchor="middle">'+weightText(p.v)+'</text></g>').join('');
+ const anchors=end===start?[0]:range===0||range===12?[0,.25,.5,.75,1]:[0,.33,.67,1];
+ const dates=anchors.map(p=>{const time=start+(end-start)*p;return '<text x="'+X(time)+'" y="207" text-anchor="'+(end===start?'middle':p===0?'start':p===1?'end':'middle')+'">'+(range===0||range===12?weightMonth.format(time):dateText(new Date(time).toISOString().slice(0,10)))+'</text>'}).join('');
+ const hits=points.map(p=>'<circle cx="'+X(p.t)+'" cy="'+Y(p.v)+'" r="3.5" data-weight-id="'+esc(p.id)+'" '+pointAttrs(p.d,weightText(p.v)+' кг')+'/>').join('');
+ return svgStart+grid+fill+segments+'<g id="weight-selection" aria-hidden="true"></g>'+markers+dates+hits+'</svg><p class="chart-foot">Последняя запись в периоде: '+dateText(last.d)+' · '+weightText(last.v)+' кг.</p>';
+}
 function chartFor(key){
  if(key==='food')return foodChart();
+ if(key==='weight')return weightChart();
  const k=kinds[key], range=periodLength(ranges[key],day);
  const dates=Array.from({length:range},(_,i)=>from(i-range+1,day));
- const vals=dates.map((d,i)=>{const a=journal(key,d).filter(r=>key==='weight'?r.weight!=null:key==='sleep'?!!r.dur:true);return {d,i,sleep:a.at(-1)?.dur,v:!a.length?null:key==='weight'?Number(a.at(-1).weight):key==='sleep'?mins(a.at(-1).dur)/60:key==='run'?a.reduce((s,x)=>s+Number(x.km),0):a.length}});
+ const vals=dates.map((d,i)=>{const a=journal(key,d).filter(r=>key==='sleep'?!!r.dur:true);return {d,i,sleep:a.at(-1)?.dur,v:!a.length?null:key==='sleep'?mins(a.at(-1).dur)/60:key==='run'?a.reduce((s,x)=>s+Number(x.km),0):a.length}});
  const points=vals.filter(x=>x.v!==null);
  if(!points.length)return '<p class="chart-empty">Нет записей за этот период</p>';
- const line=key==='weight'||key==='sleep', vs=points.map(p=>p.v);
- const tight=key==='weight'?scoreScale(vs,{minStep:.2}):null;
+ const line=key==='sleep', vs=points.map(p=>p.v);
+ const tight=null;
  let lo=tight?tight.lo:line?Math.floor(Math.min(...vs)-.25):0,hi=tight?tight.hi:Math.ceil(Math.max(...vs)+.2);if(!tight&&hi-lo<1)hi=lo+1;
  const X=i=>39+i/(range-1)*283,Y=v=>142-(v-lo)/(hi-lo)*117;
  let svg='<svg class="chart" viewBox="0 0 335 170" role="group" aria-label="'+k[1]+'">';
  const ticks=tight?.ticks??Array.from({length:4},(_,i)=>lo+(hi-lo)*i/3);
  for(const v of ticks){const y=Y(v);svg+='<path d="M37 '+y+'H325" stroke="#42413d" stroke-dasharray="3 4"/><text x="0" y="'+(y+3)+'" data-axis-tick>'+n(v,tight?2:1)+(key==='sleep'?' ч':'')+'</text>';}
  if(line){const d=points.map(p=>X(p.i)+','+Y(p.v)).join(' ');svg+='<polygon points="'+X(points[0].i)+',142 '+d+' '+X(points.at(-1).i)+',142" fill="'+k[4]+'" opacity=".14"/><polyline points="'+d+'" stroke="'+k[4]+'" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';}
- for(const p of points){const x=X(p.i),y=Y(p.v);const value=key==='sleep'?durText(p.sleep):(key==='weight'?weightText(p.v):n(p.v,key==='run'?2:1))+' '+k[3];const a=pointAttrs(p.d,value)+' fill="'+k[4]+'"';if(line)svg+='<circle cx="'+x+'" cy="'+y+'" r="'+(p.d===day?5.8:range>30?2.1:3.5)+'" stroke="#1b1b1a" stroke-width="1"'+a+'/>';else{const w=Math.min(19,270/range);svg+='<rect x="'+(x-w/2)+'" y="'+y+'" width="'+w+'" height="'+(142-y)+'" rx="2"'+a+'/>';}}
+ for(const p of points){const x=X(p.i),y=Y(p.v);const value=key==='sleep'?durText(p.sleep):n(p.v,key==='run'?2:1)+' '+k[3];const a=pointAttrs(p.d,value)+' fill="'+k[4]+'"';if(line)svg+='<circle cx="'+x+'" cy="'+y+'" r="'+(p.d===day?5.8:range>30?2.1:3.5)+'" stroke="#1b1b1a" stroke-width="1"'+a+'/>';else{const w=Math.min(19,270/range);svg+='<rect x="'+(x-w/2)+'" y="'+y+'" width="'+w+'" height="'+(142-y)+'" rx="2"'+a+'/>';}}
  for(const i of [0,Math.floor(range/2),range-1])svg+='<text x="'+X(i)+'" y="165" text-anchor="'+(i===range-1?'end':i===0?'start':'middle')+'">'+dateText(dates[i])+'</text>';
  const last=points.at(-1);
- return svg+'</svg><p class="chart-foot">Последняя запись в периоде: '+dateText(last.d)+' · '+(key==='weight'?weightText(last.v):n(last.v,key==='run'?2:1))+' '+k[3].replace(/\\.$/,'')+'.</p>';
+ return svg+'</svg><p class="chart-foot">Последняя запись в периоде: '+dateText(last.d)+' · '+n(last.v,key==='run'?2:1)+' '+k[3].replace(/\\.$/,'')+'.</p>';
 
 }
 const columns={
@@ -624,7 +726,7 @@ $('#edit-from-details').onclick=()=>{
 function sectionFor(key){
  const k=kinds[key];
  return '<section class="card tracker" id="block-'+key+'" aria-labelledby="heading-'+key+'"><header class="tracker-head"><div class="tracker-name">'+icon(key)+'<div><h2 id="heading-'+key+'">'+k[0]+'</h2><p class="sub">'+kindNotes[key]+'</p></div></div><button class="soft icon-add" type="button" data-add-key="'+key+'" aria-label="Добавить: '+k[0].toLowerCase()+'" title="Добавить: '+k[0].toLowerCase()+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></header>'+
- (key==='food'&&mealReminders?'<div id="meal-reminder-slot"></div>':'')+'<div class="tracker-content"><div class="plot"><div class="plot-head"><div><h3>'+k[1]+'</h3><p class="sub">'+k[2]+'</p></div><div class="period" aria-label="Период: '+k[0]+'">'+(key==='weight'?weightPeriods:chartPeriods).map(([n,label])=>'<button data-range="'+n+'" data-range-key="'+key+'" aria-pressed="'+(ranges[key]===n)+'">'+label+'</button>').join('')+'</div></div>'+chartFor(key)+'<p class="chart-value" role="status" hidden></p></div><div class="log">'+tableFor(key)+'</div></div></section>';
+ (key==='food'&&mealReminders?'<div id="meal-reminder-slot"></div>':'')+'<div class="tracker-content"><div class="plot"><div class="plot-head"><div><h3>'+k[1]+'</h3><p class="sub">'+k[2]+'</p></div><div class="period" aria-label="Период: '+k[0]+'">'+(key==='weight'?weightPeriods:chartPeriods).map(([n,label])=>'<button data-range="'+n+'" data-range-key="'+key+'" aria-pressed="'+(ranges[key]===n)+'">'+label+'</button>').join('')+'</div></div>'+chartFor(key)+(key==='weight'?weightSummaryHtml():'')+'<p class="chart-value" role="status" hidden></p></div><div class="log">'+tableFor(key)+'</div></div></section>';
 }
 function draw(){
 
@@ -636,8 +738,9 @@ function draw(){
  $('#health-tabs').hidden=!separate;
  $('#health-tabs').innerHTML=kindList.map(k=>'<button type="button" data-journal-tab="'+k+'" aria-pressed="'+(k===activeJournal)+'">'+icon(k)+kinds[k][0]+'</button>').join('');
  $('#metrics').innerHTML=separate?'':kindList.map(k=>metric(k,day,'health')).join('');
+ weightPlot=null;
  $('#health-blocks').innerHTML=(separate?[activeJournal]:kindList).map(sectionFor).join('');
- renderMealCard();
+ renderWeightComparison();renderMealCard();
 }
 const field=(label,key,t,value,more='',wide=false)=>'<label class="'+(wide?'wide':'')+'">'+label+(t==='textarea'?'<textarea name="'+key+'">'+esc(value)+'</textarea>':'<input type="'+t+'" name="'+key+'" value="'+esc(value)+'" '+more+'>')+'</label>';
 // iOS's numeric keyboard can send a comma which input[type=number] discards.
@@ -853,7 +956,7 @@ function pickPoint(point){
  const plot=point.closest('.plot'), tip=plot.querySelector('.chart-value'), chart=point.closest('svg');
  chart.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
  point.setAttribute('aria-pressed','true');
- tip.textContent=point.dataset.value;
+ tip.textContent=(point.dataset.weightId?dateText(point.dataset.point)+' · ':'')+point.dataset.value;
  tip.hidden=false;
  const p=point.getBoundingClientRect(), box=plot.getBoundingClientRect(), v=window.visualViewport;
  const viewportTop=v?.offsetTop??0, viewportBottom=viewportTop+(v?.height??window.innerHeight);
@@ -862,22 +965,41 @@ function pickPoint(point){
  tip.style.top=Math.max(viewportTop,box.top+4,top)-box.top+'px';
  tip.style.left=Math.max(6,Math.min(plot.clientWidth-tip.offsetWidth-6,(p.left+p.right-tip.offsetWidth)/2-box.left))+'px';
 }
+function selectChartPoint(point){
+ const id=point.dataset.weightId;
+ if(id&&!(weightSelection.length===1&&weightSelection[0]===id)){
+  weightSelection=weightSelection.length===1?[weightSelection[0],id]:[id];
+  renderWeightComparison();
+ }
+ pickPoint(point);
+}
 function closestChartPoint(event,chart){
  let best=null, distance=22*22;
+ if(chart.classList.contains('weight-chart')&&weightPlot?.points){
+  const bounds=chart.getBoundingClientRect();
+  const top=bounds.top+bounds.height*weightPlot.top/214,bottom=bounds.top+bounds.height*weightPlot.bottom/214;
+  if(event.clientY<top-12||event.clientY>bottom+12)return null;
+  distance=Infinity;
+ }
  for(const p of chart.querySelectorAll('[data-point]')){
   const r=p.getBoundingClientRect(), x=event.clientX-(r.left+r.right)/2;
   const y=p.tagName==='rect'?Math.max(0,r.top-event.clientY,event.clientY-r.bottom):event.clientY-(r.top+r.bottom)/2;
-  const d=x*x+y*y;
+  const d=chart.classList.contains('weight-chart')?x*x:x*x+y*y;
   if(d<distance){distance=d;best=p}
  }
  return best;
 }
-document.addEventListener('keydown',e=>{if(e.target?.dataset?.point&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickPoint(e.target)}});
+document.addEventListener('keydown',e=>{if(e.target?.dataset?.point&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectChartPoint(e.target)}});
 document.addEventListener('click',e=>{
  const chart=e.target.closest('svg.chart');
- if(chart){const point=e.target.closest('[data-point]')??closestChartPoint(e,chart);if(point)pickPoint(point);return;}
+ if(chart){const point=e.target.closest('[data-point]')??closestChartPoint(e,chart);if(point)selectChartPoint(point);return;}
  const b=e.target.closest('button');
  if(!b){const row=e.target.closest('[data-detail-row]');if(row)showDetails(row.dataset.detailRow,row.querySelector('button'));return;}
+ if(b.hasAttribute('data-weight-reset')){
+  weightSelection=[];const plot=b.closest('.plot'), tip=plot.querySelector('.chart-value');tip.hidden=true;
+  const point=plot.querySelector('[data-point][aria-pressed="true"]');
+  point?.setAttribute('aria-pressed','false');renderWeightComparison();(point||plot.querySelector('[data-range][aria-pressed="true"]'))?.focus({preventScroll:true});return;
+ }
  if(b.hasAttribute('data-meal-cancel')){if(activeMealReminder)requestMeal('cancel',activeMealReminder.mealId);return;}
  if(b.dataset.details){showDetails(b.dataset.details,b);return;}
  if(b.dataset.scope){scope=b.dataset.scope;draw();return;}

@@ -143,12 +143,12 @@ def main():
                 point.tap()
                 expect(point).to_have_attribute('aria-pressed', 'true')
                 readout = block.get_by_role('status')
-                expect(readout).to_have_text(value)
+                expect(readout).to_contain_text(value) if journal=='weight' else expect(readout).to_have_text(value)
                 expect(readout).to_be_in_viewport()
                 expect(frame.locator('#day')).to_have_value(today)
             point = frame.locator('#block-weight').get_by_role('button', name=re.compile('88,6 кг'))
             point.press('Enter')
-            expect(frame.locator('#block-weight').get_by_role('status')).to_have_text('88,6 кг')
+            expect(frame.locator('#block-weight').get_by_role('status')).to_contain_text('88,6 кг')
             frame.get_by_role('button', name='За день', exact=True).click()
             expect(frame.locator('#block-run .log-empty')).to_contain_text('Нет записей за')
             expect(frame.locator('#block-run table')).to_have_count(0)
@@ -396,13 +396,50 @@ def main():
             owner.reload()
             plot = frame.locator('#block-weight .plot')
             expect(plot.locator(f'[data-point="{today}"]')).to_have_count(1)
-            for label, days in [('7 д', 0), ('30 д', 0), ('90 д', 0), ('Полгода', 1), ('Год', 2)]:
+            for label, days in [('7 д', 0), ('30 д', 0), ('90 д', 0), ('Полгода', 1), ('Год', 2), ('Всё', 3)]:
                 control = plot.get_by_role('button', name=label, exact=True)
                 control.click()
                 expect(control).to_have_attribute('aria-pressed', 'true')
                 expect(plot.locator('.period button[aria-pressed="true"]')).to_have_count(1)
                 for i, date in enumerate(sample_dates):
                     expect(plot.locator(f'[data-point="{date}"]')).to_have_count(int(i < days))
+            change = plot.locator('#weight-change')
+            elapsed = plot.locator('#weight-elapsed')
+            expect(change).to_have_text('−4,9 кг')
+            expect(plot.locator('#weight-compare-scope')).to_contain_text('за всю историю')
+            reset = plot.get_by_role('button',name='Сбросить',exact=True)
+            if reset.is_visible():
+                reset.click()
+            # Reverse tap order: 120 days ago weighed 90, 300 days ago weighed 91.
+            newer = plot.locator(f'[data-point="{sample_dates[0]}"]')
+            older = plot.locator(f'[data-point="{sample_dates[1]}"]')
+            newer.tap()
+            expect(plot.locator('#weight-compare-hint')).to_contain_text('Выбери второй')
+            older.tap()
+            expect(change).to_have_text('−1 кг')
+            expect(elapsed).not_to_have_text('В тот же день')
+            expect(plot.locator('#weight-selection circle')).to_have_count(2)
+            expect(plot.locator('#weight-compare-stats')).to_contain_text('91 → 90 кг')
+            expect(plot.get_by_role('status')).to_contain_text('91 кг')
+            plot.get_by_role('button',name='7 д',exact=True).click()
+            expect(change).to_have_text('−1 кг')
+            expect(plot.locator('#weight-selection circle')).to_have_count(0)
+            reset.click()
+            expect(change).to_have_text('−4,9 кг')
+            expect(reset).to_be_hidden()
+            # Isolate a gain without changing actual data.
+            for row in state['health_rows']:
+                if row['entry_day']==sample_dates[0] and row['kind']=='weight':
+                    row['fields']['weight']=92.3
+            owner.reload()
+            plot.get_by_role('button',name='Всё',exact=True).click()
+            older.press('Enter')
+            newer.press('Enter')
+            expect(change).to_have_text('+1,3 кг')
+            expect(plot.locator('#weight-compare-stats')).to_contain_text('Набрано')
+            if screen := os.environ.get('WEIGHT_CHART_SCREEN'):
+                plot.locator('#weight-compare-hint').scroll_into_view_if_needed()
+                plot.screenshot(path=screen,scale='css')
             assert plot.locator('.period').evaluate('''bar => {
                 const right = bar.closest('.plot').getBoundingClientRect().right;
                 return Array.from(bar.children).every(b => b.getBoundingClientRect().right <= right);
