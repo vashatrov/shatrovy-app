@@ -84,7 +84,8 @@ def main():
                     }'''), (variant, cls)
                 plus = embedded.locator('.dash-today [data-act="addTodayMenu"]')
                 assert plus.evaluate('''el => el.offsetWidth === 44 && el.offsetHeight === 44
-                    && parseFloat(getComputedStyle(el, '::before').width) === 32''')
+                    && parseFloat(getComputedStyle(el, '::before').width) === 32
+                    && getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)' ''')
                 expect(embedded.locator('.dash-heading [data-act="dashfields"]')).to_have_count(0)
                 embedded.get_by_role('button', name='Поля карточек дашборда').click()
                 expect(embedded.locator('#paneltitle')).to_have_text('Поля карточек дашборда')
