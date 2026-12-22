@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import css from './styles/app.css?inline'
 import { App } from './app/App'
 import { APP_NAME } from './lib/config'
+import { takeRecovery } from './lib/recovery'
 
 // Точка входа. На странице Tilda загрузчик кладёт <div id="sh-root"> и подключает этот файл.
 // Все стили приложения ограничены #sh-root, чтобы не трогать стили Tilda и наоборот.
@@ -83,9 +84,10 @@ if (!root.dataset.mounted) {
   root.lang = 'ru'
   prepareDocument()
   fitStandalone(root)
+  const recovery = takeRecovery()
   createRoot(root).render(
     <StrictMode>
-      <App root={root} />
+      <App root={root} initialRecovery={recovery} />
     </StrictMode>,
   )
 }

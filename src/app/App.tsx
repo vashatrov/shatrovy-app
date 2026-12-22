@@ -1,9 +1,11 @@
-import { Component, lazy, Suspense, useEffect, useLayoutEffect, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { useFamily } from './useFamily'
 import { useRoute } from '../lib/router'
 import { useTheme } from '../lib/theme'
 import { applyAppearance } from '../lib/appearance'
+import type { Recovery } from '../lib/recovery'
 import { LoginPage } from '../features/auth/LoginPage'
+import { NewPasswordPage } from '../features/auth/NewPasswordPage'
 import { FullError, FullLoading, NoAccess, type LoadingLayout } from '../components/Feedback'
 import { Shell } from '../components/Shell'
 import { HomePage } from '../features/home/HomePage'
@@ -25,7 +27,8 @@ const StoragePage = lazy(() => import('../features/storage/StoragePage').then(mo
 
 const FilmsPage = lazy(() => import('../features/films/FilmsPage').then(module => ({ default: module.FilmsPage })))
 
-export function App({ root }: { root: HTMLElement }) {
+export function App({ root, initialRecovery }: { root: HTMLElement; initialRecovery: Recovery | null }) {
+  const [recovery, setRecovery] = useState(initialRecovery)
   const { state, retry } = useFamily()
   const route = useRoute()
   const theme = useTheme()
@@ -45,8 +48,12 @@ export function App({ root }: { root: HTMLElement }) {
     root.querySelector('.sh-main')?.scrollTo?.(0, 0)
   }, [root, route])
 
+  if (recovery?.status === 'ready') {
+    return <NewPasswordPage accessToken={recovery.accessToken} refreshToken={recovery.refreshToken}
+      onDone={() => setRecovery(null)} onExpired={() => setRecovery({ status: 'failed' })} />
+  }
   if (state.status === 'loading') return <FullLoading layout={layout} boot />
-  if (state.status === 'signedOut') return <LoginPage />
+  if (state.status === 'signedOut') return <LoginPage resetExpired={recovery?.status === 'failed'} />
   if (state.status === 'error') return <FullError message={state.message} onRetry={() => void retry()} />
   if (state.status === 'noAccess') return <NoAccess email={state.email} />
 
