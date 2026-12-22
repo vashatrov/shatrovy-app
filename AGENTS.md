@@ -8,7 +8,7 @@
 
 | Экран | Точка входа | По необходимости |
 | --- | --- | --- |
-| Вход | `src/features/auth/LoginPage.tsx` | `src/app/useFamily.ts`, `src/components/Feedback.tsx` |
+| Вход и сброс пароля | `src/features/auth/LoginPage.tsx` | `ResetRequest.tsx`, `NewPasswordPage.tsx`, `src/lib/recovery.ts`, `src/app/useFamily.ts`, `src/components/Feedback.tsx` |
 | Главная и разделы | `src/features/home/HomePage.tsx` | `src/components/Shell.tsx` |
 | Дела · приватный пилот | `src/features/deeds/Pilot.tsx` | `deeds.html`, `merge.ts`, RLS `private_deeds_pilots`; не копирует старые задачи и Notion |
 | Мой дашборд | `src/features/dashboard/DashboardPage.tsx` | `dashboard.html`, `src/features/home/HomePage.tsx`, RLS `private_dashboards`, `src/features/health/journal.ts`, `supabase/functions/dashboard-calendar` |

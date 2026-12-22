@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../../lib/supabase'
 import { APP_NAME } from '../../lib/config'
+import { ResetRequest } from './ResetRequest'
 
-export function LoginPage() {
+export function LoginPage({ resetExpired = false }: { resetExpired?: boolean }) {
+  const [resetting, setResetting] = useState(resetExpired)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
@@ -32,6 +34,10 @@ export function LoginPage() {
     }
   }
 
+  if (resetting) {
+    return <ResetRequest initialEmail={email} expired={resetExpired} onBack={() => setResetting(false)} />
+  }
+
   return (
     <div className="sh-center">
       <form className="sh-card sh-login" onSubmit={onSubmit} noValidate>
@@ -58,6 +64,7 @@ export function LoginPage() {
         <button className="sh-btn sh-btn-primary" type="submit" disabled={busy} aria-busy={busy}>
           {busy ? 'Входим…' : 'Войти'}
         </button>
+        <button className="sh-btn sh-btn-quiet" type="button" onClick={() => { setError(null); setResetting(true) }}>Забыли пароль?</button>
       </form>
     </div>
   )
