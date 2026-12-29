@@ -7,7 +7,7 @@ import threading
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright, expect
-from dashboard_test import OWNER, PARTNER, login, mock
+from dashboard_test import OWNER, PARTNER, login, mock, open_section
 
 
 def main():
@@ -47,7 +47,7 @@ def main():
             owner.on('pageerror', lambda e: errors.append(str(e)))
             mock(owner, OWNER, state)
             login(owner, url)
-            owner.get_by_role('link', name='Здоровье').click()
+            open_section(owner, 'Журнал здоровья')
             frame = owner.frame_locator('iframe[title="Здоровье"]')
             expect(frame.get_by_role('heading', name='Здоровье')).to_be_visible()
             expect(frame.locator('#day')).to_have_value(today)
@@ -381,7 +381,6 @@ def main():
             dashboard = owner.frame_locator('iframe[title="Мой дашборд"]')
             expect(dashboard.locator('#latest').get_by_text('87,1 кг',exact=True)).to_be_visible()
             expect(dashboard.get_by_text('777 кг',exact=True)).to_have_count(0)
-            expect(dashboard.get_by_text('Источник · журнал «Здоровье»', exact=True)).to_be_visible()
             dashboard.get_by_role('button', name='Открыть дневники здоровья').click()
             expect(frame.locator('#block-weight')).to_be_visible()
             assert state['revision'] == 0 and not errors, errors
@@ -451,7 +450,7 @@ def main():
             partner = browser.new_page(viewport={'width': int(os.environ.get('HEALTH_WIDTH', '390')), 'height': 844}, is_mobile=True, has_touch=True)
             mock(partner, PARTNER, state)
             login(partner, url)
-            expect(partner.get_by_role('link', name='Здоровье')).to_have_count(0)
+            expect(partner.get_by_role('link', name='Журнал здоровья')).to_have_count(0)
             partner.goto(url + '#/s/health')
             expect(partner.get_by_text('Такой страницы нет')).to_be_visible()
             browser.close()

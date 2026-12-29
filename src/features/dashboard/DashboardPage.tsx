@@ -4,6 +4,7 @@ import { Pilot } from '../deeds/Pilot'
 import { dashboardJournal, isKind } from '../health/journal'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FullError, FullLoading } from '../../components/Feedback'
+import { openMenu } from '../../components/Menu'
 import { href } from '../../lib/router'
 import { supabase } from '../../lib/supabase'
 import { NotFoundPage } from '../section/NotFoundPage'
@@ -22,7 +23,11 @@ type Result = DashboardData | 'denied' | 'error' | undefined
 const saveError = 'Не удалось сохранить. Нажми «Повторить» или продолжи редактирование.'
 const conflictError = 'Дашборд изменился в другом окне. Обнови страницу, чтобы загрузить актуальные данные.'
 
-export function DashboardPage({ userId, name, appearance }: { userId: string; name: string; appearance: Appearance }) {
+type View = 'day' | 'stats'
+// Куда рамка может отправить человека. Любой другой адрес из рамки не открываем.
+const destinations: Record<string, string> = { day: '/', stats: '/s/dashboard/stats', deeds: '/s/deeds' }
+
+export function DashboardPage({ userId, name, appearance, view }: { userId: string; name: string; appearance: Appearance; view: View }) {
   const iframe = useRef<HTMLIFrameElement>(null)
   const [result, setResult] = useState<Result>()
   const [attempt, setAttempt] = useState(0)
@@ -72,7 +77,9 @@ export function DashboardPage({ userId, name, appearance }: { userId: string; na
     const frameRect = frame.getBoundingClientRect()
     const visual = visibleViewport()
     const top = Math.max(bounds.top, frameRect.top, visual.top)
-    const bottom = Math.min(bounds.bottom, visual.bottom)
+    // Нижние вкладки лежат поверх содержимого: окна и подсказки держим над ними.
+    const nav = document.querySelector('#sh-root .sh-bottom-nav')?.getBoundingClientRect()
+    const bottom = Math.min(bounds.bottom, visual.bottom, nav?.height ? nav.top : Infinity)
     port.current?.postMessage({
       type: 'viewport',
       offset: Math.max(0, top - frameRect.top),
@@ -92,6 +99,12 @@ export function DashboardPage({ userId, name, appearance }: { userId: string; na
   useEffect(() => {
     port.current?.postMessage({ type: 'theme', appearance })
   }, [appearance])
+
+  const viewRef = useRef(view)
+  viewRef.current = view
+  useEffect(() => {
+    port.current?.postMessage({ type: 'view', view })
+  }, [view])
 
   async function flush() {
     if (saving.current || conflict.current || !pending.current) return
@@ -186,7 +199,11 @@ export function DashboardPage({ userId, name, appearance }: { userId: string; na
         window.location.hash = href('/s/health' + (isKind(message.kind) ? '/' + message.kind : ''))
         return
       }
-      if (message?.type === 'open-profile') { window.location.hash = href('/profile'); return }
+      if (message?.type === 'open-menu') { openMenu(); return }
+      if (message?.type === 'open') {
+        if (typeof message.to === 'string' && Object.prototype.hasOwnProperty.call(destinations, message.to)) window.location.hash = href(destinations[message.to])
+        return
+      }
       if (message?.type === 'refresh-health') { void loadHealth(); return }
       if (message?.type === 'refresh-calendar') {
         void loadCalendar()
@@ -211,7 +228,7 @@ export function DashboardPage({ userId, name, appearance }: { userId: string; na
     }
     const snapshot = { ...data.snapshot, sleep: [], weight: [], run: [], food: [], events: [] }
     // A sandboxed srcdoc has an opaque origin. Transfer only to this frame's window.
-    target.postMessage({ type: 'dashboard:init', snapshot, state: data.state, name, appearance, desktop: desktopLayout(), blockOrder: validOrder(order) ? order : null }, '*', [channel.port2])
+    target.postMessage({ type: 'dashboard:init', snapshot, state: data.state, name, view: viewRef.current, appearance, desktop: desktopLayout(), blockOrder: validOrder(order) ? order : null }, '*', [channel.port2])
     setFrameOverlay(false)
     setDeedsOverlay(false)
     setDashboardPort(channel.port1)

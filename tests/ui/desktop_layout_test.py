@@ -25,20 +25,20 @@ def desktop(browser, url):
     login(page,url)
     sidebar=page.get_by_role('complementary',name='Боковое меню')
     expect(sidebar).to_be_visible()
-    dashboard=sidebar.get_by_role('link', name='Раздел: Дашборд', exact=True)
+    dashboard=sidebar.get_by_role('link', name='Мой день', exact=True)
     expect(dashboard).to_be_visible()
     dashboard.click()
     frame=page.frame_locator('iframe[title="Мой дашборд"]')
     expect(frame.locator('html')).to_have_attribute('data-desktop-browser','')
     board=frame.frame_locator('iframe[title="Дела на сегодня"]')
-    expect(board.get_by_role('heading',name='План на день')).to_be_visible()
+    expect(board.get_by_role('heading',name='Дела на сегодня')).to_be_visible()
     left=frame.locator('#dashboard-plan-column').bounding_box()
     right=frame.locator('#dashboard-blocks').bounding_box()
     assert left and right and right['x']>=left['x']+left['width']+10 and abs(left['y']-right['y'])<=2,(left,right)
     assert page.locator('.sh-main').evaluate('el => el.scrollWidth <= el.clientWidth')
     if screen:=os.environ.get('DESKTOP_SCREENSHOT'):
         page.screenshot(path=screen)
-    frame.get_by_role('button',name='Добавить на сегодня',exact=True).click()
+    board.get_by_role('button',name='Добавить дело на сегодня',exact=True).click()
     expect(board.get_by_label('Название',exact=True)).to_be_focused()
     board.get_by_label('Название',exact=True).fill('Проверка браузерной версии')
     with page.expect_response(lambda r:'/rpc/save_private_deeds_pilot' in r.url and r.ok):
@@ -46,7 +46,7 @@ def desktop(browser, url):
     created=next(t for t in state['state']['tasks'] if t['title']=='Проверка браузерной версии')
     assert created['status']==1 and created.get('planned')
 
-    sidebar.get_by_role('link',name='Раздел: Дела',exact=True).click()
+    sidebar.get_by_role('link',name='Дела',exact=True).click()
     deeds=page.frame_locator('iframe[title="Дела"]')
     expect(deeds.locator('html')).to_have_attribute('data-desktop-browser','')
     lane=deeds.locator('.lane').first
@@ -66,7 +66,7 @@ def desktop(browser, url):
     assert outer and drawer and abs(drawer['x']+drawer['width']-(outer['x']+outer['width']-8))<=2,(outer,drawer)
     panel.get_by_role('button',name='Закрыть',exact=True).click()
 
-    sidebar.get_by_role('link',name='Раздел: Здоровье',exact=True).click()
+    sidebar.get_by_role('link',name='Журнал здоровья',exact=True).click()
     journal=page.frame_locator('iframe[title="Здоровье"]')
     expect(journal.locator('html')).to_have_attribute('data-desktop-browser','')
     cells=journal.locator('#block-weight .tracker-content').first
@@ -108,7 +108,7 @@ def desktop(browser, url):
     expect(wrap.locator('tbody tr')).to_have_count(4)
     run.get_by_role('button',name='Свернуть историю').click()
     expect(wrap.locator('tbody tr')).to_have_count(3)
-    page.locator('.sh-desktop-toolbar').get_by_role('link',name='Поиск по приложению').click()
+    sidebar.get_by_role('link',name='Поиск по приложению').click()
     expect(page.get_by_role('heading',name='Поиск',exact=True)).to_be_visible()
     sidebar.get_by_role('link',name='Семья',exact=True).click()
     page.keyboard.press('Control+k')
@@ -123,9 +123,9 @@ def desktop(browser, url):
     partner=browser.new_page(viewport={'width':1360,'height':920})
     pilot_mock(partner,PARTNER,{'state':{},'revision':0})
     login(partner,url)
-    for label in ('Дашборд','Дела','Здоровье'):
-        expect(partner.get_by_role('link',name='Раздел: '+label,exact=True)).to_have_count(0)
-    expect(partner.get_by_role('link',name='Раздел: Продукты')).to_be_visible()
+    for label in ('Мой день','Дела','Журнал здоровья'):
+        expect(partner.get_by_role('link',name=label,exact=True)).to_have_count(0)
+    expect(partner.get_by_role('complementary').get_by_role('link',name='Продукты',exact=True)).to_be_visible()
     print('PASS: desktop navigation/access, dashboard columns, drawer, health split, keyboard and mobile')
 
 

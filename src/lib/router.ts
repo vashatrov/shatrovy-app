@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 
 // Hash-маршруты: приложение живёт на одной странице Tilda (D2).
-// Формат: #/ (первый экран), #/sections (семейный экран), #/search , #/profile , #/s/<sectionKey>[/<вкладка>]
+// Формат: #/ (первый экран), #/sections (семейный экран), #/search , #/profile , #/appearance , #/s/<sectionKey>[/<вкладка>]
 export type Route =
   | { name: 'home' }
   | { name: 'family' }
   | { name: 'search' }
   | { name: 'profile' }
+  | { name: 'appearance' }
   | { name: 'section'; key: string; sub?: string }
   | { name: 'notFound'; path: string }
 
@@ -18,6 +19,7 @@ export function parseHash(hash: string): Route {
   if (path === '/sections') return { name: 'family' }
   if (path === '/search') return { name: 'search' }
   if (path === '/profile') return { name: 'profile' }
+  if (path === '/appearance') return { name: 'appearance' }
   const m = path.match(/^\/s\/([a-z0-9_]+)(?:\/([a-z0-9_]+))?\/?$/)
   if (m) return m[2] ? { name: 'section', key: m[1], sub: m[2] } : { name: 'section', key: m[1] }
   return { name: 'notFound', path }

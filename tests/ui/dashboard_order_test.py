@@ -28,15 +28,16 @@ def main():
             root = frame.locator('#dashboard-blocks')
             calendar = root.locator('[data-dashboard-block="calendar"]')
             habits = root.locator('[data-dashboard-block="habits"]')
-            handle = calendar.get_by_role('button', name='Переместить блок «Календарь»')
-            expect(handle).to_be_visible()
+            health = root.locator('[data-dashboard-block="health"]')
+            first = root.locator('section[data-dashboard-block]').first
+            expect(calendar).to_be_visible()
             assert root.locator('section[data-dashboard-block]').first.get_attribute('data-dashboard-block') == 'calendar'
             h2 = calendar.get_by_role('heading', name='Календарь')
             h2.evaluate("el => el.scrollIntoView({block:'center'})")
             page.locator('.sh-main').evaluate('el => el.scrollBy(0, 170)')
             page.wait_for_timeout(120)
             source = h2.bounding_box()
-            target = habits.bounding_box()
+            target = health.bounding_box()
             x, y = source['x'] + 10, source['y'] + 9
             page.mouse.move(x, y)
             page.mouse.down()
@@ -45,17 +46,33 @@ def main():
             page.mouse.move(x, min(815, target['y'] + target['height'] * .70), steps=7)
             page.wait_for_timeout(90)
             page.mouse.up()
-            assert root.locator('section[data-dashboard-block]').first.get_attribute('data-dashboard-block') == 'habits'
+            assert root.locator('section[data-dashboard-block]').first.get_attribute('data-dashboard-block') == 'health'
             page.reload()
-            expect(handle).to_be_visible()
-            assert root.locator('section[data-dashboard-block]').first.get_attribute('data-dashboard-block') == 'habits'
-            handle.click()
-            calendar.get_by_role('button', name='Выше').click()
+            expect(calendar).to_be_visible()
+            assert root.locator('section[data-dashboard-block]').first.get_attribute('data-dashboard-block') == 'health'
+            page.locator('.sh-main').evaluate('el => el.scrollTo(0, 0)')
+            frame.get_by_role('link', name='Настроить день').click()
+            frame.get_by_role('button', name='Выше: Календарь').click()
             assert root.locator('section[data-dashboard-block]').first.get_attribute('data-dashboard-block') == 'calendar'
+            assert state['revision'] == 0, 'The order stays in this browser'
+            with page.expect_response(lambda r: r.request.method == 'PATCH' and 'private_dashboards' in r.url):
+                frame.get_by_role('checkbox', name='Привычки').uncheck()
+            assert state['state']['hiddenBlocks'] == ['habits']
+            frame.locator('#customize').get_by_role('link', name='‹ Мой день').click()
+            expect(habits).to_be_hidden()
+            state_block = root.locator('[data-dashboard-block="mood"]')
+            state_block.locator('#state-toggle').click()
+            with page.expect_response(lambda r: r.request.method == 'PATCH' and 'private_dashboards' in r.url):
+                state_block.get_by_role('slider', name='Энергия').press('ArrowRight')
+            day = next(iter(state['state']['days'].values()))
+            assert day['sliders'] == {'energy': 6}, day
+            with page.expect_response(lambda r: r.request.method == 'PATCH' and 'private_dashboards' in r.url):
+                state_block.get_by_role('button', name='Убрать отметку: Энергия').click()
+            assert next(iter(state['state']['days'].values()))['sliders'] == {}
             calendar.focus()
             page.keyboard.press('ArrowRight')
             expect(calendar.locator('#calendar-label')).to_have_text('Завтра')
-            assert state['revision'] == 0 and not errors, errors
+            assert not errors, errors
             browser.close()
     finally:
         server.shutdown()

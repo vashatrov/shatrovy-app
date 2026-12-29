@@ -21,35 +21,21 @@ dialog{background:#fff;color:var(--ink);border:1px solid var(--edge);border-radi
 @container (max-width:620px){.topin{gap:4px}.device{font-size:11px;padding:6px}.screens .chip{padding:6px 7px;font-size:11px}.brand{font-size:12px;gap:4px} .hero h1{font-size:clamp(32px,10cqw,44px)} .cardbar{gap:4px}.cardbar .mini{padding:4px 5px}}
 .unified-plan{margin:18px 0 14px;padding:15px 16px}.plan-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px}.plan-header h2{margin-bottom:2px}.plan-sub{border-top:1px solid var(--edge);margin-top:8px;padding-top:9px}.plan-sub h3,.plan-sub summary{font-size:14px;font-weight:680;line-height:1.45;margin:0 0 4px}.plan-sub summary{cursor:pointer}.plan-sub h3 span,.plan-sub summary span{color:var(--muted);font-size:12px;font-weight:550;margin-left:5px}.plan-sub .panelnote{margin:5px 0}.dash-context{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dash-context section{background:#fff;border:1px solid var(--edge);border-radius:16px;padding:13px 15px}.dash-context h2{font-size:17px;margin:0 0 3px}.dash-context p{font-size:13px;color:var(--muted);margin:0}.legacy-demo{font-size:14px;padding-left:19px;color:var(--muted)}@container (max-width:620px){.dash-context{grid-template-columns:1fr}.unified-plan{padding:12px}.plan-header{gap:7px}.plan-header h2{font-size:19px}}
 .dashboard-layout{display:grid;grid-template-columns:minmax(0,1.56fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:22px}
-.dashboard-main,.dashboard-side{display:grid;gap:14px;min-width:0}.dash-section{background:#fff;border:1px solid var(--edge);border-radius:20px;padding:17px 18px;min-width:0}
-.dash-section h2{margin:0;font-size:19px;letter-spacing:-.035em;line-height:1.2}.dash-section .summary{margin-top:5px}
-.dash-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.dash-kicker{display:block;color:#9ebba7;font-size:10px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;margin-bottom:9px}
-.dash-meter{background:linear-gradient(112deg,#202f27,#2c4938);color:#fff;border:0;padding:19px 21px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.dash-meter h2{font-size:clamp(23px,3cqw,31px);color:#fff}.dash-meter p{margin:5px 0 0;color:#dce6dd;font-size:14px}.dash-meter small{color:#b4c8b9;display:block;margin-top:5px}
-.dash-ring{width:80px;height:80px;flex:none;border-radius:50%;background:conic-gradient(#b3e1a9 var(--percent),#ffffff24 0);display:grid;place-items:center}
-.dash-ring span{display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:#2b4435;color:#fff;font-size:20px;font-weight:740;font-variant-numeric:tabular-nums}
-.dash-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.dash-toolbar .tool{border:1px solid var(--edge);background:#f8faf6}.dash-toolbar .primary{padding:8px 11px;background:var(--green);font-size:13px}
+.dashboard-main{display:grid;gap:14px;min-width:0}
 .dash-card-list{display:grid;gap:8px}.dash-card{border:1px solid var(--edge);border-radius:14px;background:#fff;overflow:hidden}.dash-card[open]{border-color:#cddacf}
-.dash-task-head{display:flex;align-items:center;gap:8px;padding:7px 9px;min-width:0}.dash-task-title{background:none;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:9px;flex:1;min-width:0;padding:6px 4px;line-height:1.35;font-weight:650;font-size:14px}
-.dash-task-title span:first-child{overflow-wrap:anywhere}.dash-chevron{flex:none;color:var(--muted);font-size:15px}.dash-card.is-done .dash-task-title span:first-child{text-decoration:line-through;color:var(--muted)}
+.dash-task-title{background:none;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:9px;flex:1;min-width:0;padding:6px 4px;line-height:1.35;font-weight:650;font-size:14px}
+.dash-task-title span:first-child{overflow-wrap:anywhere}.dash-card.is-done .dash-task-title span:first-child{text-decoration:line-through;color:var(--muted)}
 .dash-check{display:grid;place-items:center;cursor:pointer;width:35px;height:37px;flex:none}.dash-check input{width:20px;height:20px;margin:0;accent-color:var(--green);cursor:pointer}
 .dash-card-body{border-top:1px solid #ecf0ea;padding:11px 12px 12px;background:#f8faf7}.dash-properties{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px}.dash-properties .field,.dash-properties .check{margin:0;min-width:0}
 .dash-properties input:not([type=checkbox]),.dash-properties select,.dash-properties textarea{width:100%;min-width:0;font-size:13px}.dash-properties textarea{resize:vertical;min-height:76px;max-height:34vh}.dash-properties .wide{grid-column:1/-1}
 .dash-field-icon{display:inline-flex;align-items:center;gap:5px}.dash-edit-actions{display:flex;gap:7px;align-items:center;margin-top:10px;flex-wrap:wrap}
-.dash-edit-actions .primary{padding:7px 10px;font-size:12px}.dash-reason{font-size:11px;padding:3px 6px;background:#ffeddc;color:#81491c;border-radius:6px;font-weight:700;white-space:nowrap}.dash-reason.due-today{background:#f2f0db;color:#645921}
+.dash-edit-actions .primary{padding:7px 10px;font-size:12px}
 .dash-card-list + .dash-finished,.dash-finished{margin-top:12px}.dash-finished summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:660;margin-bottom:8px}.dash-dim{color:var(--muted);font-size:12px;margin:5px 0 8px}
-.dash-quick{font-size:12px;border-radius:8px;padding:6px 9px;background:#edf3ec;color:var(--green);font-weight:680;flex:none}.dash-quick:hover,.dash-toolbar .tool:hover{background:#e5eee4}
-.dash-rail-group{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dash-metric{border-radius:12px;background:#f0f4ee;padding:10px;min-width:0}.dash-metric small{color:var(--muted);display:block}.dash-metric b{font-size:17px;white-space:nowrap}
-.dash-aux-row{display:flex;gap:8px;align-items:center;border-top:1px solid #edf1eb;padding:8px 0;font-size:13px}.dash-aux-row input{accent-color:var(--green);margin:0}.dash-aux-row:first-of-type{border-top:0}.dash-aux-row:last-child{padding-bottom:0}
-.dash-event-time{flex:0 0 45px;color:var(--muted);font-variant-numeric:tabular-nums}.dash-moods{display:flex;flex-wrap:wrap;gap:5px}.dash-moods button{font-size:12px}
-.dash-foot{background:none;color:var(--muted);font-size:12px;padding:0 0 6px;text-align:left;text-decoration:underline;text-underline-offset:3px;justify-self:start}
 .dash-picker-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 11px}.dash-picker-tabs .chip{background:#eff3ed;padding:6px 8px;font-size:12px}.dash-picker-tabs .chip[aria-pressed=true]{background:#dcebdc;color:#21432c}
 @container(max-width:715px){.dashboard-layout{grid-template-columns:minmax(0,1fr);margin-top:16px;gap:12px}.dashboard-main,.dashboard-side{display:contents}.dash-meter{grid-row:1}.dash-today{grid-row:2}.dash-attention{grid-row:3}.dash-calendar{grid-row:4}.dash-section{padding:14px}.dash-meter{padding:17px}.dash-ring{width:67px;height:67px}.dash-ring span{width:54px;height:54px;font-size:17px}.dash-section h2{font-size:17px}.dash-meter h2{font-size:26px}.dash-heading{flex-wrap:wrap}.dash-task-head{gap:4px;padding-left:4px}.dash-task-title{padding-left:0}.dash-reason{white-space:normal}}
 
 .dash-inline{padding:0}.dash-properties .field{display:block}.dash-properties .field .dash-field-icon{display:inline-flex;margin-bottom:3px}.dash-properties .field :is(input,textarea,select){margin-top:0}
-.dash-properties .dash-goal{grid-column:1/-1}.dash-attention .dash-task-head{flex-wrap:wrap}.dash-attention .dash-task-title{flex-basis:160px}.dash-attention .dash-task-title span:first-child{min-width:0}
-.dash-moods button[aria-pressed=true]{background:#e2eee0;color:#234332;box-shadow:none}.dash-foot{margin-top:-5px}
+.dash-attention .dash-task-title{flex-basis:160px}.dash-attention .dash-task-title span:first-child{min-width:0}
 @container(max-width:715px){.dash-attention .dash-task-head{gap:4px 8px;padding:7px 8px}.dash-attention .dash-task-title{flex:1 0 100%;text-align:left}.dash-attention .dash-quick{margin-left:auto}.dash-foot{grid-row:8}}
 
 html.dash-theme{color-scheme:dark;--bg:#0c0c0c;--ink:#fafafa;--muted:#a3a3a3;--edge:#303030;--green:#ededed;--white:#181818;--shade:#262626}
@@ -58,41 +44,23 @@ html.dash-theme body{background:#0c0c0c;font-family:Inter,-apple-system,BlinkMac
 .dash-theme .brand i,.dash-theme .screens{background:#262626;color:#ddd}.dash-theme .screens .chip{color:#aaa}.dash-theme .screens .chip[aria-pressed=true]{background:#181818;color:#fff}
 .dash-theme .page{max-width:566px;padding:11px clamp(16px,5cqw,38px) 25px}.dash-theme .hero{display:none}
 .dash-theme :is(button,input,select,textarea):focus-visible{outline-color:#a1a1a1}
-.dash-tabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;background:#262626;border-radius:15px;margin-bottom:26px}
-.dash-tabs button{min-height:44px;background:transparent;border-radius:12px;color:#fafafa;font-size:15px;font-weight:520}
-.dash-tabs button[aria-pressed=true]{background:#181818;font-weight:720;box-shadow:0 1px 3px #ffffff18}
-.dash-greeting{margin:0 0 19px}.dash-greeting h1{font-size:clamp(35px,10cqw,46px);margin:3px 0 0;font-weight:800;letter-spacing:-.05em;line-height:1.07}
-.dash-clock{margin:0;color:#a3a3a3;font-size:11px;text-transform:uppercase;line-height:1.4}.dash-quote{margin:8px 0 0;color:#a3a3a3;font-size:14px;line-height:1.4}
-.dash-theme .dashboard-layout,.dash-theme .dashboard-main,.dash-theme .dashboard-side{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0;padding:0}
+.dash-theme .dashboard-layout,.dash-theme .dashboard-main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0;padding:0}
 .dash-theme :is(.dash-meter,.dash-today,.dash-attention,.dash-calendar,.dash-foot){grid-row:auto}
-.dash-theme .dash-section{background:#181818;border:1px solid #303030;border-radius:24px;padding:20px;box-shadow:0 1px 2px #ffffff0d;color:#fafafa}
-.dash-theme .dash-section h2{font-size:21px;font-weight:700;letter-spacing:-.035em;color:inherit}.dash-theme .dash-heading{flex-wrap:nowrap;gap:6px;margin-bottom:12px}
-.dash-theme .dash-meter{background:#e5e5e5;color:#181818;border:0;margin-bottom:10px;padding:20px;min-height:104px}
-.dash-theme .dash-meter h2{font-size:26px}.dash-theme .dash-meter p{margin:5px 0 0;color:#181818;font-size:14px}.dash-theme .dash-meter strong{font-weight:550}
-.dash-theme .dash-ring{width:64px;height:64px;background:conic-gradient(#ff9900 var(--percent),#aaa 0)}.dash-theme .dash-ring span{width:54px;height:54px;background:#e5e5e5;color:#181818;font-size:16px}
-.dash-theme .pill{background:#262626;color:#fafafa;font-size:12px}.dash-theme .dash-toolbar{margin-left:auto;justify-content:flex-end;flex-wrap:nowrap;gap:5px}.dash-theme .dash-toolbar .tool{width:32px;height:34px;background:transparent;color:#ddd;border:0;padding:3px;font-size:19px}
-.dash-theme .dash-toolbar .primary{border-radius:50%;width:44px;height:44px;min-height:44px;padding:0;background:#e5e5e5;color:#181818;display:grid;place-items:center}
-.dash-theme .dash-toolbar .primary .nav-glyph{display:block;width:24px;height:24px}
-[data-theme=light] .dash-theme .dash-toolbar .primary,[data-theme=light].dash-theme .dash-toolbar .primary{background:#262322;color:#fff}
-.dash-theme .dash-card{background:#262626;border:0;border-radius:16px}.dash-theme .dash-card-list{gap:7px}.dash-theme .dash-task-head{padding:7px 12px 7px 6px;min-height:58px}.dash-theme .dash-task-title{font-size:15px;line-height:1.32;color:#fafafa}.dash-theme .dash-task-title small{display:block;color:#a3a3a3;font-size:12px;font-weight:400;margin-top:3px}
+.dash-theme .pill{background:#262626;color:#fafafa;font-size:12px}
+.dash-theme .dash-card{background:#262626;border:0;border-radius:16px}.dash-theme .dash-card-list{gap:7px}.dash-theme .dash-task-title{font-size:15px;line-height:1.32;color:#fafafa}.dash-theme .dash-task-title small{display:block;color:#a3a3a3;font-size:12px;font-weight:400;margin-top:3px}
 .dash-theme .dash-check{width:34px;height:34px}.dash-theme .dash-check input{appearance:none;display:grid;place-items:center;border:1.5px solid #737373;border-radius:50%;background:#181818}
 .dash-theme .dash-check input:checked{background:#e5e5e5;border-color:#e5e5e5}.dash-theme .dash-check input:checked::after{content:"✓";color:#181818;font-size:13px;font-weight:730}
 .dash-theme .dash-card-body{background:#262626;border-color:#383838;padding-inline:14px}.dash-theme .dash-properties :is(input:not([type=checkbox]),select,textarea),
 .dash-theme #panel :is(input:not([type=checkbox]),select,textarea){background:#181818;border-color:#494949;color:#fafafa}
 .dash-theme :is(.tool,.dash-quick,.dash-metric,.dash-picker-tabs .chip,.dash-moods .chip){background:#262626;border-color:#3a3a3a;color:#ededed}.dash-theme :is(.dash-moods,.dash-picker-tabs) .chip[aria-pressed=true]{background:#e5e5e5;color:#181818}
 .dash-theme .dash-edit-actions .primary,.dash-theme #panel .primary{background:#e5e5e5;color:#181818}
-.dash-theme .dash-reason{background:#3b2b1d;color:#ffc182}.dash-theme .dash-reason.due-today{background:#353120;color:#eadba1}.dash-theme .dash-quick{background:#353535}
-.dash-theme .dash-aux-row{background:#262626;border:0;margin-top:7px;border-radius:14px;padding:10px 12px}.dash-theme .dash-aux-row input{accent-color:#e5e5e5}.dash-theme .dash-rail-group{grid-template-columns:repeat(3,minmax(0,1fr))}.dash-theme .dash-metric b{font-size:clamp(13px,3.8cqw,17px)}
 .dash-theme #panel,.dash-theme #toast{color:#fafafa;background:#181818;border-color:#303030}.dash-theme #panel :is(.check,.pickrow,fieldset){border-color:#393939}.dash-theme #panel .close{background:#333;color:#fff}
 .dash-progress{display:grid;gap:12px;margin-top:18px}.dash-progress-bars{height:92px;display:flex;align-items:end;gap:8px;padding:10px 0 0}.dash-progress-bars i{flex:1;background:#ffa626;border-radius:5px 5px 0 0}
 @container(max-width:440px){.dash-theme .dash-section{padding:16px}.dash-theme .dash-section h2{font-size:19px}.dash-theme .dash-meter h2{font-size:24px}.dash-theme .dash-task-head{padding-inline:6px 9px}.dash-theme .dash-attention .dash-task-title{flex-basis:100%}}
 
 .dash-theme .dash-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
-.dash-theme .dash-chips-compact{padding:0 12px 10px}.dash-theme .dash-chips-indent{padding-left:48px}
-.dash-theme .dash-card:has(.dash-chips-compact) .dash-task-head{min-height:44px;padding-bottom:3px}
 .dash-theme .dash-prop-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:5px 8px;min-height:27px;border:0;border-radius:8px;background:#353535;color:#ececec;font-size:12px;font-weight:600;text-align:left;line-height:1.28}
 .dash-theme .dash-prop-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.dash-theme .dash-prop-chip .property-icon{width:13px;height:13px}
-.dash-theme .dash-chips-compact .dash-prop-chip{font-size:11px;min-height:25px;padding:4px 7px}
 .dash-theme button.dash-prop-chip:hover{filter:brightness(1.22)}
 .dash-theme .dash-prop-tag{background:#293a34;color:#bcddcc}.dash-theme .dash-prop-goal{background:#393146;color:#e0caf3}
 .dash-theme .dash-prop-priority{background:#3b3226;color:#ead4a6}.dash-theme .dash-prop-late{background:#422f29;color:#f5b5a3}
@@ -120,10 +88,6 @@ html.dash-theme body{background:#0c0c0c;font-family:Inter,-apple-system,BlinkMac
 .dash-theme .dash-step-mode:hover{background:#404040}
 .dash-theme .dash-value-choice .dash-choice-preview{display:flex;align-items:center;gap:8px;color:inherit}.dash-theme .dash-value-choice .dash-mini-ring:after{background:#262626}.dash-theme .dash-value-choice[aria-pressed=true] .dash-mini-ring:after{background:#e5e5e5}
 
-.dash-theme .dash-steps-only{margin:0 12px 12px}.dash-theme .dash-steps-toggle{background:#39342d;color:#f4dfbe}
-.dash-theme .dash-steps-toggle[aria-expanded=true]{background:#514335}.dash-theme .dash-steps-label{letter-spacing:.005em}
-.dash-theme .dash-steps-chevron{width:5px;height:5px;flex:none;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg);margin:0 2px 3px 1px}
-.dash-theme .dash-steps-toggle[aria-expanded=true] .dash-steps-chevron{transform:rotate(225deg);margin:3px 2px 0 1px}
 .dash-theme .dash-mode-option{min-height:37px;display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 5px}
 .dash-mode-option input{margin:0;accent-color:#f6a844}.dash-mode-option .dash-progress-display{color:#dcdcdc}
 .dash-theme .dash-finished>summary{padding:5px 0;min-height:28px;display:list-item}
@@ -259,7 +223,6 @@ html[data-integrated] .page{padding-top:12px;padding-bottom:14px}
 }
 html[data-integrated=dashboard] body,html[data-integrated=dashboard] .stage{background:transparent}
 html[data-integrated=dashboard] .page{padding:0;max-width:none}
-html[data-integrated=dashboard] .dash-section:last-child{margin-bottom:0}
 /* Host-selected light palette; keep the same layout and controls in both modes. */
 html[data-theme=light]{
   color-scheme:light;--bg:#f7f7f7;--ink:#252525;--muted:#606060;--edge:#e1e1e1;
@@ -325,31 +288,14 @@ html[data-integrated=dashboard][data-theme=light] :is(body,.stage){background:tr
 [data-theme=light] :is(.kanban-steps .step-row+.step-row,.dash-steps-box .step-row){border-color:var(--edge);color:var(--ink)}
 [data-theme=light] :is(.kanban-note-preview,.kanban-note-preview .property-icon,.dash-task-title small,.dash-steps-head,.dash-steps-box .step-row input:checked+span,.dash-clock,.dash-quote,.dash-mode-option .dash-progress-display){color:var(--muted)}
 [data-theme=light] :is(.dash-task-title,.dash-steps-head h3,.dash-step-add,.dash-toolbar .tool){color:var(--ink)}
-[data-theme=light] .dash-toolbar .primary{color:#fff}
-[data-theme=light] .dash-toolbar .primary::before{background:var(--green)}
-[data-theme=light] .dash-meter{background:#262626;color:#fff}
-[data-theme=light] .dash-meter p{color:#ececec}
-[data-theme=light] .dash-ring{background:conic-gradient(#ff9900 var(--percent),#777 0)}
-[data-theme=light] .dash-ring span{background:#262626;color:#fff}
 [data-theme=light] .dash-check input:checked{background:var(--green);border-color:var(--green)}
 [data-theme=light] .dash-check input:checked::after{color:#fff}
-[data-theme=light] .dash-reason{background:#ffeddc;color:#81491c}
-[data-theme=light] .dash-reason.due-today{background:#f2f0db;color:#645921}
-[data-theme=light] .dash-aux-row{background:var(--shade)}
 [data-theme=light] .dash-step-progress{background:#e8dfd3}
 [data-theme=light] .dash-step-progress::-webkit-progress-bar{background:#e8dfd3}
 [data-theme=light] .dash-mini-ring{background:conic-gradient(#b77228 var(--fill),#d6c6b4 0)}
 [data-theme=light] .dash-mini-ring::after{background:var(--light-warm)}
 [data-theme=light] :is(.dash-steps-head,.dash-value-choice) .dash-mini-ring::after{background:var(--white)}
 [data-theme=light] .dash-value-choice[aria-pressed=true] .dash-mini-ring::after{background:var(--green)}
-.dash-add-anchor{position:relative;flex:none}
-.dash-inline-picker{min-width:0;border-top:1px solid var(--edge);padding-top:8px}
-.dash-inline-picker .tool[data-act=todayFromBoard]{width:100%;min-height:44px;text-align:left}
-.dash-inline-picker .tool[data-act=todayFromBoard]::after{content:"＋";float:right}
-.dash-inline-picker .tool[data-act=todayFromBoard][aria-expanded=true]::after{content:"−"}
-.dash-inline-picker #dash-picker-content{min-width:0;padding:10px 0 0}
-.dash-inline-picker #dash-picker-content :is(input[type=search],button.primary){font-size:16px}
-.dash-inline-picker #dash-picker-content .pickrow input{width:17px;min-height:17px;flex:none}
 .dash-title-edit,.dash-step-edit{display:inline-grid;flex:none;width:44px;min-height:44px;place-items:center;padding:0;background:transparent;color:inherit;border-radius:10px}
 .dash-title-edit:hover,.dash-step-edit:hover{background:#8882}
 .task-detail-steps .step-list{padding-inline:0}
@@ -391,8 +337,6 @@ html[data-integrated=dashboard][data-theme=light] :is(body,.stage){background:tr
 .dash-today .dash-quick-form :is(input,textarea)::placeholder{color:var(--quick-muted);opacity:1}
 .dash-today .dash-quick-form select option{color:var(--quick-text);background:var(--quick-field)}
 .dash-today .dash-quick-actions button.primary{color:var(--quick-action-text);background:var(--quick-action)}
-.dash-today .dash-add-anchor button.primary{color:#181818}
-[data-theme=light] .dash-today .dash-add-anchor button.primary{color:#fff}
 .tools:has(#column-options:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) 42px 42px}
 .tools #column-options{position:static;grid-column:1/-1;justify-self:end;width:min(100%,240px);min-width:0;max-height:min(65vh,420px);overflow:auto;overscroll-behavior:contain}
 .column-option{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 12px;border-radius:8px;cursor:pointer;overflow-wrap:anywhere}
@@ -449,18 +393,8 @@ html[data-appearance] :is(#panel,.dash-today .dash-add-anchor button.primary)[da
 
 html[data-appearance] .dash-check input:checked{background:var(--ui-accent);border-color:var(--ui-accent)}
 html[data-appearance] .dash-check input:checked::after{color:var(--ui-on)}
-html[data-appearance] .dash-meter :is(h2,p,small){color:inherit}
-html[data-appearance] .dash-ring{background:conic-gradient(var(--ui-accent) var(--percent),color-mix(in srgb,var(--ui-text) 36%,var(--ui-card)) 0)}
-html[data-appearance] .dash-ring span{background:var(--ui-card);color:var(--ui-text)}
 /* Dashboard group headers share a slightly deeper top inset than the sides. */
-.dash-theme .dash-section{padding:28px 20px 20px}
 @container(max-width:440px){.dash-theme .dash-section{padding:24px 16px 16px}}
-.dash-theme .dash-count{display:inline-grid;place-items:center;vertical-align:middle;min-width:22px;height:22px;padding:0 4px;box-sizing:border-box;border-radius:99px;background:var(--shade);color:var(--ink);font-size:12px;font-weight:700;letter-spacing:0;font-variant-numeric:tabular-nums}
-.dash-theme .dash-toolbar .dash-add-anchor button.primary{position:relative;isolation:isolate;background:transparent;border:0}
-.dash-theme .dash-toolbar .dash-add-anchor button.primary::before{content:'';position:absolute;inset:6px;border-radius:50%;background:var(--green);z-index:-1}
-.dash-theme .dash-toolbar .dash-add-anchor .primary .nav-glyph{width:20px;height:20px}
-.dash-theme .dash-fields-link{display:block;min-height:44px;margin:6px 0 -7px;padding:0;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:650;text-align:left}
-.dash-theme .dash-fields-link:is(:hover,:focus-visible){color:var(--ink);text-decoration:underline}
 html[data-appearance] .dash-mini-ring{background:conic-gradient(var(--ui-accent) var(--fill),var(--ui-line) 0)}
 html[data-appearance] .dash-mini-ring::after{background:var(--ui-card)}
 html[data-appearance] .dash-step-progress,html[data-appearance] .dash-step-progress::-webkit-progress-bar{background:var(--ui-line)}
@@ -492,28 +426,7 @@ html[data-desktop-browser][data-integrated=dashboard] .page { max-width: none; p
 .dash-urgent.dash-section.dash-section{
  background:color-mix(in srgb,#d9713f 13%,var(--ui-card,#fff))!important;border-color:color-mix(in srgb,#d9713f 32%,var(--ui-card,#fff))!important;
 }
-.dash-urgent .dash-heading{margin-bottom:4px}
-html[data-integrated=dashboard] .dash-urgent :is(.dash-card,.dash-card-body){background:color-mix(in srgb,#d9713f 13%,var(--ui-card,#fff))!important}
 @container(max-width:350px){.dash-urgent .dash-chevron{display:none}}
-.dash-urgent .dash-card-list{gap:2px}
-.dash-urgent .dash-attention-swipe{border-radius:12px}
-.dash-urgent.dash-attention .dash-task-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:4px 0;min-height:56px}
-.dash-urgent.dash-attention .dash-task-title{grid-column:1;padding:3px 0;font-size:16px;min-height:26px}
-.dash-urgent .dash-reason,.dash-urgent .dash-reason.due-today{grid-column:1;justify-self:start;background:none;padding:0;font-size:14px;font-weight:500;color:color-mix(in srgb,#a33f14 82%,var(--ui-text,#222))}
-html[data-appearance=dark] .dash-urgent :is(.dash-reason,.dash-reason.due-today){color:#ffb48f}
-.dash-urgent.dash-attention .dash-quick{grid-column:2;grid-row:1/3;align-self:center;min-height:44px;padding:0 13px;border-radius:12px;font-size:14px;background:var(--ui-card,#fff);color:var(--ui-text,#222);white-space:nowrap}
-.dash-urgent .dash-title-edit{grid-column:1}
-.dash-urgent .dash-card:not(:has(.dash-card-body)) :is(.dash-chips-compact,.dash-steps-only,.dash-bottom-note){display:none}
-.dash-urgent-more{min-height:44px;padding:0;background:none;color:inherit;font-weight:600;font-size:14px}
-.dash-day-progress{display:none}
-html:not([data-desktop-browser])[data-integrated=dashboard] .dash-meter{display:none}
-html:not([data-desktop-browser])[data-integrated=dashboard] .dash-day-progress{display:flex;align-items:center;gap:12px;margin:-2px 0 10px;color:var(--muted);font-size:14px}
-.dash-day-progress>div{flex:1;height:8px;border-radius:4px;background:var(--ui-field,#eaeeeb);overflow:hidden}
-.dash-day-progress i{display:block;height:100%;border-radius:4px;background:var(--ui-accent,#456146)}
-html:not([data-desktop-browser])[data-integrated=dashboard] .dash-today .dash-card-list{gap:0}
-html:not([data-desktop-browser])[data-integrated=dashboard] .dash-today .dash-card{background:none;border-radius:0;border-top:1px solid var(--edge)}
-html:not([data-desktop-browser])[data-integrated=dashboard] .dash-today .dash-card-body{background:none;padding-inline:0}
-html:not([data-desktop-browser])[data-integrated=dashboard] .dash-today .dash-task-head{padding-inline:0}
 html[data-desktop-browser][data-integrated=dashboard] .dash-meter {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
 }
@@ -521,12 +434,72 @@ html[data-appearance][data-desktop-browser][data-integrated=dashboard] .dash-rin
   width: 100%; height: 5px; border-radius: 6px;
   background: linear-gradient(to right, var(--ui-accent) var(--percent), var(--ui-field) var(--percent));
 }
-html[data-desktop-browser][data-integrated=dashboard] .dash-ring span { display: none; }
 
 html[data-desktop-browser][data-integrated] #panel:has(.task-detail,.task-value-editor) {
   width: min(410px, calc(100% - 18px)); left: auto; right: 8px; margin: 0;
   background: var(--white); border-radius: 20px;
 }
+/* ===== «Мой день» в облике LU ===== */
+html[data-integrated=dashboard] :is(body,.page){font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif}
+html[data-integrated=dashboard] .page{max-width:none;padding:0}
+.lu-day{display:flex;flex-direction:column;gap:28px}.lu-day>section{min-width:0}
+.lu-label{margin:0 4px 8px;font-size:13px;line-height:20px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--ui-muted)}
+.lu-card{background:var(--ui-card);border-radius:18px;overflow:hidden}
+.lu-icon{flex:none}
+.lu-empty{margin:0;padding:14px 16px;color:var(--ui-muted);font-size:15px}
+.lu-row,.lu-add{display:flex;align-items:center;width:100%;min-height:46px;padding:0 16px;background:none;color:var(--ui-text);font-weight:400;text-align:left}
+.lu-row,.lu-progress+.lu-add,.dash-card+.dash-card,.dash-attention-swipe+.dash-attention-swipe,.lu-add~.dash-card-list,.dash-finished,.lu-add+.dash-quick-form:not([hidden]){border-top:1px solid var(--ui-line)!important}
+.lu-add{gap:14px;padding:0 12px 0 14px}.lu-add span{color:var(--ui-muted)}
+.lu-progress{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:16px}
+.lu-progress p{margin:0;font-weight:600}.lu-progress b{font-size:15px;font-weight:600;color:var(--ui-good);font-variant-numeric:tabular-nums}
+.lu-progress div{grid-column:1/-1;height:10px;border-radius:5px;background:var(--ui-field);overflow:hidden}.lu-progress i{display:block;height:100%;border-radius:5px;background:var(--ui-ok)}
+.lu-pill{position:relative;display:inline-flex;align-items:center;gap:7px;flex:none;min-height:32px;padding:0 12px;border-radius:16px;background:var(--ui-soft);color:var(--ui-text);font-size:15px;font-weight:600;white-space:nowrap}
+.lu-pill::after{content:"";position:absolute;inset:-6px 0}
+.lu-plan-pick{margin-top:8px}.lu-picker{margin-top:12px;padding:16px}
+html[data-integrated=dashboard] .lu-day .dash-card-list{display:block}
+html[data-integrated=dashboard] .lu-day :is(.dash-card,.dash-attention-swipe){margin:0;border:0;border-radius:0;background:var(--ui-card)}
+.lu-task{display:flex;align-items:flex-start;gap:4px;padding:0 12px 0 4px}
+.lu-task-text{flex:1;min-width:0;padding:0 0 11px}.dash-attention .lu-task{align-items:center;gap:10px;padding-left:16px}
+.dash-attention .lu-task-text{padding-bottom:12px}
+html[data-integrated=dashboard] .lu-day .dash-task-title{display:block;width:100%;min-height:0;padding:11px 0 0;font-size:17px;line-height:1.3;font-weight:400;letter-spacing:0;color:var(--ui-text);background:none}
+html[data-integrated=dashboard] .lu-day .is-done .dash-task-title span{color:var(--ui-muted);text-decoration:line-through}
+.lu-meta,.lu-day .dash-reason{margin:3px 0 0;font-size:13px;color:var(--ui-muted)}.lu-meta .is-late{color:var(--ui-bad)}
+.lu-day .dash-reason{font-weight:600;color:var(--ui-warn)}.dash-urgent .dash-reason{color:var(--ui-bad)}
+.lu-steps-toggle{display:flex;align-items:center;gap:6px;min-height:32px;margin-bottom:-8px;padding:0;background:none;color:var(--ui-text);font-size:15px;font-weight:500;position:relative}
+.lu-steps-toggle::after{content:"";position:absolute;inset:-6px 0}
+.lu-steps-toggle>span:first-child::after{content:" ·"}.lu-steps-toggle .lu-icon{transition:transform 150ms ease}.lu-steps-toggle[aria-expanded=true] .lu-icon{transform:rotate(90deg)}
+html[data-integrated=dashboard] .dash-check{width:44px;height:44px;flex:none}
+html[data-integrated=dashboard] .dash-check input{width:24px;height:24px;border:1.8px solid var(--ui-ring);background:none}
+html[data-integrated=dashboard] .dash-check input:checked{background:var(--ui-ok);border-color:var(--ui-ok)}
+html[data-integrated=dashboard] .dash-check input:checked::after{color:var(--ui-on);font-size:14px}
+html[data-integrated=dashboard] .lu-day .dash-title-edit{width:44px;height:44px;flex:none;color:var(--ui-muted)}
+html[data-integrated=dashboard] .lu-day .dash-card .dash-card-body{padding:0 16px 16px;border:0;border-radius:0;background:none}
+.dash-today .dash-card-body{margin-left:36px}
+.lu-day .dash-card-body .dash-chips{gap:8px}
+html[data-integrated=dashboard] .lu-day .dash-prop-chip{min-height:32px;padding:0 12px;border-radius:16px;background:var(--ui-field);color:var(--ui-text);font-size:15px;font-weight:500}
+html[data-integrated=dashboard] .lu-day .dash-prop-late{color:var(--ui-bad)}
+.lu-day .dash-bottom-note{padding:0 16px 12px 52px}.lu-day .dash-card-body .dash-bottom-note{padding:12px 0 0}
+html[data-integrated=dashboard] .lu-day .dash-bottom-note .dash-prop-chip{padding:0;border-radius:0;background:none;color:var(--ui-muted);font-size:13px;font-weight:400}
+.lu-steps{padding:0 12px 8px 52px}
+html[data-integrated=dashboard] .lu-day .dash-steps-box{margin:12px 0 0;padding:0;border:0;border-radius:0;background:none}
+.lu-day .step-list{display:block;margin:0;padding:0}
+html[data-integrated=dashboard] .lu-day .step-row{min-height:44px;padding:0;border:0;background:none;color:var(--ui-text);font-size:15px}
+html[data-integrated=dashboard] .lu-day .step-row label{min-height:44px;gap:10px;border:0}
+html[data-integrated=dashboard] .lu-day .step-row input{appearance:none;display:grid;place-items:center;width:20px;height:20px;margin:0;border:1.6px solid var(--ui-ring);border-radius:50%;background:none}
+html[data-integrated=dashboard] .lu-day .step-row input:checked{background:var(--ui-ok);border-color:var(--ui-ok)}
+html[data-integrated=dashboard] .lu-day .step-row input:checked::after{content:"✓";color:var(--ui-on);font-size:12px;font-weight:700}
+html[data-integrated=dashboard] .lu-day .step-row input:checked+span{color:var(--ui-muted);text-decoration:none}
+html[data-integrated=dashboard] .lu-day .dash-step-progress::-webkit-progress-value{background:var(--ui-ok)}
+html[data-integrated=dashboard] .lu-day .dash-step-progress::-moz-progress-bar{background:var(--ui-ok)}
+.lu-day .dash-step-add{min-height:44px;padding:0;color:var(--ui-text);font-size:15px;font-weight:600}
+html[data-integrated=dashboard] .lu-day .dash-edit-actions .tool{min-height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--ui-soft);color:var(--ui-text);font-size:15px;font-weight:600}
+.lu-day .dash-finished{margin:0}
+html[data-integrated=dashboard] .lu-day .dash-finished>summary{display:flex;align-items:center;justify-content:space-between;min-height:46px;margin:0;padding:0 16px;list-style:none;color:var(--ui-muted);font-size:15px;font-weight:400}
+.dash-finished>summary::-webkit-details-marker{display:none}.dash-finished>summary .lu-icon{transition:transform 150ms ease}.dash-finished[open]>summary .lu-icon{transform:rotate(90deg)}
+.lu-day .dash-quick-form:not([hidden]){margin:0;padding:12px 16px 16px;border:0;border-radius:0;background:none}
+.lu-day .dash-attention-action{border-radius:0;background:var(--ui-warn);color:var(--ui-on)}
+.lu-day .dash-attention-notice{margin:8px 4px 0;font-size:15px}
+@media (max-width:350px){.dash-attention .lu-task{flex-wrap:wrap;padding-bottom:12px}.dash-attention .lu-task-text{flex-basis:100%;padding-bottom:0}}
 </style>
 <div id="stage" class="stage">
 <header class="top"><div class="topin"><span class="brand"><i>Ш</i> Шатровы <span class="trail">/ Личное</span></span><nav class="screens" aria-label="Экраны макета"><button class="chip" id="nav-deeds" aria-pressed="true">Дела</button><button class="chip" id="nav-dash" aria-pressed="false">Дашборд</button></nav><button class="device" id="device" aria-pressed="false">▯ Вид с телефона</button></div></header>
@@ -578,14 +551,14 @@ const pilotStorage=(()=>{
    if(data.type==='deeds:viewport')setEditorViewport(data);
    if(data.type==='deeds:theme')syncAppearance(data.appearance);
   };
-  runDeeds(e.data.mode, e.data.targetTask);
+  runDeeds(e.data.mode, e.data.targetTask, e.data.goals===true);
  });
  return {getItem:()=>state,setItem:(_,value)=>{
   if(value===state)return;const base=state?JSON.parse(state):{};state=value;
   bridge.postMessage({type:'deeds:save',base,next:JSON.parse(value)});
  }};
 })();
-function runDeeds(mode,targetTask){
+function runDeeds(mode,targetTask,openGoals){
 
 const $=s=>document.querySelector(s), panel=$('#panel');
 const canceledStatus=4;
@@ -685,10 +658,13 @@ function render(save=true){const boardX=$('.board')?.scrollLeft;document.documen
  const addLabel=goalsMode?'Новая цель':'Новая задача';action.innerHTML=navIcon('plus');action.title=addLabel;action.setAttribute('aria-label',addLabel);
  if(screen==='dashboard'){
   $('#summary').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});$('#controls').innerHTML='';$('#caption').textContent='';$('#hint').textContent='';
-  $('.tools').hidden=true;action.hidden=true;const draft=$('#dash-composer');
-  const keepDraft=draft&&!draft.hidden,focused=keepDraft&&draft.contains(document.activeElement)?document.activeElement:null;
+  $('.tools').hidden=true;action.hidden=true;
+  // Начатое дело и открытый выбор из канбана переживают обновление данных.
+  const keep=['#dash-composer','#dash-picker-content'].map($).filter(el=>el&&!el.hidden),focused=keep.some(el=>el.contains(document.activeElement))?document.activeElement:null;
   $('#content').innerHTML=dashboardMarkup();
-  if(keepDraft){$('#dash-composer').replaceWith(draft);$('[data-act=addTodayMenu]').setAttribute('aria-expanded','true');focused?.focus({preventScroll:true});$('#dash-picker-content').onDashPickerRefresh?.()}const f=$('#finished-day');if(f)f.ontoggle=e=>{if(completedOpen!==e.currentTarget.open){completedOpen=e.currentTarget.open;persist()}};return
+  for(const el of keep){$('#'+el.id).replaceWith(el);$('[aria-controls='+el.id+']').setAttribute('aria-expanded','true');el.onDashPickerRefresh?.()}
+  focused?.focus({preventScroll:true});
+  const f=$('#finished-day');if(f)f.ontoggle=e=>{if(completedOpen!==e.currentTarget.open){completedOpen=e.currentTarget.open;persist()}};return
  }
  $('.tools').hidden=false;action.hidden=false;
  const config=goalsMode?'':[['filter',v.filter],['sort',v.sort],['group',v.group],['fields',false]].map(([k,on])=>navButton(k,k,null,null,!!on,true)).join('')+'<hr>';
@@ -728,7 +704,7 @@ fields.progress={name:'Шаги',type:'progress'};
 const baseFieldKeys=['tag','due','priority','today','goal','notes'];
 const fieldTypes={text:'Текст',date:'Дата',number:'Число',boolean:'Флажок'};
 let template={visible:['tag','due','priority','today','goal','notes'],values:{}};
-let goalsMode=false;
+let goalsMode=mode==='deeds'&&openGoals===true;
 let moving=null, movingStep=null;
 const storageKey='shatrovy.deeds.mock.v2';
 try{const d=JSON.parse(pilotStorage.getItem(storageKey)||'null');if(Array.isArray(d?.tasks)&&Array.isArray(d.views)){tasks=d.tasks;views=d.views;goals.splice(0,goals.length,...d.goals);Object.assign(fields,d.fields);template=d.template;view=Math.max(0,Math.min(d.view||0,views.length-1))}else{views[0].visible.push('goal','progress');views[1].visible.push('goal','progress')}}catch{}
@@ -967,6 +943,8 @@ function setAttentionSwipe(id){
  });
 }
 const dashOpen=new Set(),dashStepsClosed=new Set(Array.isArray(archive?.dashStepsClosed)?archive.dashStepsClosed:[]);
+// Шаги на «Моём дне» свёрнуты, пока их не раскрыли; между загрузками это не хранится.
+const dashStepsOpen=new Set();
 let completedOpen=archive?.dashFinishedOpen!==false;
 const dashboardFields=['status','tag','due','priority','goal','progress','notes'];
 const dashFieldKeys=()=>[...dashboardFields,'created','today',...Object.keys(fields).filter(k=>k.startsWith('custom'))];
@@ -976,7 +954,6 @@ let dashCompact=(Array.isArray(archive?.dashCompact)?archive.dashCompact:['tag',
 const dashName=k=>fields[k]?.name||(k==='notes'?'Заметка':k);
 
 const dashStepModes={count:'Счётчик',bar:'Шкала',ring:'Кольцо'};
-const dashSampleMode=()=> 'count';
 let dashTodayMode=Object.hasOwn(dashStepModes,archive?.dashTodayMode)?archive.dashTodayMode:'count';
 function dashIndicator(mode,done,count,expanded=false){
  const pct=count?Math.round(done/count*100):0;
@@ -1002,33 +979,44 @@ function dashStepBox(t,{independent=false}={}){
  (count?'<progress class="dash-step-progress" aria-label="Выполнено шагов" value="'+done+'" max="'+count+'"></progress>'+stepList(t,'dashboard'):'<p class="dash-dim">Пока нет шагов</p>')+
  '<button type="button" class="dash-step-add" data-act="dashaddstep" data-id="'+t.id+'">＋ Добавить шаг</button></section>';
 }
-function dashStepsToggle(t,planned,open){
+function dashStepsToggle(t,open){
  const count=steps(t).length;if(!count)return '';
- const mode=planned?dashTodayMode:dashSampleMode(t),done=doneCount(t);
- return '<button class="dash-prop-chip dash-prop-progress dash-steps-toggle" type="button" data-act="dashsteps" data-id="'+t.id+'" aria-expanded="'+open+'" aria-controls="dash-steps-'+t.id+'" title="'+(open?'Скрыть шаги':'Показать только шаги')+'" aria-label="'+(open?'Скрыть шаги: ':'Показать шаги: ')+esc(t.title)+' ('+done+' из '+count+')">'+
- '<span class="dash-steps-label">Шаги</span>'+dashIndicator(mode,done,count)+'<span class="dash-steps-chevron" aria-hidden="true"></span></button>';
+ const done=doneCount(t);
+ return '<button class="lu-steps-toggle" type="button" data-act="dashsteps" data-id="'+t.id+'" aria-expanded="'+open+'" aria-controls="dash-steps-'+t.id+'" aria-label="'+(open?'Скрыть шаги: ':'Показать шаги: ')+esc(t.title)+' ('+done+' из '+count+')">'+
+ '<span>Шаги</span>'+dashIndicator(dashTodayMode,done,count,true)+luIcon('right',13,3)+'</button>';
+}
+const LU_ICONS={right:'m9 5 7 7-7 7',plus:'M12 5v14M5 12h14'};
+const luIcon=(name,size,width)=>'<svg class="lu-icon" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+LU_ICONS[name]+'"/></svg>';
+// Поля свёрнутого дела одной строкой: «Работа · срок 31 дек · важно».
+function dashMeta(t){
+ return dashCompact.filter(k=>!['progress','notes','today'].includes(k)&&dashFieldKeys().includes(k)).map(k=>{
+  const f=fields[k],value=f?.type==='boolean'?Boolean(t[k]):get(t,k);
+  if(value===''||value===undefined||value===null||value===false)return '';
+  if(k==='due')return '<span'+(t.due<relDate()&&t.status!==3?' class="is-late"':'')+'>срок '+esc(fmt(value))+'</span>';
+  if(k==='priority')return value==='Высокий'?'важно':esc(String(value).toLocaleLowerCase('ru'))+' приоритет';
+  return esc(f?.type==='boolean'?f.name:k==='created'?'создано '+fmt(value):f?.type==='date'?f.name+' '+fmt(value):String(value));
+ }).filter(Boolean).join(' · ');
 }
 function dashTask(t,kind,reason=''){
- const planned=kind==='plan'||kind==='done',closed=t.status===3,open=dashOpen.has(t.id),label=esc(t.title),onlySteps=!dashStepsClosed.has(t.id)&&steps(t).length>0;
- const shown=open?dashVisible:dashCompact;
- const chips=dashChips(shown.filter(k=>k!=='progress'&&k!=='notes'),t);
- const note=shown.includes('notes')?dashChip('notes',t):'',noteRow=note?'<div class="dash-bottom-note">'+note+'</div>':'';
- const stepToggle=open?'':dashStepsToggle(t,planned,onlySteps);
- return '<article class="dash-card '+(closed?'is-done':'')+'" data-dash-card="'+t.id+'"><div class="dash-task-head">'+
+ const planned=kind==='plan'||kind==='done',closed=t.status===3,open=dashOpen.has(t.id),label=esc(t.title),stepsOpen=!open&&planned&&dashStepsOpen.has(t.id)&&steps(t).length>0;
+ const meta=open?'':planned?dashMeta(t):'',chips=open?dashChips(dashVisible.filter(k=>k!=='progress'&&k!=='notes'),t):'';
+ const note=(open?dashVisible:planned?dashCompact:[]).includes('notes')?dashChip('notes',t):'',noteRow=note?'<div class="dash-bottom-note">'+note+'</div>':'';
+ return '<article class="dash-card '+(closed?'is-done':'')+'" data-dash-card="'+t.id+'"><div class="lu-task">'+
  (planned?'<label class="dash-check"><input type="checkbox" data-dash-done="'+t.id+'" aria-label="Выполнено: '+label+'" '+(closed?'checked':'')+'></label>':'')+
- '<button class="dash-task-title" type="button" aria-expanded="'+open+'" aria-controls="dash-body-'+t.id+'" data-act="dashexpand" data-id="'+t.id+'"><span>'+label+'</span><span class="dash-chevron" aria-hidden="true">'+(open?'⌃':'⌄')+'</span></button>'+
+ '<div class="lu-task-text"><button class="dash-task-title" type="button" aria-expanded="'+open+'" aria-controls="dash-body-'+t.id+'" data-act="dashexpand" data-id="'+t.id+'"><span>'+label+'</span></button>'+
+ (meta?'<p class="lu-meta">'+meta+'</p>':'')+
+ (reason?'<p class="dash-reason">'+esc(reason)+'</p>':'')+
+ (open||!planned?'':dashStepsToggle(t,stepsOpen))+'</div>'+
  (open?'<button type="button" class="dash-title-edit" data-act="dashtitle" data-id="'+t.id+'" aria-label="Изменить название дела" title="Изменить название дела">'+navIcon('edit')+'</button>':'')+
- (reason?'<span class="dash-reason '+(reason.startsWith('Просрочено')?'':'due-today')+'">'+esc(reason)+'</span>':'')+
- (!planned?'<button class="dash-quick" type="button" data-act="plan" data-id="'+t.id+'" aria-label="На сегодня: '+label+'">'+(/^(Просрочено|Срок)/.test(reason)?'':'＋ ')+'На сегодня</button>':'')+'</div>'+
+ (!planned&&!open?'<button class="lu-pill" type="button" data-act="plan" data-id="'+t.id+'" aria-label="На сегодня: '+label+'">На сегодня</button>':'')+'</div>'+
  (open?'<div class="dash-card-body" id="dash-body-'+t.id+'">'+(chips?'<div class="dash-chips">'+chips+'</div>':'')+
  (steps(t).length||dashVisible.includes('progress')?dashStepBox(t):'')+
- '<div class="dash-edit-actions"><button class="tool" type="button" data-act="task" data-id="'+t.id+'">Все поля</button>'+
+ '<div class="dash-edit-actions">'+(!planned?'<button class="tool" type="button" data-act="plan" data-id="'+t.id+'">На сегодня</button>':'')+'<button class="tool" type="button" data-act="task" data-id="'+t.id+'">Все поля</button>'+
  '<button class="tool" type="button" data-act="showkanban" data-id="'+t.id+'">Показать канбан</button>'+
  (kind==='plan'?'<button class="tool" type="button" data-act="unplan" data-id="'+t.id+'">Убрать из плана</button>':'')+
  (kind==='attention'?'<button class="tool" type="button" data-act="dashdismissattention" data-id="'+t.id+'">Скрыть из «Требуют внимания»</button>':'')+'</div>'+noteRow+'</div>':
- (chips||stepToggle?'<div class="dash-chips dash-chips-compact '+(planned?'dash-chips-indent':'')+'">'+chips+stepToggle+'</div>':'')+
  '<div hidden id="dash-body-'+t.id+'"></div>'+
- (onlySteps?dashStepBox(t,{independent:true}):stepToggle?'<div hidden id="dash-steps-'+t.id+'"></div>':'')+noteRow)+'</article>';
+ (stepsOpen?'<div class="lu-steps" id="dash-steps-'+t.id+'">'+stepList(t,'dashboard')+'</div>':steps(t).length?'<div hidden id="dash-steps-'+t.id+'"></div>':'')+noteRow)+'</article>';
 }
 function dashSettings(){
  const keys=dashFieldKeys().filter(k=>k!=='progress');
@@ -1077,7 +1065,7 @@ function dashAddStep(id){
  show('Новый шаг',t.title,field('Название',inputs('step','','text','required maxlength="100"')),'Добавить',d=>{
   const title=d.get('step').trim();if(!title){say('Введи название шага');return false}
   const latest=materialize(id);if(!latest)return;
-  dashStepsClosed.delete(id);
+  dashStepsOpen.add(id);
   (latest.steps??=[]).push({id:nextId(),title,done:false});propagate(latest);persist();
  });
  panel.querySelector('[name=step]')?.focus({preventScroll:true});
@@ -1144,7 +1132,7 @@ function dashboardMarkup(){
   const reason=late?'Просрочено на '+late+' '+plural(late,'день','дня','дней'):t.due===calendarDay?'Срок сегодня':'Не сделано в прошлый день';
   const open=attentionSwipeId===t.id;
   return '<div class="dash-attention-swipe" data-attention-swipe="'+t.id+'" data-open="'+open+'"><button class="dash-attention-action" type="button" data-act="dashdismissattention" data-id="'+t.id+'" aria-label="Скрыть из «Требуют внимания»: '+esc(t.title)+'" '+(open?'':'hidden')+'>Скрыть</button>'+dashTask(t,kind,reason)+'</div>';
- }).join('')+'</div>':'<p class="dash-dim">'+empty+'</p>';
+ }).join('')+'</div>':empty?'<p class="lu-empty">'+empty+'</p>':'';
  const undoTask=attentionUndo&&byId(attentionUndo.id);
  const attentionNotice=undoTask?.dashAttentionDismissedFor===attentionUndo?.signature&&undoTask?
   '<div class="dash-attention-notice"><span role="status">Скрыто с дашборда. Дело осталось на канбане.</span><button class="tool" type="button" data-act="dashrestoreattention" data-id="'+undoTask.id+'">Вернуть</button></div>':'';
@@ -1152,36 +1140,31 @@ function dashboardMarkup(){
  const urgent=attention.filter(t=>t.due&&t.due<=calendarDay),leftover=attention.filter(t=>!urgent.includes(t));
  const shownUrgent=urgentAll?urgent:urgent.slice(0,URGENT_SHOWN),hiddenUrgent=urgent.length-shownUrgent.length;
  const noticeAbove=Boolean(attentionNotice&&undoTask.due&&undoTask.due<=calendarDay);
- const urgentSection=urgent.length||noticeAbove?'<section class="dash-section dash-attention dash-urgent" aria-labelledby="dash-urgent-title"><div class="dash-heading"><h2 id="dash-urgent-title">Срочно</h2></div>'+
-  (urgent.length?rows(shownUrgent,'attention',''):'')+(hiddenUrgent?'<button type="button" class="dash-urgent-more" data-act="dashurgentall">Ещё '+hiddenUrgent+'</button>':'')+(noticeAbove?attentionNotice:'')+'</section>':'';
- const leftoverSection=leftover.length||(attentionNotice&&!noticeAbove)?'<section class="dash-section dash-attention dash-leftover" aria-labelledby="dash-attention-title"><div class="dash-heading"><div><h2 id="dash-attention-title">Требуют внимания <span class="dash-count">'+leftover.length+'</span></h2><p class="summary">Не закрыто в ранее запланированный день.</p></div></div>'+
-  (leftover.length?rows(leftover,'attention',''):'')+(noticeAbove?'':attentionNotice)+'</section>':'';
- return '<div class="dashboard-main">'+
- '<section class="dash-section dash-meter" aria-labelledby="dash-meter-title"><div><h2 id="dash-meter-title">План на день</h2><p aria-live="polite">Выполнено <strong>'+done.length+' из '+total+'</strong></p></div><div class="dash-ring" style="--percent:'+ratio+'%" aria-hidden="true"><span>'+ratio+'%</span></div></section>'+
- urgentSection+'<section class="dash-section dash-today" aria-labelledby="main-plan-heading"><div class="dash-heading"><h2 id="main-plan-heading">Дела на сегодня <span class="dash-count">'+planned.length+'</span></h2><div class="dash-toolbar"><div class="dash-add-anchor"><button class="primary" type="button" data-act="addTodayMenu" title="Добавить дело на сегодня" aria-label="Добавить дело на сегодня" aria-expanded="false" aria-controls="dash-composer">'+navIcon('plus')+'</button></div></div></div>'+
- '<div id="dash-composer" class="dash-quick-form" hidden><form id="dash-quick-form" aria-label="Новое дело на сегодня"><label for="dash-quick-title">Название</label><input id="dash-quick-title" name="title" type="text" required maxlength="100" placeholder="Например, разобрать фото"><details class="dash-quick-options"><summary>Параметры <span>необязательно</span></summary><div id="dash-quick-properties" class="dash-quick-properties"></div></details><div class="dash-quick-actions"><button type="button" class="tool" data-act="cancelNewToday">Отмена</button><button type="submit" class="primary">Добавить на сегодня</button></div></form>'+
- '<div class="dash-inline-picker"><button type="button" class="tool" data-act="todayFromBoard" aria-label="Выбрать из канбана" aria-controls="dash-picker-content" aria-expanded="false">Выбрать из канбана</button><div id="dash-picker-content" hidden aria-label="Выбрать из канбана"></div></div></div>'+
- (total?'<div class="dash-day-progress"><div aria-hidden="true"><i style="width:'+ratio+'%"></i></div><span>'+done.length+' из '+total+'</span></div>':'')+
- rows(planned,'plan','Пока нет дел на сегодня.')+
- (done.length?'<details class="dash-finished" id="finished-day" '+(completedOpen?'open':'')+'><summary>Выполнено <span class="dash-count">'+done.length+'</span></summary>'+rows(done,'done','')+'</details>':'')+
- '<button type="button" class="dash-fields-link" data-act="dashfields">Поля карточек дашборда</button></section>'+
- leftoverSection+
- '</div>';
+ const heading=(id,text)=>'<h2 class="lu-label" id="'+id+'">'+text+'</h2>';
+ const urgentSection=urgent.length||noticeAbove?'<section class="dash-attention dash-urgent" aria-labelledby="dash-urgent-title">'+heading('dash-urgent-title','Срочно')+
+  (urgent.length?'<div class="lu-card">'+rows(shownUrgent,'attention','')+(hiddenUrgent?'<button type="button" class="lu-row" data-act="dashurgentall">Ещё '+hiddenUrgent+'</button>':'')+'</div>':'')+(noticeAbove?attentionNotice:'')+'</section>':'';
+ const leftoverSection=leftover.length||(attentionNotice&&!noticeAbove)?'<section class="dash-attention dash-leftover" aria-labelledby="dash-attention-title">'+heading('dash-attention-title','Требуют внимания')+
+  (leftover.length?'<div class="lu-card">'+rows(leftover,'attention','')+'</div>':'')+(noticeAbove?'':attentionNotice)+'</section>':'';
+ return '<div class="lu-day">'+urgentSection+
+ '<section class="dash-today" aria-labelledby="main-plan-heading">'+heading('main-plan-heading','Дела на сегодня')+'<div class="lu-card">'+
+ (total?'<div class="lu-progress"><p aria-live="polite">'+done.length+' из '+total+' выполнено</p><b>'+ratio+'%</b><div aria-hidden="true"><i style="width:'+ratio+'%"></i></div></div>':'')+
+ '<button class="lu-add" type="button" data-act="addTodayMenu" aria-label="Добавить дело на сегодня" aria-expanded="false" aria-controls="dash-composer">'+luIcon('plus',24,1.8)+'<span>Новое дело на сегодня</span></button>'+
+ '<div id="dash-composer" class="dash-quick-form" hidden><form id="dash-quick-form" aria-label="Новое дело на сегодня"><label for="dash-quick-title">Название</label><input id="dash-quick-title" name="title" type="text" required maxlength="100" placeholder="Например, разобрать фото"><details class="dash-quick-options"><summary>Параметры <span>необязательно</span></summary><div id="dash-quick-properties" class="dash-quick-properties"></div></details><div class="dash-quick-actions"><button type="button" class="tool" data-act="cancelNewToday">Отмена</button><button type="submit" class="primary">Добавить на сегодня</button></div></form></div>'+
+ rows(planned,'plan','')+
+ (done.length?'<details class="dash-finished" id="finished-day" '+(completedOpen?'open':'')+'><summary><span>Выполнено · '+done.length+'</span>'+luIcon('right',16,2.4)+'</summary>'+rows(done,'done','')+'</details>':'')+'</div>'+
+ '<button type="button" class="lu-pill lu-plan-pick" data-act="todayFromBoard" aria-label="Выбрать из канбана" aria-controls="dash-picker-content" aria-expanded="false">'+luIcon('plus',16,2.4)+'В план</button><div id="dash-picker-content" class="lu-card lu-picker" hidden aria-label="Выбрать из канбана"></div></section>'+
+ leftoverSection+'</div>';
 }
 function closeNewToday(){
  const composer=$('#dash-composer');
  if(!composer||composer.hidden)return;
  composer.hidden=true;$('#dash-quick-form').reset();
- const button=$('[data-act=todayFromBoard]'),picker=$('#dash-picker-content');
- button.setAttribute('aria-expanded','false');picker.hidden=true;picker.replaceChildren();picker.onDashPickerRefresh=null;
  const plus=$('[data-act=addTodayMenu]');
  plus.setAttribute('aria-expanded','false');plus.focus({preventScroll:true});
 }
 addEventListener('message',e=>{
- if(e.source!==parent||e.data?.type!=='deeds:host-quick-add'||document.documentElement.dataset.integrated!=='dashboard')return;
- if($('#dash-composer')?.hidden)newToday();
- const field=$('#dash-quick-title');
- if(field){field.scrollIntoView({block:'nearest'});field.focus({preventScroll:true});}
+ if(e.source!==parent||e.data?.type!=='deeds:host-fields'||document.documentElement.dataset.integrated!=='dashboard')return;
+ dashSettings();
 });
 function newToday(){
  const form=$('#dash-quick-form'),input=$('#dash-quick-title'),composer=$('#dash-composer');
@@ -1624,7 +1607,7 @@ function act(k,id,key){const v=vs(); if(k==='view'){highlightedTask=null;linkBoa
  if(k==='dashurgentall'){urgentAll=true;render(false);return}
  if(k==='dashrestoreattention'&&screen==='dashboard'){changeAttention(id,false);return}
  if(k==='dashprop'){dashEditProp(id,key);return}
- if(k==='dashsteps'){if(dashStepsClosed.has(id))dashStepsClosed.delete(id);else dashStepsClosed.add(id);persist();render(false);document.querySelector('[data-dash-card="'+id+'"] .dash-steps-toggle')?.focus({preventScroll:true});return}
+ if(k==='dashsteps'){if(dashStepsOpen.has(id))dashStepsOpen.delete(id);else dashStepsOpen.add(id);render(false);document.querySelector('[data-dash-card="'+id+'"] .lu-steps-toggle')?.focus({preventScroll:true});return}
  if(k==='dashaddstep'){dashAddStep(id);return}
  if(k==='dashtitle'){dashEditTitle(id);return}
  if(k==='dashstepedit'){editStep(id,Number(key));return}

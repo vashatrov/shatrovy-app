@@ -1,4 +1,4 @@
-"""Bottom navigation sits under the content; titles stay below the system inset."""
+"""Floating bottom tabs never hide the last row; titles stay below the system inset."""
 import functools
 import http.server
 import os
@@ -36,9 +36,12 @@ def main():
             main_scroll = page.locator('.sh-main')
             def content_ends_above_nav():
                 assert box(main_scroll)['y'] == 62, 'The system inset must be outside main'
-                assert box(main_scroll)['y'] + box(main_scroll)['height'] <= box(nav)['y'], 'Nav must not cover content'
+                # Journals scroll inside their frame, which stops above the tabs. Elsewhere the page has room to scroll past them.
+                covered = box(main_scroll)['y'] + box(main_scroll)['height'] - box(nav)['y']
+                room = main_scroll.evaluate('el => parseFloat(getComputedStyle(el).paddingBottom)')
+                assert covered <= room, ('Nav must not cover the last row', covered, room)
                 assert box(nav)['y'] + box(nav)['height'] <= 874 - 10
-            assert [x.strip() for x in nav.get_by_role('link').all_text_contents()] == ['Мой день', 'Дела', 'Здоровье', 'Семья']
+            assert [x.strip() for x in nav.get_by_role('link').all_text_contents()] == ['Мой день', 'Семья']
             content_ends_above_nav()
             # The bar lies below the emulated 812 px viewport; a real click would scroll the document.
             nav.get_by_role('link', name='Семья').dispatch_event('click')

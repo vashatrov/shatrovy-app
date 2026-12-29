@@ -7,7 +7,7 @@ from time import monotonic
 from urllib.parse import urlparse
 
 from playwright.sync_api import expect, sync_playwright
-from dashboard_test import FAMILY, OWNER, login, mock
+from dashboard_test import FAMILY, OWNER, login, mock, open_section
 
 
 def main():
@@ -31,7 +31,7 @@ def main():
             mock(page, OWNER, {'state': {}, 'revision': 0})
             login(page, url)
             assert not health_chunk(), requested
-            page.get_by_role('link', name='Здоровье').click()
+            open_section(page, 'Журнал здоровья')
             frame = page.frame_locator('iframe[title="Здоровье"]')
             expect(frame.get_by_role('heading', name='Здоровье')).to_be_visible()
 

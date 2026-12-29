@@ -1,45 +1,32 @@
 import { useEffect, useRef, type ReactNode, type TouchEvent } from 'react'
-import { ClipboardList, Gauge, HeartPulse, House, LayoutGrid, ListChecks, Search, UserRound } from 'lucide-react'
+import { House, Search, Sun } from 'lucide-react'
 import { SECTIONS } from '../lib/sections'
 import { DESKTOP_LAYOUT } from '../lib/desktop'
 import type { PersonalAccess } from '../lib/access'
+import { initial, menuGroups, MenuLinks, PhoneMenu } from './Menu'
 import { backWithinApp, href, isPersonal, type Route } from '../lib/router'
 
 const sharedPrimary = SECTIONS.filter(s => ['products', 'films', 'storage'].includes(s.key))
 const sharedOther = SECTIONS.filter(s => !sharedPrimary.includes(s))
-const personal = [
-  { key: 'dashboard', title: 'Дашборд', icon: Gauge },
-  { key: 'deeds', title: 'Дела', icon: ClipboardList },
-  { key: 'health', title: 'Здоровье', icon: HeartPulse },
-]
-
 type NavItem = { path: string; label: string; icon: typeof House; active: boolean }
 
-// Нижнее меню телефона: у владельца дашборда личные разделы и «Семья», у остальных семейные.
+// Нижние вкладки LU: свой день и «Семья». У кого личного дня нет, внизу рабочие семейные разделы.
 function mobileNav(route: Route, access: PersonalAccess): NavItem[] {
   const key = route.name === 'section' ? route.key : ''
-  const section = (name: string, label: string, icon: typeof House) => ({ path: '/s/' + name, label, icon, active: key === name })
   if (access.journal) return [
-    { path: '/', label: 'Мой день', icon: House, active: route.name === 'home' || key === 'dashboard' },
-    ...(access.deeds ? [section('deeds', 'Дела', ListChecks)] : []),
-    section('health', 'Здоровье', HeartPulse),
-    { path: '/sections', label: 'Семья', icon: LayoutGrid, active: route.name === 'family' || (key !== '' && !isPersonal(key)) },
+    { path: '/', label: 'Мой день', icon: Sun, active: route.name === 'home' || isPersonal(key) },
+    { path: '/sections', label: 'Семья', icon: House, active: route.name === 'family' || (key !== '' && !isPersonal(key)) },
   ]
-  const own = sharedPrimary.map(s => section(s.key, s.title, s.icon))
+  const own = sharedPrimary.map(s => ({ path: '/s/' + s.key, label: s.title, icon: s.icon, active: key === s.key }))
   return [
     { path: '/', label: 'Главная', icon: House, active: route.name === 'home' || route.name === 'family' || (key !== '' && !own.some(item => item.active)) },
     ...own,
   ]
 }
 
-export function Shell({ route, householdName, access, children }: { route: Route; householdName: string; access: PersonalAccess; children: ReactNode }) {
+export function Shell({ route, name, access, children }: { route: Route; name: string; access: PersonalAccess; children: ReactNode }) {
   const activeKey = route.name === 'section' ? route.key : route.name === 'home' && access.journal ? 'dashboard' : null
-  const familyTitle = access.journal ? 'Семья' : 'Главная'
-  const title = route.name === 'family' || (route.name === 'home' && !access.journal) ? familyTitle : route.name === 'search' ? 'Поиск'
-    : route.name === 'profile' ? 'Профиль'
-    : personal.find(s => s.key === activeKey)?.title ?? SECTIONS.find(s => s.key === activeKey)?.title ?? 'Раздел'
-  const desktopPersonal = personal.filter(s => s.key === 'deeds' ? access.deeds : access.journal)
-  const mark = document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"][sizes="180x180"]')?.href
+  const groups = access.ready ? menuGroups(route, access) : []
   useEffect(() => {
     const media = matchMedia(DESKTOP_LAYOUT)
     const search = (event: KeyboardEvent) => {
@@ -77,52 +64,33 @@ export function Shell({ route, householdName, access, children }: { route: Route
   return (
     <div className="sh-shell" data-section={activeKey ?? undefined}>
       <aside className="sh-sidebar" aria-label="Боковое меню">
-        <a className="sh-sidebar-title" href={href('/')} aria-label="Shatrovs: главная">
-          {mark && <img className="sh-sidebar-mark" src={mark} alt="" width={32} height={32} />} Shatrovs
-        </a>
-        <nav className="sh-sidebar-links">
-          <a className="sh-side-link" href={href(access.journal ? '/sections' : '/')} aria-current={title === familyTitle ? 'page' : undefined}>
-            <House aria-hidden="true" size={18} /> <span>{familyTitle}</span>
-          </a>
-          {desktopPersonal.length > 0 && <div className="sh-side-label">Личное</div>}
-          {desktopPersonal.map(s => (
-            <a key={s.key} className="sh-side-link" href={href('/s/' + s.key)} aria-label={'Раздел: ' + s.title}
-              aria-current={activeKey === s.key ? 'page' : undefined}><s.icon aria-hidden="true" size={18} /> {s.title}</a>
-          ))}
-          <div className="sh-side-label">Семья</div>
-          {sharedPrimary.map(s => (
-            <a key={s.key} className="sh-side-link" href={href('/s/' + s.key)} aria-label={'Раздел: ' + s.title}
-              aria-current={activeKey === s.key ? 'page' : undefined}><s.icon aria-hidden="true" size={18} /> {s.title}</a>
-          ))}
+        <div className="sh-sidebar-owner"><span className="sh-avatar" aria-hidden="true">{initial(name)}</span> <strong>{name}</strong></div>
+        <nav className="sh-sidebar-links" aria-label="Разделы">
+          <MenuLinks groups={groups} />
           <details className="sh-side-more" open={sharedOther.some(s => s.key === activeKey) || undefined}>
-            <summary className="sh-side-link">Все разделы</summary>
+            <summary className="sh-menu-link">Все разделы</summary>
             {sharedOther.map(s => (
-              <a key={s.key} className="sh-side-link" href={href('/s/' + s.key)} aria-current={activeKey === s.key ? 'page' : undefined}>
-                <s.icon aria-hidden="true" size={18} /> {s.title}
+              <a key={s.key} className="sh-menu-link" href={href('/s/' + s.key)} aria-current={activeKey === s.key ? 'page' : undefined}>
+                <s.icon aria-hidden="true" size={20} strokeWidth={1.9} /> <span>{s.title}</span>
               </a>
             ))}
           </details>
         </nav>
-        <a className="sh-side-link sh-desktop-profile" href={href('/profile')} aria-current={route.name === 'profile' ? 'page' : undefined}>
-          <UserRound aria-hidden="true" size={18} /> Профиль
+        <a className="sh-menu-link sh-side-search" href={href('/search')} aria-label="Поиск по приложению" aria-current={route.name === 'search' ? 'page' : undefined}>
+          <Search size={20} strokeWidth={1.9} aria-hidden="true" /> <span>Поиск</span> <kbd>⌘K</kbd>
         </a>
       </aside>
-      <header className="sh-desktop-toolbar">
-        <div className="sh-desktop-path"><span>{householdName}</span><span aria-hidden="true">/</span><strong>{title}</strong></div>
-        <a className="sh-btn sh-btn-secondary" href={href('/search')} aria-label="Поиск по приложению">
-          <Search size={16} aria-hidden="true" /> Поиск <kbd>⌘K</kbd>
-        </a>
-      </header>
       <main className="sh-main">{children}</main>
       {route.name !== 'home' && <div className="sh-swipe-edge" aria-hidden="true"
         onTouchStart={trackEdge} onTouchEnd={finishEdge} onTouchCancel={() => { touch.current = null }} />}
       <nav className="sh-bottom-nav" aria-label="Навигация">
         {access.ready && mobileNav(route, access).map(item => (
           <a key={item.path} href={href(item.path)} aria-current={item.active ? 'page' : undefined}>
-            <item.icon aria-hidden="true" size={20} /> <span>{item.label}</span>
+            <item.icon aria-hidden="true" size={23} strokeWidth={2.1} /> <span>{item.label}</span>
           </a>
         ))}
       </nav>
+      <PhoneMenu name={name} groups={groups} route={route} />
     </div>
   )
 }

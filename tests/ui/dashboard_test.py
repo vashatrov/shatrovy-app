@@ -119,6 +119,13 @@ def login(page, url):
     expect(page.locator('.sh-bottom-nav a').first).to_be_attached()
 
 
+def open_section(page, name):
+    """Phone: avatar on the first screen opens the LU menu."""
+    page.locator('.sh-bottom-nav a').first.click()
+    page.frame_locator('iframe[title="Мой дашборд"]').get_by_role('button', name='Меню').click()
+    page.get_by_role('dialog', name='Меню').get_by_role('link', name=name, exact=True).click()
+
+
 def main():
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory='site')
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
@@ -156,10 +163,10 @@ def main():
             else:
                 owner.mouse.move(200, 610)
                 owner.mouse.wheel(0, 1800)
-            expect(frame.get_by_role('heading', name='Здоровье')).to_be_in_viewport()
+            expect(frame.get_by_role('heading', name='Здоровье сегодня')).to_be_in_viewport()
             calendar = frame.locator('#calendar-card')
             expect(calendar.get_by_text('Весь день', exact=True)).to_be_visible()
-            expect(calendar.get_by_text('10:00–11:00', exact=True)).to_be_visible()
+            expect(calendar.locator('.event-time').filter(has_text='10:00')).to_have_text('10:0011:00')
             long_event = calendar.locator('.event').filter(has_text='Тестовое событие на весь день')
             description = long_event.locator('.event-description')
             expect(long_event.get_by_text('Тестовый адрес', exact=True)).to_be_visible()
@@ -182,15 +189,19 @@ def main():
             expect(calendar.get_by_text('Тестовое утреннее событие', exact=True)).to_have_count(0)
             expect(calendar.get_by_text('Старый снимок календаря', exact=True)).to_have_count(0)
 
-            expect(frame.get_by_text('17:55 мин', exact=True)).to_be_visible()
-            expect(frame.get_by_text('4:29 мин/км', exact=True)).to_be_visible()
-            expect(frame.locator('#latest').get_by_text('7 ч 25 мин', exact=True)).to_be_visible()
+            # Nothing is written down today: the tile shows a dash and the last record below it.
+            for metric, last in [('run', '4 км · 17:55 мин · 4:29 мин/км · 18 нояб.'), ('sleep', '7 ч 25 мин · 0:05 – 7:30 · 18 нояб.')]:
+                tile = frame.locator(f'#latest [data-metric={metric}]')
+                expect(tile.locator('b')).to_have_text('—')
+                expect(tile.locator('p')).to_have_text(last)
             expect(frame.get_by_text('777 кг', exact=True)).to_have_count(0)
             assert main.evaluate('node => node.scrollTop') > 0
             expect(owner.get_by_role('navigation', name='Навигация')).to_be_in_viewport()
             assert frame.locator('html').evaluate('node => node.scrollTop') == 0
-            frame.get_by_role('link', name='Прогресс').click()
-            expect(frame.get_by_role('heading', name='Прогресс')).to_be_in_viewport()
+            main.evaluate('node => node.scrollTo(0, 0)')
+            frame.get_by_role('link', name='Статистика').click()
+            expect(owner).to_have_url(url + '#/s/dashboard/stats')
+            expect(frame.get_by_role('heading', name='Статистика')).to_be_in_viewport()
             assert main.evaluate('node => node.scrollTop') == 0
             frame.get_by_text('Год', exact=True).click()
             graph = frame.locator('#plots section').filter(has_text='Сон · час')
@@ -199,7 +210,8 @@ def main():
             expect(graph.locator('.chart-point-result')).to_be_visible()
             expect(graph.locator('.chart-point-result')).to_contain_text('7 ч 25 мин')
             expect(point).to_have_attribute('aria-pressed', 'true')
-            frame.get_by_role('link', name='Сегодня').click()
+            frame.locator('#progress').get_by_role('link', name='‹ Мой день').click()
+            expect(owner).to_have_url(url + '#/')
             frame.get_by_role('button', name='Выбрать дело на сегодня').click()
             expect(frame.get_by_role('heading', name='Задачи')).to_be_in_viewport()
             frame.get_by_role('button', name='Новая задача').click()
@@ -208,7 +220,7 @@ def main():
             frame.get_by_role('button', name='Закрыть').click()
             with owner.expect_response(lambda response: response.request.method == 'PATCH'):
                 frame.get_by_role('button', name='Взять на сегодня').click()
-            frame.get_by_role('link', name='← Сегодня').click()
+            frame.get_by_role('link', name='‹ Мой день').click()
             expect(frame.get_by_role('button', name='Учебная задача')).to_be_visible()
             owner.screenshot(path=f'/tmp/shatrovy-dashboard-mobile-{engine}-402.png')
             owner.reload()
@@ -253,7 +265,7 @@ def main():
                 else:
                     expect(locator).not_to_be_checked()
             def badge(kind):
-                return frame.locator('#latest article').filter(has=frame.locator(f'[data-open-health="{kind}"]')).get_by_role('img', name='Записано сегодня')
+                return frame.locator(f'#latest [data-metric={kind}]').get_by_role('img', name='Записано сегодня')
             expect(badge('sleep')).to_be_visible()
             for kind in ('weight', 'run', 'food'):
                 expect(badge(kind)).to_have_count(0)
