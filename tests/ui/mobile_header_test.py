@@ -73,6 +73,7 @@ def main():
             page.goto(url + '#/s/deeds')
             board = page.frame_locator('iframe[title="Дела"]')
             expect(board.get_by_role('heading', name='Дела', exact=True)).to_be_visible()
+            expect(board.locator('#summary')).to_have_text('4 в работе · 3 в бэклоге')
             old_viewport = box(main_scroll)
             assert old_viewport['y'] == 62, 'Kanban must begin below just the safe area, not another toolbar'
             # Left padding belongs to the scroll surface, not a clipping

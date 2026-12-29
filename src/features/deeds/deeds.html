@@ -643,7 +643,7 @@ function glyph(k,icon=propertyIcon(k)){if(!Object.hasOwn(icons,icon))icon='text'
 function pill(t,k){const v=get(t,k), f=fields[k];if(v==='')return '';if(k==='status')return '<span class="pill" data-property="status" title="'+esc(f.name)+'"><i class="dot tone'+t.status+'"></i>'+esc(v)+'</span>';const str=f.type==='date'?fmt(v):f.type==='boolean'?f.name:v;return '<span data-property="'+k+'" title="'+esc(f.name)+'" class="pill '+(k==='tag'?'tag':k==='goal'?'goal-pill':k==='due'&&v<relDate()&&t.status!==3?'late':'')+'">'+glyph(k)+esc(str)+'</span>'}
 function render(save=true){const boardX=$('.board')?.scrollLeft;document.documentElement.classList.toggle('dash-theme',screen==='dashboard');document.documentElement.classList.toggle('deeds-theme',screen==='deeds');if(save)persist();const a=list(),v=vs();
  if(screen==='dashboard')reportCalendarTasks();
- $('#summary').textContent=tasks.filter(isActive).length+' открытых · '+tasks.filter(t=>isActive(t)&&t.status===2).length+' в процессе';
+ $('#summary').textContent=tasks.filter(t=>isActive(t)&&t.status!==0).length+' в работе · '+tasks.filter(t=>isActive(t)&&t.status===0).length+' в бэклоге';
  setViewOptions(false);
  const eye=$('#column-eye'),option=$('#column-options'),focused=document.activeElement?.dataset.laneKey,optionY=option.scrollTop;
  eye.hidden=screen!=='deeds'||goalsMode||v.layout!=='board';eye.innerHTML=navIcon('eye');
