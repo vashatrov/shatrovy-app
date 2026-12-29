@@ -1,20 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { readLocal, writeLocal } from './storage'
-import { ACCENTS, describeAppearance, type Accent, type ThemeChoice } from './appearance'
+import { describeAppearance, resolveAccent, resolveTheme, type Accent, type ThemeChoice } from './appearance'
 
 const KEY = 'shatrovy-theme'
 const ACCENT_KEY = 'shatrovy-accent'
 const query = '(prefers-color-scheme: dark)'
 
 export function useTheme() {
-  const [choice, setChoice] = useState<ThemeChoice>(() => {
-    const v = readLocal(KEY)
-    return v === 'light' || v === 'dark' || v === 'warm' ? v : 'system'
-  })
-  const [accent, setAccent] = useState<Accent>(() => {
-    const value = readLocal(ACCENT_KEY)
-    return value && Object.prototype.hasOwnProperty.call(ACCENTS, value) ? value as Accent : 'standard'
-  })
+  const [choice, setChoice] = useState<ThemeChoice>(() => resolveTheme(readLocal(KEY)))
+  const [accent, setAccent] = useState<Accent>(() => resolveAccent(readLocal(ACCENT_KEY)))
   const [systemDark, setSystemDark] = useState(() => window.matchMedia(query).matches)
 
   useEffect(() => {

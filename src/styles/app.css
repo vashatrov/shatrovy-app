@@ -54,7 +54,7 @@ html.sh-page-lock body {
   display: block;
   background: var(--color-canvas);
   color: var(--color-text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
   font-size: 16px;
   line-height: 1.45;
   font-weight: 400;
@@ -116,7 +116,7 @@ html.sh-page-lock body {
 }
 
 /* Типографика */
-#sh-root .sh-page-title { font-size: clamp(32px, 8.6vw, 40px); line-height: 1.12; letter-spacing: -.035em; font-weight: 750; }
+#sh-root .sh-page-title { font-size: 34px; line-height: 1.15; letter-spacing: -.01em; font-weight: 600; }
 #sh-root .sh-section-title { font-size: 21px; line-height: 27px; font-weight: 600; }
 #sh-root .sh-card-title { font-size: 17px; line-height: 23px; font-weight: 600; }
 #sh-root .sh-muted { color: var(--color-text-secondary); }
@@ -150,25 +150,32 @@ html.sh-page-lock body {
   }
   #sh-root .sh-main {
     height: auto; min-height: 0;
-    padding-top: calc(var(--mobile-title-air) + 4px); padding-bottom: var(--space-4);
+    padding-top: calc(var(--mobile-title-air) + 4px);
   }
   /* В «Семью» ведёт нижнее меню. Возврат из архива остаётся ссылкой. */
   #sh-root .sh-main .sh-back[href="#/sections"],
   #sh-root .sh-main .sh-dashboard-back,
   #sh-root .sh-main .sh-film-eyebrow { display: none; }
-  /* Меню стоит в потоке под содержимым: оно никогда не закрывает последнюю строку. */
+  /* Плавающие вкладки LU. Содержимое проходит под ними, но последняя строка
+     всегда выше: место под вкладки держит --nav-space. */
+  #sh-root .sh-shell { --nav-bottom: max(12px, calc(var(--safe-bottom) - 8px)); --nav-space: calc(62px + var(--nav-bottom)); }
+  #sh-root .sh-main { padding-bottom: calc(var(--nav-space) + 24px); }
   #sh-root .sh-bottom-nav {
-    display: flex; gap: 2px; flex: none; padding: 5px;
-    margin: 6px calc(var(--safe-right) + 12px) max(10px, calc(var(--safe-bottom) - 10px)) calc(var(--safe-left) + 12px);
-    min-height: 64px;
-    background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 24px;
+    display: flex; position: absolute; z-index: 5; bottom: var(--nav-bottom); left: 50%; transform: translateX(-50%);
+    max-width: calc(100% - 24px); padding: 4px; border-radius: 31px;
+    background: color-mix(in srgb, var(--ui-card) 86%, transparent);
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+    border: 1px solid var(--color-border); box-shadow: 0 6px 24px rgb(0 0 0 / 10%);
   }
+  #sh-root .sh-bottom-nav:empty { display: none; }
   #sh-root .sh-bottom-nav a {
-    flex: 1; min-width: 0; min-height: 52px; border-radius: 18px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    font-size: 12px; line-height: 16px; font-weight: 600; color: var(--color-text-secondary);
+    flex: 1 1 92px; width: 92px; min-width: 0; height: 52px; border-radius: 26px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    font-size: 11px; line-height: 14px; font-weight: 600; color: var(--color-text);
   }
-  #sh-root .sh-bottom-nav a[aria-current] { background: var(--color-accent); color: var(--color-on-accent); }
+  #sh-root .sh-bottom-nav a[aria-current] { background: var(--ui-soft); }
+  /* У «Дел» и «Журнала здоровья» своя прокрутка внутри, поэтому их область кончается над вкладками. */
+  #sh-root .sh-main:has(.sh-health-page, .sh-deeds-header) { margin-bottom: calc(var(--nav-space) + 8px); padding-bottom: 0; }
   #sh-root .sh-shell:has(.sh-main[data-frame-overlay="true"]) .sh-bottom-nav { visibility: hidden; }
 }
 @media (max-width: 899px) and (pointer: coarse) {
@@ -194,18 +201,6 @@ html.sh-page-lock body {
     background: var(--color-surface);
     border-right: 1px solid var(--color-border);
   }
-  #sh-root .sh-sidebar-title { font-size: 21px; line-height: 27px; font-weight: 600; padding: 0 var(--space-3); }
-  #sh-root .sh-side-link {
-    display: flex; align-items: center; gap: var(--space-3);
-    min-height: 40px; padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-sm);
-    color: var(--color-text);
-  }
-  #sh-root .sh-side-link:hover { background: var(--color-surface-muted); }
-  #sh-root .sh-side-link[aria-current="page"] { background: var(--color-accent-soft); color: var(--color-accent-strong); font-weight: 600; }
-  #sh-root .sh-side-link svg { color: var(--color-text-secondary); }
-  #sh-root .sh-side-link[aria-current="page"] svg { color: inherit; }
-  #sh-root .sh-side-sep { height: 1px; background: var(--color-border); margin: var(--space-2) var(--space-3); }
   #sh-root .sh-main { padding: var(--space-8); }
 }
 
@@ -220,51 +215,83 @@ html.sh-page-lock body {
   display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-3);
   padding: var(--space-4);
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  transition: transform 120ms ease, border-color 120ms ease;
+  transition: transform 120ms ease;
 }
-#sh-root .sh-tile:hover { border-color: var(--color-border-strong); }
 #sh-root .sh-tile:active { transform: scale(0.98); }
 #sh-root .sh-tile-title { font-size: 16px; line-height: 21px; font-weight: 600; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
 #sh-root .sh-tile-icon {
   width: 40px; height: 40px;
   display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 50%;
-  background: var(--color-surface-muted);
-  color: var(--color-text-secondary);
+  border-radius: 12px;
+  background: var(--ui-soft);
+  color: var(--color-text);
 }
 
-/* Семейный экран */
-#sh-root .sh-home { gap: 14px; }
-#sh-root .sh-home-header { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: 2px; }
-#sh-root .sh-home-header > div { min-width: 0; }
-#sh-root .sh-home-header .sh-page-title { font-size: clamp(26px, 7.7vw, 34px); overflow-wrap: anywhere; }
+/* Общие части LU: подпись над карточкой, капсула, вход в раздел */
+#sh-root .sh-block-label { font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--color-text-secondary); }
+#sh-root .sh-block-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 20px; margin: 0 4px 8px; }
+#sh-root .sh-pill {
+  position: relative; align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 12px;
+  border: 0; border-radius: 16px; background: var(--ui-soft); color: var(--color-text); font-size: 15px; font-weight: 600; cursor: pointer;
+}
+#sh-root .sh-pill::after { content: ''; position: absolute; inset: -6px 0; }
 #sh-root .sh-avatar {
-  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
-  background: var(--color-surface-muted); font-weight: 700;
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: var(--ui-soft); font-size: 16px; font-weight: 600;
 }
-#sh-root .sh-card.sh-home-card { padding: 12px 18px 6px; }
-#sh-root .sh-home-card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-#sh-root .sh-home-more { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; font-size: 14px; font-weight: 600; }
-#sh-root .sh-home-card li { border-top: 1px solid var(--color-border); }
+#sh-root .sh-menu-open { cursor: pointer; }
+#sh-root .sh-entries { display: flex; flex-direction: column; gap: var(--space-3); }
+#sh-root .sh-entry { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--radius-lg); background: var(--color-surface); }
+#sh-root .sh-entry-icon { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--ui-soft); }
+#sh-root .sh-entry-text { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13px; line-height: 18px; color: var(--color-text-secondary); }
+#sh-root .sh-entry-text strong { font-size: 17px; line-height: 22px; font-weight: 600; color: var(--color-text); }
+#sh-root .sh-entry > svg { color: var(--color-text-secondary); }
+
+/* Меню: на телефоне во весь экран, на компьютере слева */
+#sh-root .sh-menu-group { margin-top: 18px; }
+#sh-root .sh-menu-group .sh-block-label { margin: 0 4px 8px; }
+#sh-root .sh-menu-link {
+  display: flex; align-items: center; gap: 16px; min-height: 46px; padding: 0 14px;
+  border-radius: 12px; font-size: 20px; line-height: 24px; color: var(--color-text);
+}
+#sh-root .sh-menu-link[aria-current="page"] { background: var(--ui-soft); font-weight: 600; }
+#sh-root .sh-menu { display: none; }
+#sh-root .sh-menu[open] {
+  display: block; position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0;
+  padding: calc(var(--safe-top) + 12px) calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 32px) calc(var(--safe-left) + 16px);
+  overflow-y: auto; overscroll-behavior: contain; background: var(--color-canvas); color: var(--color-text);
+}
+#sh-root .sh-menu-head { display: flex; align-items: center; gap: 10px; }
+#sh-root .sh-menu-head strong { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+#sh-root .sh-menu-head .sh-icon-btn { color: var(--color-text); }
+
+/* Семейный экран */
+#sh-root .sh-home { gap: 28px; }
+#sh-root .sh-home-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+#sh-root .sh-home-date, #sh-root .sh-home-eyebrow { font-size: 15px; line-height: 20px; color: var(--color-text-secondary); }
+#sh-root .sh-home-header .sh-page-title { overflow-wrap: anywhere; }
+#sh-root .sh-card.sh-home-card { padding: 0 16px; }
+#sh-root .sh-home-more { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -12px 0; font-size: 13px; font-weight: 600; }
+#sh-root .sh-home-card > .sh-home-more { width: 100%; margin: 0; font-size: 15px; border-top: 1px solid var(--color-border); }
+#sh-root .sh-home-card li + li { border-top: 1px solid var(--color-border); }
 #sh-root .sh-home-buy {
-  display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 52px; padding: 4px 0;
-  border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 4px 0;
+  border: 0; background: none; color: inherit; font: inherit; font-size: 17px; text-align: left; cursor: pointer;
 }
-#sh-root .sh-home-buy-name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
-#sh-root .sh-home-note { padding: 4px 0 14px; }
-#sh-root .sh-card.sh-home-film { display: flex; align-items: center; gap: 14px; padding: 16px 18px; }
+#sh-root .sh-home-buy-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#sh-root .sh-home-note { padding: 14px 0; font-size: 15px; }
+#sh-root .sh-card.sh-home-film { display: flex; align-items: center; gap: 14px; padding: 16px; }
 #sh-root .sh-home-film-text { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
-#sh-root .sh-home-film > svg { flex: none; }
+#sh-root .sh-home-film > svg { flex: none; color: var(--color-text-secondary); }
 #sh-root .sh-home-poster {
   flex: none; display: grid; place-items: center; width: 52px; height: 66px; overflow: hidden;
-  border-radius: 12px; background: var(--color-surface-muted); color: var(--color-text-secondary);
+  border-radius: 12px; background: var(--ui-soft); color: var(--color-text);
 }
 #sh-root .sh-home-poster img { width: 100%; height: 100%; object-fit: cover; }
 
 /* Список разделов */
-#sh-root .sh-list { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
+#sh-root .sh-list { background: var(--color-surface); border-radius: var(--radius-lg); overflow: hidden; }
 #sh-root .sh-list li + li { border-top: 1px solid var(--color-border); }
 #sh-root .sh-list-row { display: flex; align-items: center; gap: var(--space-3); min-height: 64px; padding: var(--space-3) var(--space-4); }
 #sh-root .sh-list-text { display: flex; flex-direction: column; min-width: 0; }
@@ -272,9 +299,8 @@ html.sh-page-lock body {
 /* Карточки, состояния */
 #sh-root .sh-card {
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: var(--space-6);
+  padding: var(--space-4);
 }
 #sh-root .sh-stack { display: flex; flex-direction: column; gap: var(--space-4); }
 #sh-root .sh-row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
@@ -446,13 +472,13 @@ html.sh-page-lock body {
 #sh-root .sh-item-qty { font-size: 15px; color: var(--color-text-secondary); white-space: nowrap; }
 #sh-root .sh-check { width: 52px; height: 52px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; padding: 0; }
 #sh-root .sh-check-ring {
-  width: 28px; height: 28px; border-radius: 50%;
-  border: 2px solid var(--color-border-strong);
+  width: 24px; height: 24px; flex: none; border-radius: 50%;
+  border: 1.8px solid var(--color-border-strong);
   display: inline-flex; align-items: center; justify-content: center; color: var(--color-on-accent);
   transition: background 120ms ease, border-color 120ms ease;
 }
 #sh-root .sh-check:hover .sh-check-ring { border-color: var(--color-accent); }
-#sh-root .sh-check[aria-pressed="true"] .sh-check-ring { background: var(--color-accent); border-color: var(--color-accent); }
+#sh-root .sh-check[aria-pressed="true"] .sh-check-ring { background: var(--ui-ok); border-color: var(--ui-ok); }
 #sh-root .sh-add-btn { color: var(--color-accent); }
 
 /* Быстрый ввод */
@@ -690,7 +716,6 @@ html.sh-page-lock body {
 /* Список из согласованного макета «Фильмы». */
 #sh-root .sh-films { max-width: 430px; gap: 12px; }
 #sh-root .sh-films .sh-page-header { gap: 8px; margin-bottom: 4px; }
-#sh-root .sh-films .sh-page-title { font-size: 36px; line-height: 1.04; letter-spacing: -.05em; }
 #sh-root .sh-film-eyebrow { width: fit-content; color: var(--color-text-secondary); font-size: 14px; }
 #sh-root .sh-films .sh-film-toolbar { gap: 8px; grid-template-columns: minmax(0, 1fr) 44px; }
 #sh-root .sh-films .sh-film-toolbar:not(:has(.sh-film-add)) { grid-template-columns: minmax(0, 1fr); }
@@ -861,14 +886,16 @@ html.sh-page-lock body {
   --color-text-secondary: var(--ui-muted);
   --color-text-tertiary: var(--ui-muted);
   --color-border: var(--ui-line);
-  --color-border-strong: color-mix(in srgb,var(--ui-muted) 50%,var(--ui-line));
+  --color-border-strong: var(--ui-ring);
   --color-accent: var(--ui-accent);
   --color-accent-strong: color-mix(in srgb,var(--ui-accent) 87%,var(--ui-on));
-  --color-accent-soft: color-mix(in srgb,var(--ui-accent) 14%,var(--ui-card));
+  --color-accent-soft: var(--ui-soft);
+  --color-danger: var(--ui-bad);
+  --color-danger-soft: color-mix(in srgb,var(--ui-bad) 12%,var(--ui-card));
   --color-on-accent: var(--ui-on);
   --color-focus: var(--ui-accent);
   --film-note-surface: var(--ui-field);
-  --radius-lg: 28px;
+  --radius-lg: 18px;
   --radius-sm: 12px;
 }
 #sh-root[data-appearance] .sh-main:has(> .sh-dashboard-page),
@@ -901,45 +928,29 @@ html.sh-page-lock:has(#sh-root[data-appearance] .sh-health-page) body { backgrou
 .sh-reminders-time[data-disabled=true]{opacity:.64;cursor:default}
 
 /* Desktop browser. Mobile uses the existing shell, navigation and safe areas. */
-#sh-root .sh-desktop-toolbar { display: none; }
 @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
   #sh-root .sh-shell {
     --desktop-gutter: clamp(24px, 3.2vw, 44px);
     display: grid;
-    grid-template-columns: clamp(180px, 15.6vw, 224px) minmax(0, 1fr);
-    grid-template-rows: 61px minmax(0, 1fr);
+    grid-template-columns: 248px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
   }
   #sh-root .sh-sidebar {
-    grid-area: 1 / 1 / 3 / 2;
-    width: auto; min-width: 0;
-    padding: 22px 12px 14px;
-    gap: 20px;
-    background: color-mix(in srgb, var(--ui-bg) 62%, var(--ui-card));
+    grid-area: 1 / 1; width: auto; min-width: 0; gap: 0; padding: 20px 12px; background: var(--ui-bg); scrollbar-width: none;
   }
-  #sh-root .sh-sidebar-title {
-    display: flex; align-items: center; gap: 10px;
-    padding-inline: 8px; font-size: 20px; font-weight: 720; letter-spacing: -.04em;
-  }
-  #sh-root .sh-sidebar-mark { border-radius: 8px; }
-  #sh-root .sh-sidebar .sh-side-link { min-height: 41px; gap: 9px; font-size: 14px; padding-inline: 10px; }
-  #sh-root .sh-side-label {
-    padding: 14px 10px 4px; font-size: 11px; font-weight: 650;
-    letter-spacing: .08em; color: var(--color-text-secondary); text-transform: uppercase;
-  }
-  #sh-root .sh-side-more { margin-top: 6px; }
-  #sh-root .sh-side-more summary { cursor: pointer; display: list-item; color: var(--color-text-secondary); }
-  #sh-root .sh-side-more .sh-side-link:not(summary) { margin-inline-start: 7px; }
-  #sh-root .sh-desktop-profile { margin-top: auto; }
-  #sh-root .sh-desktop-toolbar {
-    grid-area: 1 / 2 / 2 / 3;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0 var(--desktop-gutter); gap: 14px;
-    border-bottom: 1px solid var(--color-border); background: var(--ui-bg);
-  }
-  #sh-root .sh-desktop-path { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--color-text-secondary); }
-  #sh-root .sh-desktop-path strong { color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #sh-root .sh-desktop-toolbar kbd { color: var(--color-text-secondary); font-size: 11px; padding-left: 5px; }
-  #sh-root .sh-shell > .sh-main { grid-area: 2 / 2 / 3 / 3; min-width: 0; min-height: 0; padding: 28px var(--desktop-gutter) 36px; }
+  #sh-root .sh-sidebar-owner { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
+  #sh-root .sh-sidebar-owner strong { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+  #sh-root .sh-sidebar .sh-menu-link { min-height: 38px; gap: 12px; font-size: 16px; line-height: 20px; }
+  #sh-root .sh-sidebar .sh-menu-link:not([aria-current]):hover { background: var(--ui-field); }
+  #sh-root .sh-side-more { margin-top: 18px; }
+  #sh-root .sh-side-more summary { display: list-item; padding-block: 9px; color: var(--color-text-secondary); cursor: pointer; }
+  #sh-root .sh-side-search { margin-top: auto; flex: none; }
+  #sh-root .sh-side-search kbd { margin-left: auto; color: var(--color-text-secondary); font: inherit; font-size: 12px; }
+  #sh-root .sh-menu-open { display: none; }
+  #sh-root .sh-home-bar { margin-bottom: 2px; }
+  #sh-root .sh-home-bar:not(:has(.sh-home-date)) { display: none; }
+  #sh-root .sh-home { max-width: 720px; }
+  #sh-root .sh-shell > .sh-main { grid-area: 1 / 2; min-width: 0; min-height: 0; padding: 28px var(--desktop-gutter) 36px; }
   #sh-root .sh-shell > .sh-main:has(> .sh-dashboard-page) { padding: 23px 0 28px; }
   #sh-root .sh-shell > .sh-main:has(> .sh-health-page) { padding: 0; overflow: hidden; }
   #sh-root .sh-health-page, #sh-root .sh-health-frame { height: 100%; min-height: 0; }
@@ -948,7 +959,6 @@ html.sh-page-lock:has(#sh-root[data-appearance] .sh-health-page) body { backgrou
   #sh-root .sh-dashboard-back, #sh-root .sh-main > .sh-page > .sh-back:is([href="#/"],[href="#/sections"]) { display: none; }
   #sh-root .sh-dashboard-page:has(> iframe[title="Мой дашборд"]) > .sh-dashboard-header { display: none; }
   #sh-root .sh-page { max-width: 1382px; }
-  #sh-root .sh-page-title { font-size: clamp(38px, 4vw, 48px); letter-spacing: -.055em; }
   #sh-root .sh-page-header { margin-bottom: 4px; }
   #sh-root .sh-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 212px), 1fr)); gap: 14px; }
   #sh-root .sh-tile { min-height: 105px; }
@@ -968,7 +978,7 @@ html.sh-page-lock:has(#sh-root[data-appearance] .sh-health-page) body { backgrou
   #sh-root .sh-shopping-rows { display: flex; flex-direction: column; gap: var(--space-4); grid-area: 1 / 1; min-width: 0; }
   #sh-root .sh-shopping-layout > .sh-quick {
     grid-area: 1 / 2; align-self: start;
-    background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 28px; padding: 18px;
+    background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 18px; padding: 18px;
   }
 }
 

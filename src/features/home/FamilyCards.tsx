@@ -19,11 +19,12 @@ function ShoppingCard({ householdId }: { householdId: string }) {
   const actions = useProductActions(householdId, data)
   const rest = data.active.length - SHOWN
   return (
-    <section className="sh-card sh-home-card" aria-labelledby="sh-home-shopping">
-      <div className="sh-home-card-head">
-        <h2 id="sh-home-shopping" className="sh-card-title">Купить {data.active.length > 0 && <span className="sh-muted">{data.active.length}</span>}</h2>
-        <a className="sh-home-more" href={href('/s/products')}>Весь список <ChevronRight size={16} aria-hidden="true" /></a>
+    <section aria-labelledby="sh-home-shopping">
+      <div className="sh-block-head">
+        <h2 id="sh-home-shopping" className="sh-block-label">Купить{data.active.length > 0 && ` · ${data.active.length}`}</h2>
+        <a className="sh-home-more" href={href('/s/products')}>Весь список <ChevronRight size={14} aria-hidden="true" /></a>
       </div>
+      <div className="sh-card sh-home-card">
       {data.status === 'loading' && <div className="sh-spinner sh-spinner-inline" role="status" aria-label="Загрузка покупок" />}
       {data.status === 'error' && <p className="sh-home-note">Не удалось загрузить покупки. <button type="button" className="sh-link" onClick={() => void data.reload()}>Повторить</button></p>}
       {data.status === 'ready' && data.active.length === 0 && <p className="sh-home-note sh-muted">Всё куплено.</p>}
@@ -41,6 +42,7 @@ function ShoppingCard({ householdId }: { householdId: string }) {
         })}
       </ul>}
       {rest > 0 && <a className="sh-home-more" href={href('/s/products')}>Ещё {rest}</a>}
+      </div>
       {actions.dupDialog}
     </section>
   )

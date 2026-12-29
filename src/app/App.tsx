@@ -15,6 +15,7 @@ import { NotFoundPage } from '../features/section/NotFoundPage'
 import { SearchPage } from '../features/search/SearchPage'
 import { ToastProvider } from '../components/Toast'
 import { ProfilePage } from '../features/profile/ProfilePage'
+import { AppearancePage } from '../features/profile/AppearancePage'
 
 const Pilot = lazy(() => import('../features/deeds/Pilot').then(module => ({ default: module.Pilot })))
 
@@ -65,7 +66,8 @@ function FamilyApp({ family, route, theme, layout }: {
   family: Family; route: Route; theme: ReturnType<typeof useTheme>; layout: LoadingLayout
 }) {
   const access = usePersonalAccess(family.me.userId)
-  const dashboard = <DashboardPage userId={family.me.userId} name={family.me.displayName} appearance={theme.appearance} />
+  const dashboard = <DashboardPage userId={family.me.userId} name={family.me.displayName} appearance={theme.appearance}
+    view={route.name === 'section' && route.sub === 'stats' ? 'stats' : 'day'} />
   let page
   switch (route.name) {
     case 'home':
@@ -73,16 +75,18 @@ function FamilyApp({ family, route, theme, layout }: {
       break
     case 'family': page = <HomePage family={family} access={access} />; break
     case 'search': page = <SearchPage />; break
-    case 'profile': page = <ProfilePage family={family} theme={theme.choice} onTheme={theme.setChoice} appearance={theme.appearance.palette} accent={theme.accent} onAccent={theme.setAccent} />; break
+    case 'profile': page = <ProfilePage family={family} />; break
+    case 'appearance': page = <AppearancePage theme={theme.choice} onTheme={theme.setChoice} appearance={theme.appearance.palette} accent={theme.accent} onAccent={theme.setAccent} />; break
     case 'section':
-      if (route.key === 'dashboard' && !route.sub) {
+      if (route.key === 'dashboard' && (!route.sub || route.sub === 'stats')) {
         page = dashboard
       } else if (route.key === 'health' && (!route.sub || ['food', 'weight', 'sleep', 'run'].includes(route.sub))) {
         page = <HealthPage key={family.me.userId} userId={family.me.userId} journal={route.sub} appearance={theme.appearance} />
-      } else if (route.key === 'deeds' && (!route.sub || /^card_[1-9]\d{0,15}$/.test(route.sub))) {
-        const target = route.sub ? Number(route.sub.slice(5)) : undefined
+      } else if (route.key === 'deeds' && (!route.sub || route.sub === 'goals' || /^card_[1-9]\d{0,15}$/.test(route.sub))) {
+        const goals = route.sub === 'goals'
+        const target = route.sub && !goals ? Number(route.sub.slice(5)) : undefined
         page = target !== undefined && !Number.isSafeInteger(target) ? <NotFoundPage /> :
-          <Pilot key={family.me.userId + ':' + (target ?? '')} userId={family.me.userId} appearance={theme.appearance} mode="deeds" targetTask={target} />
+          <Pilot key={family.me.userId + ':' + (goals ? 'goals' : target ?? '')} userId={family.me.userId} appearance={theme.appearance} mode="deeds" targetTask={target} goals={goals} />
       } else if (route.key === 'products') {
         page = <ProductsPage family={family} sub={route.sub} />
       } else if (route.key === 'storage' && (!route.sub || route.sub === 'places' || route.sub === 'archive')) {
@@ -97,7 +101,7 @@ function FamilyApp({ family, route, theme, layout }: {
   }
   return (
     <ToastProvider>
-      <Shell route={route} householdName={family.householdName} access={access}>
+      <Shell route={route} name={family.me.displayName} access={access}>
         <SectionLoadBoundary routeKey={route.name === 'section' ? route.key : route.name}>
           <Suspense fallback={<FullLoading layout={layout} />}>{page}</Suspense>
         </SectionLoadBoundary>

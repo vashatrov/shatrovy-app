@@ -27,7 +27,7 @@ function pretty(k: string, value: unknown): string {
   return value == null?'Пусто':JSON.stringify(value,null,2)
 }
 type EmbeddedDashboard = { mount: (html: string, init: object, port: MessagePort) => void; height: (height: number) => void; overlay: (open: boolean) => void; access: (status: 'enabled' | 'off' | 'error') => void }
-export function Pilot({userId,appearance,mode,embedded,targetTask}: {userId:string;appearance:Appearance;mode:Mode;embedded?:EmbeddedDashboard;targetTask?:number}) {
+export function Pilot({userId,appearance,mode,embedded,targetTask,goals}: {userId:string;appearance:Appearance;mode:Mode;embedded?:EmbeddedDashboard;targetTask?:number;goals?:boolean}) {
   const [row,setRow] = useState<Row|null|undefined>()
   const [attempt,setAttempt] = useState(0)
   const [overlay,setOverlay] = useState(false)
@@ -153,7 +153,7 @@ export function Pilot({userId,appearance,mode,embedded,targetTask}: {userId:stri
       }
     }
     setOverlay(false)
-    const init={type:'shatrovy:deeds:init',state:row.state,mode,appearance:appearanceRef.current,targetTask,desktop:desktopLayout()}
+    const init={type:'shatrovy:deeds:init',state:row.state,mode,appearance:appearanceRef.current,targetTask,goals:goals===true,desktop:desktopLayout()}
     if(embedded)embedded.mount(template,init,channel.port2)
     else target?.postMessage(init,'*',[channel.port2])
   }
@@ -171,7 +171,7 @@ export function Pilot({userId,appearance,mode,embedded,targetTask}: {userId:stri
   if(row===null)return mode==='deeds'?<NotFoundPage/>:null
   return <section className={embedded?undefined:"sh-dashboard-page"} aria-label="Приватный пилот задач">
     {!embedded&&(mode==='deeds'
-      ? <header className="sh-dashboard-header sh-deeds-header"><a className="sh-dashboard-back" href={href('/')}>← Разделы</a><a href={href('/s/dashboard')}>Мой дашборд →</a></header>
+      ? <header className="sh-dashboard-header sh-deeds-header"><a className="sh-dashboard-back" href={href('/')}>← Разделы</a><a href={href('/')}>Мой день →</a></header>
       : <header className="sh-dashboard-header"><p className="sh-muted">Приватный пилот · тестовые задачи</p><a href={href('/s/deeds')}>Открыть доску →</a></header>)}
     {retry&&<p role="alert">Изменения ещё не сохранены. <button type="button" onClick={retry}>Повторить сохранение</button></p>}
     {!embedded&&<iframe ref={frame} className="sh-dashboard-frame" width="100%" height={height} sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" srcDoc={template} title={mode==='deeds'?'Дела':'Сделать сегодня · пилот'} onLoad={initialize}/>}

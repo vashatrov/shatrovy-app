@@ -1,17 +1,18 @@
 import { lazy, Suspense, useState } from 'react'
-import { ChevronDown, ChevronUp, ClipboardList } from 'lucide-react'
+import { ChevronDown, ChevronUp, SquareKanban } from 'lucide-react'
 import type { Family } from '../../app/useFamily'
+import { MenuButton } from '../../components/Menu'
 import type { PersonalAccess } from '../../lib/access'
 import { SECTIONS, type Section } from '../../lib/sections'
 import { href } from '../../lib/router'
 
-// Карточки тянут код «Продуктов» и «Фильмов», поэтому грузятся отдельно от ядра.
+// Карточки тянут код «Продуктов», «Фильмов» и «Хранения», поэтому грузятся отдельно от ядра.
 const FamilyCards = lazy(() => import('./FamilyCards').then(module => ({ default: module.FamilyCards })))
+const FamilyEntries = lazy(() => import('./FamilyEntries').then(module => ({ default: module.FamilyEntries })))
 
 const primaryKeys = new Set(['products', 'films', 'storage'])
 const otherSections = SECTIONS.filter((section) => !primaryKeys.has(section.key))
-const tiles = SECTIONS.filter((section) => section.key === 'films' || section.key === 'storage')
-const deeds = { key: 'deeds', title: 'Дела', icon: ClipboardList }
+const deeds = { key: 'deeds', title: 'Дела', icon: SquareKanban }
 
 const shortDate = () => {
   const text = new Intl.DateTimeFormat('ru', { timeZone: 'Europe/Moscow', weekday: 'short', day: 'numeric', month: 'long' }).format(new Date())
@@ -33,32 +34,31 @@ function SectionGrid({ sections }: { sections: (Pick<Section, 'title' | 'icon'> 
   )
 }
 
-/** Семейный экран. Для того, у кого нет личного дашборда, он же первый экран. */
+/** «Семья» с входами в разделы. Для того, у кого нет личного дня, это первый экран с покупками и фильмом. */
 export function HomePage({ family, access }: { family: Family; access: PersonalAccess }) {
   const [showOther, setShowOther] = useState(false)
   const DisclosureIcon = showOther ? ChevronUp : ChevronDown
   const name = family.me.displayName
-  // У владельца дашборда внизу личные разделы, поэтому семейные открываются отсюда.
-  const extra = access.journal ? tiles : access.deeds ? [deeds] : []
 
   return (
     <div className="sh-page sh-home">
-      <header className="sh-page-header sh-home-header">
-        <div>
-          <p className="sh-muted sh-small">{access.journal ? family.householdName : shortDate()}</p>
-          <h1 className="sh-page-title">{access.journal ? 'Семья' : `Привет, ${name}!`}</h1>
+      <header className="sh-home-header">
+        <div className="sh-home-bar">
+          <MenuButton name={name} />
+          {!access.journal && <p className="sh-home-date">{shortDate()}</p>}
         </div>
-        <a className="sh-avatar" href={href('/profile')} aria-label="Профиль">{name.trim().charAt(0).toUpperCase()}</a>
+        {access.journal && <p className="sh-home-eyebrow">Общее пространство</p>}
+        <h1 className="sh-page-title">{access.journal ? 'Семья' : `Привет, ${name}!`}</h1>
       </header>
       <Suspense fallback={<div className="sh-spinner sh-spinner-inline" role="status" aria-label="Загрузка" />}>
-        <FamilyCards family={family} />
+        {access.journal ? <FamilyEntries family={family} /> : <FamilyCards family={family} />}
       </Suspense>
-      {extra.length > 0 && <SectionGrid sections={extra} />}
+      {!access.journal && access.deeds && <SectionGrid sections={[deeds]} />}
       <div className="sh-stack">
-        <button type="button" className="sh-btn sh-btn-secondary" aria-expanded={showOther}
+        <button type="button" className="sh-pill" aria-expanded={showOther}
           aria-controls="sh-other-sections" onClick={() => setShowOther((visible) => !visible)}>
           {showOther ? 'Скрыть остальные разделы' : 'Все разделы'}
-          <DisclosureIcon aria-hidden="true" size={18} />
+          <DisclosureIcon aria-hidden="true" size={16} />
         </button>
         <div id="sh-other-sections" hidden={!showOther}>
           {showOther && <SectionGrid sections={otherSections} />}

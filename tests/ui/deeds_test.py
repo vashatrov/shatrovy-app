@@ -7,7 +7,7 @@ import re
 import threading
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
-from dashboard_test import OWNER, PARTNER, login, mock
+from dashboard_test import OWNER, PARTNER, login, mock, open_section
 
 def pilot_mock(page, user, pilot, dashboard=None):
     mock(page,user,dashboard if dashboard is not None else {'state':{},'revision':0})
@@ -33,7 +33,7 @@ def custom_fields_survive_reload(phone, url):
     state = {'state': {}, 'revision': 0}
     pilot_mock(phone, OWNER, state)
     login(phone, url)
-    phone.get_by_role('link', name='Дела', exact=True).tap()
+    open_section(phone, 'Дела')
     board = phone.frame_locator('iframe[title="Дела"]')
     card = board.locator('[data-drag-task="1"]')
     saved = []
@@ -65,7 +65,7 @@ def archive_and_cancellation_are_distinct(phone, url):
     state = {'state': {}, 'revision': 0}
     pilot_mock(phone, OWNER, state)
     login(phone, url)
-    phone.get_by_role('link', name='Дела', exact=True).tap()
+    open_section(phone, 'Дела')
     board = phone.frame_locator('iframe[title="Дела"]')
     task = board.locator('[data-drag-task="7"]')
     task.locator('[data-act=plan]').tap()
@@ -196,7 +196,7 @@ def quick_today(page, url):
             const a = button.getBoundingClientRect(), b = button.querySelector('svg').getBoundingClientRect();
             return [a.width, a.height, Math.abs(a.x+a.width/2-b.x-b.width/2), Math.abs(a.y+a.height/2-b.y-b.height/2)];
         }''', theme)
-        assert offsets[0:2] == [44, 44] and max(offsets[2:]) < 1, (theme, offsets)
+        assert offsets[0] > 300 and offsets[1] >= 44 and offsets[3] < 1, (theme, offsets)
     form = dash.get_by_role('form', name='Новое дело на сегодня')
     expect(form.get_by_label('Название')).to_be_focused()
     expect(dash.locator('#panel[open]')).to_have_count(0)
@@ -318,6 +318,8 @@ def quick_today(page, url):
     page.goto(url+'#/s/dashboard')
     page.reload()
     expect(dash.get_by_text('Тестовое дело с параметрами', exact=True)).to_have_count(1)
+    scroll_to(card.locator('[data-act=dashsteps]'))
+    card.locator('[data-act=dashsteps]').click()
     edit = card.get_by_role('button', name='Редактировать шаг: Уточнённый шаг', exact=True)
     scroll_to(edit)
     edit.click()
@@ -341,7 +343,7 @@ def full_task_step_editing(page, url):
     pilot_mock(page, OWNER, state)
     login(page, url)
     page.set_default_timeout(7000)
-    page.get_by_role('link', name='Дела', exact=True).click()
+    open_section(page, 'Дела')
     board=page.frame_locator('iframe[title="Дела"]')
     card=board.locator('[data-drag-task="7"]')
     panel=board.locator('#panel')
@@ -400,6 +402,10 @@ def full_task_step_editing(page, url):
     page.reload()
     dash=page.frame_locator('iframe[title="Мой дашборд"]').frame_locator('iframe[title="Дела на сегодня"]')
     shared=dash.locator('[data-dash-card="7"]')
+    toggle=shared.locator('[data-act=dashsteps]')
+    expect(toggle).to_have_attribute('aria-expanded','false')
+    page.locator('.sh-main').evaluate('(m,y) => m.scrollTop += y-250',toggle.bounding_box()['y'])
+    toggle.click()
     expect(shared.locator('[data-step="101"]')).to_contain_text('Уточнить план урока')
     expect(shared.locator('[data-toggle-step="101"]')).to_be_checked()
     expect(shared.locator('[data-step="102"]')).to_have_count(0)
@@ -677,7 +683,7 @@ def main():
                 page.on('pageerror',lambda error:errors.append(str(error)))
                 pilot_mock(page,OWNER,state)
                 login(page,url)
-            mac.get_by_role('link',name='Раздел: Дела',exact=True).click()
+            mac.get_by_role('link',name='Дела',exact=True).click()
             board=mac.frame_locator('iframe[title="Дела"]')
             expect(board.get_by_role('heading',name='Дела',exact=True)).to_be_visible()
             menu=board.get_by_role('button',name='Настройки вида')
@@ -699,9 +705,9 @@ def main():
             dash=home.frame_locator('iframe[title="Дела на сегодня"]')
             expect(home.get_by_role('heading',name='Календарь')).to_be_attached()
             expect(home.locator('.day-plan')).to_be_hidden()
-            expect(home.get_by_role('link',name='Старый список задач')).to_be_attached()
+            expect(home.locator('#deeds-legacy')).to_be_attached()
             # «Мой день» is the first screen now, so it was loaded before the plan changed elsewhere.
-            expect(dash.get_by_role('heading',name='Дела на сегодня 2')).to_be_visible(timeout=15000)
+            expect(dash.locator('.lu-progress')).to_contain_text('0 из 2 выполнено',timeout=15000)
             # Set different properties through autosaving editors in separate views.
             row.locator('[data-act=task]').click()
             board.locator('[data-task-field=due]').click()
@@ -713,7 +719,9 @@ def main():
             card.locator('[data-act=dashexpand]').click()
             # The full board editor and dashboard chips share the same saved properties.
             expect(card.locator('[data-key=due]')).to_contain_text('19',timeout=15000)
-            dash.get_by_role('button',name='Поля карточек дашборда').click()
+            phone.locator('.sh-main').evaluate('(main) => main.scrollTop=0')
+            home.get_by_role('link',name='Настроить день').click()
+            home.get_by_role('button',name='Поля карточек дел').click()
             expect(dash.locator('#paneltitle')).to_have_text('Поля карточек дашборда')
             dash.get_by_role('button',name='Закрыть',exact=True).click()
             def reveal(locator):
@@ -747,6 +755,7 @@ def main():
                 phone.locator('.sh-main').evaluate('(main) => main.scrollTop=0')
                 phone.screenshot(path=screenshot)
             phone.locator('.sh-main').evaluate('(main) => main.scrollTop=0')
+            home.get_by_role('link',name='Настроить день').click()
             legacy=home.get_by_role('link',name='Старый список задач')
             reveal(legacy)
             legacy.click()
