@@ -110,14 +110,14 @@ def desktop(browser, url):
     expect(wrap.locator('tbody tr')).to_have_count(3)
     page.locator('.sh-desktop-toolbar').get_by_role('link',name='Поиск по приложению').click()
     expect(page.get_by_role('heading',name='Поиск',exact=True)).to_be_visible()
-    sidebar.get_by_role('link',name='Разделы',exact=True).click()
+    sidebar.get_by_role('link',name='Семья',exact=True).click()
     page.keyboard.press('Control+k')
     expect(page.get_by_role('heading',name='Поиск',exact=True)).to_be_visible()
 
     # Real narrow viewport uses unchanged mobile controls and hides desktop-only UI.
     page.set_viewport_size({'width':390,'height':844})
     expect(page.locator('.sh-desktop-toolbar')).to_be_hidden()
-    expect(page.get_by_role('button',name='Меню')).to_be_visible()
+    expect(page.get_by_role('navigation',name='Навигация')).to_be_visible()
     assert not errors,errors
 
     partner=browser.new_page(viewport={'width':1360,'height':920})

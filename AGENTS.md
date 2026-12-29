@@ -9,7 +9,7 @@
 | Экран | Точка входа | По необходимости |
 | --- | --- | --- |
 | Вход и сброс пароля | `src/features/auth/LoginPage.tsx` | `ResetRequest.tsx`, `NewPasswordPage.tsx`, `src/lib/recovery.ts`, `src/app/useFamily.ts`, `src/components/Feedback.tsx` |
-| Главная и разделы | `src/features/home/HomePage.tsx` | `src/components/Shell.tsx` |
+| Главная, «Семья» и нижнее меню | `src/features/home/HomePage.tsx` | `FamilyCards.tsx` (покупки и фильм), `src/components/Shell.tsx` (меню), `src/lib/access.ts` (кому открыты личные разделы). `/` у владельца открывает «Мой день», у остальных семейную главную; `/sections` всегда семейный экран |
 | Дела · приватный пилот | `src/features/deeds/Pilot.tsx` | `deeds.html`, `merge.ts`, RLS `private_deeds_pilots`; не копирует старые задачи и Notion |
 | Мой дашборд | `src/features/dashboard/DashboardPage.tsx` | `dashboard.html`, `src/features/home/HomePage.tsx`, RLS `private_dashboards`, `src/features/health/journal.ts`, `supabase/functions/dashboard-calendar` |
 | Здоровье | `src/features/health/HealthPage.tsx` | `health.html`, `src/features/health/journal.ts`, RLS `private_health_entries`; запись в личный журнал, дашборд читает его без Notion |

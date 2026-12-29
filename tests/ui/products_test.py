@@ -141,7 +141,7 @@ def mock(page, fake):
 
 def login(pg):
     pg.goto(BASE); pg.get_by_label('Email').fill('v@test.invalid'); pg.get_by_label('Пароль').fill('right')
-    pg.get_by_role('button', name='Войти').click(); pg.locator('#sh-root .sh-tile').first.wait_for(timeout=8000)
+    pg.get_by_role('button', name='Войти').click(); pg.locator('#sh-root .sh-home').wait_for(timeout=8000)
 
 def active_names(pg):
     return pg.locator('#sh-root .sh-check').evaluate_all("els => els.map(e => e.getAttribute('aria-label'))")
@@ -338,6 +338,10 @@ with sync_playwright() as p:
     pg.get_by_role('button', name='Изменить Молоко').click(); pg.get_by_role('dialog').wait_for()
     pg.keyboard.press('Escape'); pg.get_by_role('dialog').wait_for(state='detached', timeout=3000)
     check('Esc закрывает панель', True)
+    pg.goto(BASE + '#/')
+    buy = pg.locator('.sh-home').get_by_role('button', name='Отметить Молоко купленным')
+    buy.click(); buy.wait_for(state='detached', timeout=5000)
+    check('покупка в одно касание с главной', any(r['name_snapshot'] == 'Молоко' and r['state'] == 'purchased' for r in fake.items.values()))
     ctx.close()
     check('нет JS-ошибок на странице', not errors, errors[:3])
     b.close()

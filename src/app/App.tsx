@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
-import { useFamily } from './useFamily'
-import { useRoute } from '../lib/router'
+import { useFamily, type Family } from './useFamily'
+import { useRoute, type Route } from '../lib/router'
+import { usePersonalAccess } from '../lib/access'
 import { useTheme } from '../lib/theme'
 import { applyAppearance } from '../lib/appearance'
 import type { Recovery } from '../lib/recovery'
@@ -32,7 +33,7 @@ export function App({ root, initialRecovery }: { root: HTMLElement; initialRecov
   const { state, retry } = useFamily()
   const route = useRoute()
   const theme = useTheme()
-  const layout: LoadingLayout = route.name === 'home' ? 'tiles' :
+  const layout: LoadingLayout = 
     route.name === 'section' && route.key === 'deeds' ? 'board' :
     route.name === 'section' && (route.key === 'health' || route.key === 'dashboard') ? route.key : 'list'
 
@@ -57,15 +58,25 @@ export function App({ root, initialRecovery }: { root: HTMLElement; initialRecov
   if (state.status === 'error') return <FullError message={state.message} onRetry={() => void retry()} />
   if (state.status === 'noAccess') return <NoAccess email={state.email} />
 
-  const { family } = state
+  return <FamilyApp key={state.family.me.userId} family={state.family} route={route} theme={theme} layout={layout} />
+}
+
+function FamilyApp({ family, route, theme, layout }: {
+  family: Family; route: Route; theme: ReturnType<typeof useTheme>; layout: LoadingLayout
+}) {
+  const access = usePersonalAccess(family.me.userId)
+  const dashboard = <DashboardPage userId={family.me.userId} name={family.me.displayName} appearance={theme.appearance} />
   let page
   switch (route.name) {
-    case 'home': page = <HomePage householdName={family.householdName} myName={family.me.displayName} userId={family.me.userId} />; break
+    case 'home':
+      page = !access.ready ? <FullLoading layout="list" /> : access.journal ? dashboard : <HomePage family={family} access={access} />
+      break
+    case 'family': page = <HomePage family={family} access={access} />; break
     case 'search': page = <SearchPage />; break
     case 'profile': page = <ProfilePage family={family} theme={theme.choice} onTheme={theme.setChoice} appearance={theme.appearance.palette} accent={theme.accent} onAccent={theme.setAccent} />; break
     case 'section':
       if (route.key === 'dashboard' && !route.sub) {
-        page = <DashboardPage key={family.me.userId} userId={family.me.userId} name={family.me.displayName} appearance={theme.appearance} />
+        page = dashboard
       } else if (route.key === 'health' && (!route.sub || ['food', 'weight', 'sleep', 'run'].includes(route.sub))) {
         page = <HealthPage key={family.me.userId} userId={family.me.userId} journal={route.sub} appearance={theme.appearance} />
       } else if (route.key === 'deeds' && (!route.sub || /^card_[1-9]\d{0,15}$/.test(route.sub))) {
@@ -86,7 +97,7 @@ export function App({ root, initialRecovery }: { root: HTMLElement; initialRecov
   }
   return (
     <ToastProvider>
-      <Shell route={route} householdName={family.householdName} userId={family.me.userId}>
+      <Shell route={route} householdName={family.householdName} access={access}>
         <SectionLoadBoundary routeKey={route.name === 'section' ? route.key : route.name}>
           <Suspense fallback={<FullLoading layout={layout} />}>{page}</Suspense>
         </SectionLoadBoundary>
@@ -94,6 +105,7 @@ export function App({ root, initialRecovery }: { root: HTMLElement; initialRecov
     </ToastProvider>
   )
 }
+
 
 // A tab kept open across a deployment can reference an old chunk. Never reload
 // automatically (the user may have pending work in a different section).

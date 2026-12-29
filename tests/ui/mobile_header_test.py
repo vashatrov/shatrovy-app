@@ -1,4 +1,4 @@
-"""Mobile menu shares an existing title row, never a second blank strip."""
+"""Bottom navigation sits under the content; titles stay below the system inset."""
 import functools
 import http.server
 import os
@@ -32,26 +32,25 @@ def main():
             page.add_init_script("Object.defineProperty(navigator, 'standalone', {value: true})")
             pilot_mock(page, OWNER, {'state': {}, 'revision': 0})
             login(page, url)
-            menu = page.get_by_role('button', name='Меню')
+            nav = page.get_by_role('navigation', name='Навигация')
             main_scroll = page.locator('.sh-main')
-            title = page.get_by_role('heading', name='Шатровы', exact=True)
-            assert box(main_scroll)['y'] == 62, 'The non-scrolling system inset must be outside main'
-            assert 76 <= box(menu)['y'] <= 82, 'Menu must respect the system inset and new title spacing'
-            assert box(title)['y'] <= box(menu)['y'] + box(menu)['height']
-            assert box(title)['y'] >= box(main_scroll)['y'] + 16
-            assert main_scroll.evaluate("el => getComputedStyle(el.parentElement).backdropFilter") == 'none'
+            def content_ends_above_nav():
+                assert box(main_scroll)['y'] == 62, 'The system inset must be outside main'
+                assert box(main_scroll)['y'] + box(main_scroll)['height'] <= box(nav)['y'], 'Nav must not cover content'
+                assert box(nav)['y'] + box(nav)['height'] <= 874 - 10
+            assert [x.strip() for x in nav.get_by_role('link').all_text_contents()] == ['Мой день', 'Дела', 'Здоровье', 'Семья']
+            content_ends_above_nav()
+            # The bar lies below the emulated 812 px viewport; a real click would scroll the document.
+            nav.get_by_role('link', name='Семья').dispatch_event('click')
+            title = page.get_by_role('heading', name='Семья', exact=True)
+            expect(title).to_be_visible()
+            assert box(title)['y'] >= 76, box(title)
+            content_ends_above_nav()
             page.goto(url + '#/s/products')
             products = page.get_by_role('heading', name='Продукты', exact=True)
             expect(products).to_be_visible()
-            assert box(main_scroll)['y'] == 62 and box(products)['y'] >= 78
-            page.goto(url + '#/')
-            expect(title).to_be_visible()
-            menu.click()
-            nav = page.get_by_role('navigation', name='Навигация')
-            expect(nav).to_be_visible()
-            nav.get_by_role('link', name='Поиск').click()
-            expect(page.get_by_role('heading', name='Поиск', exact=True)).to_be_visible()
-            assert box(main_scroll)['y'] == 62, 'Search scrollport must stop below the status area'
+            assert box(products)['y'] >= 78
+            expect(nav.get_by_role('link', name='Семья')).to_have_attribute('aria-current', 'page')
 
             page.goto(url + '#/s/health')
             frame = page.frame_locator('iframe[title="Здоровье"]')
@@ -59,16 +58,14 @@ def main():
             add = frame.get_by_role('button', name='Добавить запись', exact=True)
             expect(heading).to_be_visible()
             assert box(main_scroll)['y'] == 62, 'Health scrollport must stop below the status area'
-            hb, ab, mb = map(box, (heading, add, menu))
-            assert abs(ab['y'] - mb['y']) <= 2, (ab, mb)
-            assert hb['x'] + hb['width'] <= ab['x'] and ab['x'] + ab['width'] + 7 <= mb['x'], (hb, ab, mb)
-            assert mb['y'] >= 62 and ab['y'] >= 62, 'Both buttons must be below the status area'
+            hb, ab = map(box, (heading, add))
+            assert hb['x'] + hb['width'] <= ab['x'] and ab['y'] >= 62, (hb, ab)
+            assert 402 - ab['x'] - ab['width'] <= 24, 'No empty slot of the removed menu button'
             add.click()
             expect(frame.get_by_role('heading', name='Что записать?')).to_be_visible()
             frame.get_by_role('button', name='Закрыть новую запись').click()
-            menu.click()
-            expect(nav).to_be_visible()
-            print('PASS: shared compact title row, retained standalone safe area, independent Health + and navigation menu')
+            content_ends_above_nav()
+            print('PASS: bottom navigation, retained standalone safe area, Health +')
 
             page.goto(url + '#/s/deeds')
             board = page.frame_locator('iframe[title="Дела"]')
@@ -103,17 +100,14 @@ def main():
             assert scrollport.evaluate('el => { el.style.scrollSnapType = "none"; el.scrollLeft = 128; return el.scrollLeft }') >= 120
             assert box(lane)['x'] < 0 and abs(box(scrollport)['x']) <= 1
             scrollport.evaluate('el => { el.scrollLeft = 0; el.style.removeProperty("scroll-snap-type"); }')
-            menu.click()
-            expect(nav.get_by_role('link', name='Мой дашборд', exact=True)).to_be_visible()
-            menu.click()
             board.locator('[data-drag-task="1"] .card').click()
             expect(board.locator('#panel')).to_be_visible()
-            expect(menu).to_be_hidden()
+            expect(nav).to_be_hidden()
             dialog = box(board.locator('#panel'))
             assert box(main_scroll) == old_viewport, 'Toggling the modal must not move the underlying layout'
             assert 62 <= dialog['y'] <= 92, dialog
             board.get_by_role('button', name='Закрыть', exact=True).click()
-            expect(menu).to_be_visible()
+            expect(nav).to_be_visible()
             print('PASS: Kanban editor begins below the safe area without a blank toolbar or layout jump')
             browser.close()
     finally:

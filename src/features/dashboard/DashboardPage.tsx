@@ -186,6 +186,7 @@ export function DashboardPage({ userId, name, appearance }: { userId: string; na
         window.location.hash = href('/s/health' + (isKind(message.kind) ? '/' + message.kind : ''))
         return
       }
+      if (message?.type === 'open-profile') { window.location.hash = href('/profile'); return }
       if (message?.type === 'refresh-health') { void loadHealth(); return }
       if (message?.type === 'refresh-calendar') {
         void loadCalendar()

@@ -131,7 +131,7 @@ def calendar_flows_into_deeds(phone, url):
     legacy = {'state':{},'revision':0}
     pilot_mock(phone,OWNER,state,legacy)
     login(phone,url)
-    phone.get_by_role('link',name='Мой дашборд',exact=True).tap()
+    phone.get_by_role('link',name='Мой день',exact=True).tap()
     home=phone.frame_locator('iframe[title="Мой дашборд"]')
     dash=home.frame_locator('iframe[title="Дела на сегодня"]')
     event=home.locator('.event').filter(has_text='Тестовое событие на весь день')
@@ -180,7 +180,7 @@ def quick_today(page, url):
     state = {'state': {}, 'revision': 0}
     pilot_mock(page, OWNER, state)
     login(page, url)
-    page.get_by_role('link', name='Мой дашборд', exact=True).click()
+    page.get_by_role('link', name='Мой день', exact=True).click()
     dash = page.frame_locator('iframe[title="Мой дашборд"]').frame_locator('iframe[title="Дела на сегодня"]')
     page.set_default_timeout(7000)
     def scroll_to(locator):
@@ -445,13 +445,13 @@ def kanban_links_and_history(page,url):
         expect(target).to_be_in_viewport(ratio=.9)
         expect(board.locator(f'[data-drag-task="{id}"]')).to_have_count(1)
 
-    page.get_by_role('link',name='Мой дашборд',exact=True).click()
+    page.get_by_role('link',name='Мой день',exact=True).click()
     jump(81)
     expect(done).to_have_count(0)
     expect(archive).to_have_count(0)
     assert state['revision']==0
     page.go_back()
-    expect(page).to_have_url(url+'#/s/dashboard')
+    expect(page).to_have_url(url+'#/')
     jump(82)
     expect(done.locator('[data-drag-task="82"]')).to_have_count(1)
     expect(archive).to_have_count(0)
@@ -521,7 +521,7 @@ def hide_attention_only(page, url):
     pilot_mock(page, OWNER, state)
     login(page,url)
     page.set_default_timeout(7000)
-    page.get_by_role('link',name='Мой дашборд',exact=True).click()
+    page.get_by_role('link',name='Мой день',exact=True).click()
     dash=page.frame_locator('iframe[title="Мой дашборд"]').frame_locator('iframe[title="Дела на сегодня"]')
     attention=dash.locator('.dash-attention')
     row=attention.locator('[data-attention-swipe="41"]')
@@ -614,17 +614,19 @@ def plan_rollover(page, url):
                        'goals':[], 'fields':{}, 'template': {'visible':[], 'values':{}}}, 'revision':0}
     pilot_mock(page, OWNER, state)
     login(page, url)
-    page.get_by_role('link', name='Мой дашборд', exact=True).click()
+    page.get_by_role('link', name='Мой день', exact=True).click()
     dash=page.frame_locator('iframe[title="Мой дашборд"]').frame_locator('iframe[title="Дела на сегодня"]')
     expect(dash.locator('.dash-today [data-dash-card="11"]')).to_be_visible()
     expect(dash.locator('.dash-finished [data-dash-card="12"]')).to_be_visible()
-    expect(dash.locator('.dash-attention [data-dash-card="13"]')).to_contain_text('Просрочено')
+    expect(dash.locator('.dash-urgent [data-dash-card="13"]')).to_contain_text('Просрочено')
+    urgent_box, today_box = dash.locator('.dash-urgent').bounding_box(), dash.locator('.dash-today').bounding_box()
+    assert urgent_box['y'] + urgent_box['height'] <= today_box['y'], 'Urgent tasks go above the day plan'
     expect(dash.locator('[data-dash-card="14"]')).to_have_count(0)
     page.clock.set_fixed_time(datetime(2026, 12, 10, 4, 0, tzinfo=timezone.utc))
     # Simulate return to the still-mounted app without a reload.
     dash.locator('.dash-today').evaluate("(el) => el.ownerDocument.defaultView.dispatchEvent(new Event('focus'))")
     expect(dash.locator('.dash-today [data-dash-card="14"]')).to_be_visible()
-    expect(dash.locator('.dash-attention [data-dash-card="11"]')).to_contain_text('Не сделано в прошлый день')
+    expect(dash.locator('.dash-leftover [data-dash-card="11"]')).to_contain_text('Не сделано в прошлый день')
     expect(dash.locator('[data-dash-card="12"]')).to_have_count(0)
     assert state['revision'] == 0
     assert (tasks[0]['status'],tasks[0]['due'],tasks[0]['planned']) == (1,'2026-12-11','2026-12-09')
@@ -675,7 +677,7 @@ def main():
                 page.on('pageerror',lambda error:errors.append(str(error)))
                 pilot_mock(page,OWNER,state)
                 login(page,url)
-            mac.get_by_role('link',name='Дела',exact=True).click()
+            mac.get_by_role('link',name='Раздел: Дела',exact=True).click()
             board=mac.frame_locator('iframe[title="Дела"]')
             expect(board.get_by_role('heading',name='Дела',exact=True)).to_be_visible()
             menu=board.get_by_role('button',name='Настройки вида')
@@ -692,13 +694,14 @@ def main():
                 row.locator('[data-act=plan]').click()
             expect(row.locator('[data-act=unplan]')).to_be_visible()
 
-            phone.get_by_role('link',name='Мой дашборд',exact=True).click()
+            phone.get_by_role('link',name='Мой день',exact=True).click()
             home=phone.frame_locator('iframe[title="Мой дашборд"]')
             dash=home.frame_locator('iframe[title="Дела на сегодня"]')
             expect(home.get_by_role('heading',name='Календарь')).to_be_attached()
             expect(home.locator('.day-plan')).to_be_hidden()
             expect(home.get_by_role('link',name='Старый список задач')).to_be_attached()
-            expect(dash.get_by_role('heading',name='Дела на сегодня 2')).to_be_visible()
+            # «Мой день» is the first screen now, so it was loaded before the plan changed elsewhere.
+            expect(dash.get_by_role('heading',name='Дела на сегодня 2')).to_be_visible(timeout=15000)
             # Set different properties through autosaving editors in separate views.
             row.locator('[data-act=task]').click()
             board.locator('[data-task-field=due]').click()

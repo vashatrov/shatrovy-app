@@ -116,7 +116,7 @@ def login(page, url):
     page.get_by_label('Email').fill('fixture@example.invalid')
     page.get_by_label('Пароль').fill('right')
     page.get_by_role('button', name='Войти').click()
-    expect(page.get_by_role('heading', name='Шатровы')).to_be_visible()
+    expect(page.locator('.sh-bottom-nav a').first).to_be_attached()
 
 
 def main():
@@ -135,10 +135,10 @@ def main():
             owner.on('pageerror', lambda error: errors.append(str(error)))
             mock(owner, OWNER, stored)
             login(owner, url)
-            owner.get_by_role('link', name='Мой дашборд').click()
+            owner.get_by_role('link', name='Мой день').click()
             frame = owner.frame_locator('iframe[title="Мой дашборд"]')
-            expect(owner.get_by_role('heading', name='Мой дашборд')).to_be_in_viewport()
-            expect(owner.get_by_role('button', name='Меню')).to_be_in_viewport()
+            expect(owner.get_by_role('navigation', name='Навигация')).to_be_in_viewport()
+            expect(owner.get_by_role('link', name='Мой день')).to_have_attribute('aria-current', 'page')
             expect(owner.get_by_role('link', name='← Разделы', include_hidden=True)).to_be_hidden()
             expect(frame.get_by_role('heading', name='Привет, Владимир!')).to_be_in_viewport()
             main = owner.locator('.sh-main')
@@ -187,8 +187,7 @@ def main():
             expect(frame.locator('#latest').get_by_text('7 ч 25 мин', exact=True)).to_be_visible()
             expect(frame.get_by_text('777 кг', exact=True)).to_have_count(0)
             assert main.evaluate('node => node.scrollTop') > 0
-            expect(frame.get_by_role('link', name='Прогресс')).to_be_in_viewport()
-            expect(owner.get_by_role('button', name='Меню')).to_be_in_viewport()
+            expect(owner.get_by_role('navigation', name='Навигация')).to_be_in_viewport()
             assert frame.locator('html').evaluate('node => node.scrollTop') == 0
             frame.get_by_role('link', name='Прогресс').click()
             expect(frame.get_by_role('heading', name='Прогресс')).to_be_in_viewport()
@@ -293,7 +292,7 @@ def main():
             partner.on('request', lambda request: requests.append(request.url))
             mock(partner, PARTNER, stored)
             login(partner, url)
-            expect(partner.get_by_role('link', name='Мой дашборд')).to_have_count(0)
+            expect(partner.get_by_role('link', name='Мой день')).to_have_count(0)
             partner.goto(url + '#/s/dashboard')
             expect(partner.get_by_text('Такой страницы нет')).to_be_visible()
             expect(partner.locator('iframe')).to_have_count(0)

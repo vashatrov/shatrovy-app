@@ -1,20 +1,22 @@
-import { useEffect, useState } from 'react'
-import { ChevronDown, ChevronUp, ClipboardList, HeartPulse, LayoutDashboard } from 'lucide-react'
-import { supabase } from '../../lib/supabase'
+import { lazy, Suspense, useState } from 'react'
+import { ChevronDown, ChevronUp, ClipboardList } from 'lucide-react'
+import type { Family } from '../../app/useFamily'
+import type { PersonalAccess } from '../../lib/access'
 import { SECTIONS, type Section } from '../../lib/sections'
 import { href } from '../../lib/router'
 
-import { usePilotAccess } from '../deeds/usePilotAccess'
+// Карточки тянут код «Продуктов» и «Фильмов», поэтому грузятся отдельно от ядра.
+const FamilyCards = lazy(() => import('./FamilyCards').then(module => ({ default: module.FamilyCards })))
 
-const deeds = { key: 'deeds', title: 'Дела', icon: ClipboardList }
-const health = { key: 'health', title: 'Здоровье', icon: HeartPulse }
-const dashboard = { key: 'dashboard', title: 'Мой дашборд', icon: LayoutDashboard }
-
-// These sections have a working screen. Keep the remaining routes available
-// without implying that their placeholder screens are already implemented.
 const primaryKeys = new Set(['products', 'films', 'storage'])
-const primarySections = SECTIONS.filter((section) => primaryKeys.has(section.key))
 const otherSections = SECTIONS.filter((section) => !primaryKeys.has(section.key))
+const tiles = SECTIONS.filter((section) => section.key === 'films' || section.key === 'storage')
+const deeds = { key: 'deeds', title: 'Дела', icon: ClipboardList }
+
+const shortDate = () => {
+  const text = new Intl.DateTimeFormat('ru', { timeZone: 'Europe/Moscow', weekday: 'short', day: 'numeric', month: 'long' }).format(new Date())
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
 
 function SectionGrid({ sections }: { sections: (Pick<Section, 'title' | 'icon'> & { key: string })[] }) {
   return (
@@ -31,33 +33,27 @@ function SectionGrid({ sections }: { sections: (Pick<Section, 'title' | 'icon'> 
   )
 }
 
-export function HomePage({ householdName, myName, userId }: { householdName: string; myName: string; userId: string }) {
-  const showDeeds = usePilotAccess(userId)
-  const [authorizedUser, setAuthorizedUser] = useState<string>()
+/** Семейный экран. Для того, у кого нет личного дашборда, он же первый экран. */
+export function HomePage({ family, access }: { family: Family; access: PersonalAccess }) {
   const [showOther, setShowOther] = useState(false)
-  useEffect(() => {
-    let active = true
-    void supabase.from('private_dashboards').select('owner_id').eq('owner_id', userId).maybeSingle()
-      .then(({ data }) => { if (active) setAuthorizedUser(data?.owner_id) })
-    return () => { active = false }
-  }, [userId])
-
-  const showDashboard = authorizedUser === userId
-  const sections = [
-    ...primarySections,
-    ...(showDashboard ? [dashboard] : []),
-    ...(showDeeds ? [deeds] : []),
-    ...(showDashboard ? [health] : []),
-  ]
   const DisclosureIcon = showOther ? ChevronUp : ChevronDown
+  const name = family.me.displayName
+  // У владельца дашборда внизу личные разделы, поэтому семейные открываются отсюда.
+  const extra = access.journal ? tiles : access.deeds ? [deeds] : []
 
   return (
-    <div className="sh-page">
-      <header className="sh-page-header">
-        <p className="sh-muted">Привет, {myName}</p>
-        <h1 className="sh-page-title">{householdName}</h1>
+    <div className="sh-page sh-home">
+      <header className="sh-page-header sh-home-header">
+        <div>
+          <p className="sh-muted sh-small">{access.journal ? family.householdName : shortDate()}</p>
+          <h1 className="sh-page-title">{access.journal ? 'Семья' : `Привет, ${name}!`}</h1>
+        </div>
+        <a className="sh-avatar" href={href('/profile')} aria-label="Профиль">{name.trim().charAt(0).toUpperCase()}</a>
       </header>
-      <SectionGrid sections={sections} />
+      <Suspense fallback={<div className="sh-spinner sh-spinner-inline" role="status" aria-label="Загрузка" />}>
+        <FamilyCards family={family} />
+      </Suspense>
+      {extra.length > 0 && <SectionGrid sections={extra} />}
       <div className="sh-stack">
         <button type="button" className="sh-btn sh-btn-secondary" aria-expanded={showOther}
           aria-controls="sh-other-sections" onClick={() => setShowOther((visible) => !visible)}>
