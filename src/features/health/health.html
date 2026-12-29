@@ -130,12 +130,10 @@ dialog{position:fixed;inset:calc(var(--journal-clip-top,0px) + 10px) 0 calc(var(
 html,body{overscroll-behavior-y:none}
 .preview-canvas{min-width:0;min-height:100vh}
 .health-intro{margin-top:22px}
-/* On phones the outer Shell menu shares this row: leave a 44px target and an
-   8px gap to its left. It remains separate from the journal's own + action. */
 @media(max-width:620px){
  .health-intro{margin-top:4px}
  .health-intro .eyebrow{display:none}
- .health-title{padding-inline-end:52px;min-height:44px;gap:4px}
+ .health-title{min-height:44px;gap:4px}
  .health-title h1{font-size:clamp(28px,9vw,40px)}
 }
 #wizard-error[hidden],#edit-error[hidden]{display:none}

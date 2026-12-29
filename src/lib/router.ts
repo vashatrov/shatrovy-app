@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react'
 
 // Hash-маршруты: приложение живёт на одной странице Tilda (D2).
-// Формат: #/ , #/search , #/sections , #/profile , #/s/<sectionKey>[/<вкладка>]
+// Формат: #/ (первый экран), #/sections (семейный экран), #/search , #/profile , #/s/<sectionKey>[/<вкладка>]
 export type Route =
   | { name: 'home' }
+  | { name: 'family' }
   | { name: 'search' }
   | { name: 'profile' }
   | { name: 'section'; key: string; sub?: string }
   | { name: 'notFound'; path: string }
 
+export const isPersonal = (key: string) => ['dashboard', 'deeds', 'health'].includes(key)
+
 export function parseHash(hash: string): Route {
   const path = hash.replace(/^#/, '') || '/'
-  if (path === '/' || path === '/sections') return { name: 'home' }
+  if (path === '/') return { name: 'home' }
+  if (path === '/sections') return { name: 'family' }
   if (path === '/search') return { name: 'search' }
   if (path === '/profile') return { name: 'profile' }
   const m = path.match(/^\/s\/([a-z0-9_]+)(?:\/([a-z0-9_]+))?\/?$/)
@@ -41,7 +45,8 @@ export function backWithinApp(route: Route) {
   if ((entry()?.depth ?? 0) > 0) { window.history.back(); return }
   if (route.name !== 'home') {
     const oldURL = window.location.href
-    window.history.replaceState(window.history.state, '', href(route.name === 'section' && route.sub ? '/s/' + route.key : '/'))
+    window.history.replaceState(window.history.state, '', href(
+      route.name !== 'section' ? '/' : route.sub ? '/s/' + route.key : isPersonal(route.key) ? '/' : '/sections'))
     window.dispatchEvent(new HashChangeEvent('hashchange', { oldURL, newURL: window.location.href }))
   }
 }

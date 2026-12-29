@@ -251,10 +251,9 @@ html[data-integrated] .top,html[data-integrated] .eyebrow,
 html[data-integrated=dashboard] .hero,html[data-integrated=dashboard] .foot{display:none}
 html[data-integrated] .stage{min-height:0}
 html[data-integrated] .page{padding-top:12px;padding-bottom:14px}
-/* Mobile Shell menu sits beside the board's title and +. */
 @media(max-width:620px){
  html[data-integrated=deeds] .page{padding-top:4px}
- html[data-integrated=deeds] .hero-title-row{padding-inline-end:52px;min-height:44px}
+ html[data-integrated=deeds] .hero-title-row{min-height:44px}
  /* The padding should scroll with the lanes, not mask a fixed left strip. */
  html[data-integrated=deeds] .board{margin-inline-start:-17px;padding-inline-start:17px;scroll-padding-inline:17px}
 }
@@ -490,6 +489,31 @@ html[data-appearance] :is(#panel,.dash-properties) :is(input:not([type=checkbox]
 html[data-desktop-browser][data-integrated=deeds] .page { padding-inline: clamp(24px, 3.2vw, 44px); }
 html[data-desktop-browser][data-integrated=deeds] .board { grid-auto-columns: minmax(171px, 1fr); scroll-snap-type: none; margin-inline: 0; padding-inline: 1px; }
 html[data-desktop-browser][data-integrated=dashboard] .page { max-width: none; padding: 0; }
+.dash-urgent.dash-section.dash-section{
+ background:color-mix(in srgb,#d9713f 13%,var(--ui-card,#fff))!important;border-color:color-mix(in srgb,#d9713f 32%,var(--ui-card,#fff))!important;
+}
+.dash-urgent .dash-heading{margin-bottom:4px}
+html[data-integrated=dashboard] .dash-urgent :is(.dash-card,.dash-card-body){background:color-mix(in srgb,#d9713f 13%,var(--ui-card,#fff))!important}
+@container(max-width:350px){.dash-urgent .dash-chevron{display:none}}
+.dash-urgent .dash-card-list{gap:2px}
+.dash-urgent .dash-attention-swipe{border-radius:12px}
+.dash-urgent.dash-attention .dash-task-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:4px 0;min-height:56px}
+.dash-urgent.dash-attention .dash-task-title{grid-column:1;padding:3px 0;font-size:16px;min-height:26px}
+.dash-urgent .dash-reason,.dash-urgent .dash-reason.due-today{grid-column:1;justify-self:start;background:none;padding:0;font-size:14px;font-weight:500;color:color-mix(in srgb,#a33f14 82%,var(--ui-text,#222))}
+html[data-appearance=dark] .dash-urgent :is(.dash-reason,.dash-reason.due-today){color:#ffb48f}
+.dash-urgent.dash-attention .dash-quick{grid-column:2;grid-row:1/3;align-self:center;min-height:44px;padding:0 13px;border-radius:12px;font-size:14px;background:var(--ui-card,#fff);color:var(--ui-text,#222);white-space:nowrap}
+.dash-urgent .dash-title-edit{grid-column:1}
+.dash-urgent .dash-card:not(:has(.dash-card-body)) :is(.dash-chips-compact,.dash-steps-only,.dash-bottom-note){display:none}
+.dash-urgent-more{min-height:44px;padding:0;background:none;color:inherit;font-weight:600;font-size:14px}
+.dash-day-progress{display:none}
+html:not([data-desktop-browser])[data-integrated=dashboard] .dash-meter{display:none}
+html:not([data-desktop-browser])[data-integrated=dashboard] .dash-day-progress{display:flex;align-items:center;gap:12px;margin:-2px 0 10px;color:var(--muted);font-size:14px}
+.dash-day-progress>div{flex:1;height:8px;border-radius:4px;background:var(--ui-field,#eaeeeb);overflow:hidden}
+.dash-day-progress i{display:block;height:100%;border-radius:4px;background:var(--ui-accent,#456146)}
+html:not([data-desktop-browser])[data-integrated=dashboard] .dash-today .dash-card-list{gap:0}
+html:not([data-desktop-browser])[data-integrated=dashboard] .dash-today .dash-card{background:none;border-radius:0;border-top:1px solid var(--edge)}
+html:not([data-desktop-browser])[data-integrated=dashboard] .dash-today .dash-card-body{background:none;padding-inline:0}
+html:not([data-desktop-browser])[data-integrated=dashboard] .dash-today .dash-task-head{padding-inline:0}
 html[data-desktop-browser][data-integrated=dashboard] .dash-meter {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
 }
@@ -994,8 +1018,8 @@ function dashTask(t,kind,reason=''){
  (planned?'<label class="dash-check"><input type="checkbox" data-dash-done="'+t.id+'" aria-label="Выполнено: '+label+'" '+(closed?'checked':'')+'></label>':'')+
  '<button class="dash-task-title" type="button" aria-expanded="'+open+'" aria-controls="dash-body-'+t.id+'" data-act="dashexpand" data-id="'+t.id+'"><span>'+label+'</span><span class="dash-chevron" aria-hidden="true">'+(open?'⌃':'⌄')+'</span></button>'+
  (open?'<button type="button" class="dash-title-edit" data-act="dashtitle" data-id="'+t.id+'" aria-label="Изменить название дела" title="Изменить название дела">'+navIcon('edit')+'</button>':'')+
- (reason?'<span class="dash-reason '+(reason==='Просрочено'?'':'due-today')+'">'+esc(reason)+'</span>':'')+
- (!planned?'<button class="dash-quick" type="button" data-act="plan" data-id="'+t.id+'" aria-label="На сегодня: '+label+'">＋ На сегодня</button>':'')+'</div>'+
+ (reason?'<span class="dash-reason '+(reason.startsWith('Просрочено')?'':'due-today')+'">'+esc(reason)+'</span>':'')+
+ (!planned?'<button class="dash-quick" type="button" data-act="plan" data-id="'+t.id+'" aria-label="На сегодня: '+label+'">'+(/^(Просрочено|Срок)/.test(reason)?'':'＋ ')+'На сегодня</button>':'')+'</div>'+
  (open?'<div class="dash-card-body" id="dash-body-'+t.id+'">'+(chips?'<div class="dash-chips">'+chips+'</div>':'')+
  (steps(t).length||dashVisible.includes('progress')?dashStepBox(t):'')+
  '<div class="dash-edit-actions"><button class="tool" type="button" data-act="task" data-id="'+t.id+'">Все поля</button>'+
@@ -1107,28 +1131,41 @@ function editStep(id,stepId,inDetails=false){
  }
  openEditor();
 }
+const plural=(n,one,few,many)=>n%10===1&&n%100!==11?one:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?few:many;
+let urgentAll=false;
+const URGENT_SHOWN=3;
 function dashboardMarkup(){
  const day=todayDate(),calendarDay=relDate(),active=tasks.filter(isActive),inDay=active.filter(t=>t.planned===day);
  const done=tasks.filter(t=>!t.archived&&t.status===3&&(t.completed?t.completed===day:t.planned===day)),planned=inDay.filter(t=>t.status!==3),total=done.length+planned.length,ratio=total?Math.round(done.length/total*100):0;
  const attention=active.filter(t=>deservesAttention(t,day,calendarDay)&&t.dashAttentionDismissedFor!==attentionSig(t)).sort((a,b)=>(a.due&&a.due<=calendarDay?a.due:'9999').localeCompare(b.due&&b.due<=calendarDay?b.due:'9999'));
  const rows=(arr,kind,empty)=>arr.length?'<div class="dash-card-list">'+arr.map(t=>{
   if(kind!=='attention')return dashTask(t,kind);
-  const reason=t.due&&t.due<calendarDay?'Просрочено':t.due===calendarDay?'Срок сегодня':'Не сделано в прошлый день';
+  const late=t.due&&t.due<calendarDay?Math.round((Date.parse(calendarDay)-Date.parse(t.due))/864e5):0;
+  const reason=late?'Просрочено на '+late+' '+plural(late,'день','дня','дней'):t.due===calendarDay?'Срок сегодня':'Не сделано в прошлый день';
   const open=attentionSwipeId===t.id;
   return '<div class="dash-attention-swipe" data-attention-swipe="'+t.id+'" data-open="'+open+'"><button class="dash-attention-action" type="button" data-act="dashdismissattention" data-id="'+t.id+'" aria-label="Скрыть из «Требуют внимания»: '+esc(t.title)+'" '+(open?'':'hidden')+'>Скрыть</button>'+dashTask(t,kind,reason)+'</div>';
  }).join('')+'</div>':'<p class="dash-dim">'+empty+'</p>';
  const undoTask=attentionUndo&&byId(attentionUndo.id);
  const attentionNotice=undoTask?.dashAttentionDismissedFor===attentionUndo?.signature&&undoTask?
   '<div class="dash-attention-notice"><span role="status">Скрыто с дашборда. Дело осталось на канбане.</span><button class="tool" type="button" data-act="dashrestoreattention" data-id="'+undoTask.id+'">Вернуть</button></div>':'';
+ // Срок сегодня или прошёл: выше плана. Не закрытое в прошлый день: ниже плана.
+ const urgent=attention.filter(t=>t.due&&t.due<=calendarDay),leftover=attention.filter(t=>!urgent.includes(t));
+ const shownUrgent=urgentAll?urgent:urgent.slice(0,URGENT_SHOWN),hiddenUrgent=urgent.length-shownUrgent.length;
+ const noticeAbove=Boolean(attentionNotice&&undoTask.due&&undoTask.due<=calendarDay);
+ const urgentSection=urgent.length||noticeAbove?'<section class="dash-section dash-attention dash-urgent" aria-labelledby="dash-urgent-title"><div class="dash-heading"><h2 id="dash-urgent-title">Срочно</h2></div>'+
+  (urgent.length?rows(shownUrgent,'attention',''):'')+(hiddenUrgent?'<button type="button" class="dash-urgent-more" data-act="dashurgentall">Ещё '+hiddenUrgent+'</button>':'')+(noticeAbove?attentionNotice:'')+'</section>':'';
+ const leftoverSection=leftover.length||(attentionNotice&&!noticeAbove)?'<section class="dash-section dash-attention dash-leftover" aria-labelledby="dash-attention-title"><div class="dash-heading"><div><h2 id="dash-attention-title">Требуют внимания <span class="dash-count">'+leftover.length+'</span></h2><p class="summary">Не закрыто в ранее запланированный день.</p></div></div>'+
+  (leftover.length?rows(leftover,'attention',''):'')+(noticeAbove?'':attentionNotice)+'</section>':'';
  return '<div class="dashboard-main">'+
  '<section class="dash-section dash-meter" aria-labelledby="dash-meter-title"><div><h2 id="dash-meter-title">План на день</h2><p aria-live="polite">Выполнено <strong>'+done.length+' из '+total+'</strong></p></div><div class="dash-ring" style="--percent:'+ratio+'%" aria-hidden="true"><span>'+ratio+'%</span></div></section>'+
- '<section class="dash-section dash-today" aria-labelledby="main-plan-heading"><div class="dash-heading"><h2 id="main-plan-heading">Дела на сегодня <span class="dash-count">'+planned.length+'</span></h2><div class="dash-toolbar"><div class="dash-add-anchor"><button class="primary" type="button" data-act="addTodayMenu" title="Добавить дело на сегодня" aria-label="Добавить дело на сегодня" aria-expanded="false" aria-controls="dash-composer">'+navIcon('plus')+'</button></div></div></div>'+
+ urgentSection+'<section class="dash-section dash-today" aria-labelledby="main-plan-heading"><div class="dash-heading"><h2 id="main-plan-heading">Дела на сегодня <span class="dash-count">'+planned.length+'</span></h2><div class="dash-toolbar"><div class="dash-add-anchor"><button class="primary" type="button" data-act="addTodayMenu" title="Добавить дело на сегодня" aria-label="Добавить дело на сегодня" aria-expanded="false" aria-controls="dash-composer">'+navIcon('plus')+'</button></div></div></div>'+
  '<div id="dash-composer" class="dash-quick-form" hidden><form id="dash-quick-form" aria-label="Новое дело на сегодня"><label for="dash-quick-title">Название</label><input id="dash-quick-title" name="title" type="text" required maxlength="100" placeholder="Например, разобрать фото"><details class="dash-quick-options"><summary>Параметры <span>необязательно</span></summary><div id="dash-quick-properties" class="dash-quick-properties"></div></details><div class="dash-quick-actions"><button type="button" class="tool" data-act="cancelNewToday">Отмена</button><button type="submit" class="primary">Добавить на сегодня</button></div></form>'+
  '<div class="dash-inline-picker"><button type="button" class="tool" data-act="todayFromBoard" aria-label="Выбрать из канбана" aria-controls="dash-picker-content" aria-expanded="false">Выбрать из канбана</button><div id="dash-picker-content" hidden aria-label="Выбрать из канбана"></div></div></div>'+
+ (total?'<div class="dash-day-progress"><div aria-hidden="true"><i style="width:'+ratio+'%"></i></div><span>'+done.length+' из '+total+'</span></div>':'')+
  rows(planned,'plan','Пока нет дел на сегодня.')+
  (done.length?'<details class="dash-finished" id="finished-day" '+(completedOpen?'open':'')+'><summary>Выполнено <span class="dash-count">'+done.length+'</span></summary>'+rows(done,'done','')+'</details>':'')+
  '<button type="button" class="dash-fields-link" data-act="dashfields">Поля карточек дашборда</button></section>'+
- '<section class="dash-section dash-attention" aria-labelledby="dash-attention-title"><div class="dash-heading"><div><h2 id="dash-attention-title">Требуют внимания <span class="dash-count">'+attention.length+'</span></h2><p class="summary">Вне плана: срок сегодня или уже прошёл, либо дело не закрыто в ранее запланированный день.</p></div></div>'+rows(attention,'attention','На сегодня ничего не требует внимания.')+attentionNotice+'</section>'+
+ leftoverSection+
  '</div>';
 }
 function closeNewToday(){
@@ -1584,6 +1621,7 @@ function act(k,id,key){const v=vs(); if(k==='view'){highlightedTask=null;linkBoa
  if(k==='picker'||k==='todayFromBoard'){picker();return}
  if(k==='dashfields'){dashSettings();return}
  if(k==='dashdismissattention'&&screen==='dashboard'){changeAttention(id,true);return}
+ if(k==='dashurgentall'){urgentAll=true;render(false);return}
  if(k==='dashrestoreattention'&&screen==='dashboard'){changeAttention(id,false);return}
  if(k==='dashprop'){dashEditProp(id,key);return}
  if(k==='dashsteps'){if(dashStepsClosed.has(id))dashStepsClosed.delete(id);else dashStepsClosed.add(id);persist();render(false);document.querySelector('[data-dash-card="'+id+'"] .dash-steps-toggle')?.focus({preventScroll:true});return}

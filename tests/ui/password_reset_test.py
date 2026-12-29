@@ -100,10 +100,10 @@ def main():
             new.fill('new-password-1')
             repeat.fill('new-password-1')
             save.tap()
-            expect(page.locator('#sh-root .sh-tile').first).to_be_visible()
+            expect(page.locator('#sh-root .sh-home')).to_be_visible()
             assert state['passwords'] == ['new-password-1']
             page.reload()
-            expect(page.locator('#sh-root .sh-tile').first).to_be_visible()
+            expect(page.locator('#sh-root .sh-home')).to_be_visible()
 
             # Used or expired links lead back to a new request.
             page, _ = open_page('#error=access_denied&error_code=otp_expired&error_description=expired')
