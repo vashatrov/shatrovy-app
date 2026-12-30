@@ -39,7 +39,7 @@ export function CatalogTab({ data, actions, categories, householdId }: {
           <Search size={18} aria-hidden="true" />
           <input className="sh-input" type="search" placeholder="Найти в каталоге" aria-label="Поиск в каталоге" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
-        <button className="sh-btn sh-btn-primary" onClick={() => setEditing('new')}><Plus size={20} aria-hidden="true" /> Новый</button>
+        <button className="sh-icon-btn sh-round-add" aria-label="Новый продукт" title="Новый продукт" onClick={() => setEditing('new')}><Plus size={22} aria-hidden="true" /></button>
       </div>
       <div className="sh-segment sh-segment-2" role="radiogroup" aria-label="Показать">
         {[{ v: false, l: 'Активные' }, { v: true, l: 'В архиве' }].map((o) => (

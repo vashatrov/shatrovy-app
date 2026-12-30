@@ -273,6 +273,66 @@ html[data-desktop-browser] .health-intro { margin-block-start: 28px; }
 .weight-stat [data-result=down]{color:var(--weight-loss)}
 .weight-stat [data-result=up]{color:var(--weight-gain)}
 .weight-scope{font-size:11px;color:var(--dim);margin-top:7px}
+/* ===== «Здоровье» в облике LU ===== */
+/* :not(#lu) поднимает вес слоя над прежними правилами с длинными :is(). */
+:root[data-appearance]:not(#lu) body{font-size:17px;line-height:1.35}
+:root[data-appearance]:not(#lu) .health-intro{display:flex;flex-direction:column;align-items:stretch;margin:4px 0 14px}
+:root[data-appearance]:not(#lu) .health-intro .eyebrow{display:none}
+:root[data-appearance]:not(#lu) .health-intro .lead{order:-1;max-width:none;margin:0;font-size:15px;line-height:20px;color:var(--ui-muted)}
+:root[data-appearance]:not(#lu) .health-title{min-height:44px;margin:0;font-size:34px;line-height:1.15}
+:root[data-appearance]:not(#lu) .health-title h1{font-size:34px;line-height:1.15;font-weight:600;letter-spacing:-.01em}
+:root[data-appearance]:not(#lu) .health-title .icon-add{color:var(--ui-text)}
+:root[data-appearance]:not(#lu) .health-title .icon-add::before{--button-face:44px;background:var(--ui-soft)}
+@container preview (max-width:760px){.frame{padding-inline:16px}}
+/* Сегменты: дневник, записи и вид */
+:root[data-appearance]:not(#lu) :is(.health-tabs,.view-pickers .period){gap:0;padding:2px;border:0;border-radius:22px;background:var(--ui-soft)}
+:root[data-appearance]:not(#lu) .health-tabs button{min-height:40px;border-radius:20px;font-size:15px;font-weight:600}
+:root[data-appearance]:not(#lu) .health-tabs .icon{display:none}
+:root[data-appearance]:not(#lu) :is(.health-tabs,.view-pickers .period) button,:root[data-appearance]:not(#lu) :is(.health-tabs,.view-pickers .period) button:not([aria-pressed=true]){color:var(--ui-text)}
+:root[data-appearance]:not(#lu) :is(.health-tabs,.view-pickers .period) button[aria-pressed=true]{background:var(--ui-card);color:var(--ui-text)}
+:root[data-theme=dark]:not(#lu) :is(.health-tabs,.view-pickers .period) button[aria-pressed=true]{background:color-mix(in srgb,var(--ui-text) 24%,var(--ui-card))}
+:root[data-appearance]:not(#lu) .view-pickers .period .icon-choice{min-width:42px;min-height:40px;border-radius:20px}
+:root[data-appearance]:not(#lu) .day input{min-height:44px;max-width:146px;padding:5px 10px;border:0;border-radius:22px;background:var(--ui-card);font-weight:400}
+@container preview (max-width:365px){:root[data-appearance]:not(#lu) .health-controls .day input{padding-inline:8px 4px;max-width:112px}}
+/* Дневник: подпись блока, график и записи отдельными карточками */
+:root[data-appearance]:not(#lu) .health-blocks{gap:28px}
+:root[data-appearance]:not(#lu) .card.tracker{padding:0;border:0;border-radius:0;background:none}
+:root[data-appearance]:not(#lu) .tracker-head{align-items:center;min-height:44px;margin:0 0 4px}
+:root[data-appearance]:not(#lu) .tracker-name>.icon,:root[data-appearance]:not(#lu) .tracker-name .sub{display:none}
+:root[data-appearance]:not(#lu) .tracker h2{margin:0 4px;font-size:13px;line-height:20px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--ui-muted)}
+:root[data-appearance]:not(#lu) .tracker-head .icon-add{border:0;background:none}
+:root[data-appearance]:not(#lu) .tracker-content{gap:12px}
+:root[data-appearance]:not(#lu) :is(.plot,.log){border:0;border-radius:18px}
+:root[data-appearance]:not(#lu) .plot{padding:16px}
+:root[data-appearance]:not(#lu) .plot-head{flex-direction:column;align-items:stretch;gap:10px}
+:root[data-appearance]:not(#lu) .plot h3{font-size:17px;font-weight:600;letter-spacing:0}
+:root[data-appearance]:not(#lu) .plot .sub{font-size:13px}
+:root[data-appearance]:not(#lu) .plot .period{display:flex;flex-wrap:wrap;gap:6px;padding:0;border:0;background:none}
+:root[data-appearance]:not(#lu) .plot .period button{position:relative;min-height:34px;padding:0 13px;border-radius:17px;background:var(--ui-field);color:var(--ui-text);font-size:14px;font-weight:600}
+:root[data-appearance]:not(#lu) .plot .period button::after{content:"";position:absolute;inset:-5px -3px}
+:root[data-appearance]:not(#lu) .plot .period button[aria-pressed=true]{background:var(--ui-accent);color:var(--ui-on)}
+:root[data-appearance]:not(#lu) #block-weight .plot{--weight-line:light-dark(#8a6a4e,#d2b594)}
+:root[data-appearance]:not(#lu) .weight-stat{border:0;border-radius:12px}
+:root[data-appearance]:not(#lu) table{font-size:13px}
+:root[data-appearance]:not(#lu) th{background:var(--ui-card);color:var(--ui-muted);font-weight:600}
+:root[data-appearance]:not(#lu) td:nth-child(2){font-weight:600}
+:root[data-appearance]:not(#lu) .log-empty{padding:16px;font-size:15px}
+/* Окна записи */
+:root[data-appearance]:not(#lu) dialog{border:0;border-radius:26px;background:var(--ui-bg)}
+:root[data-appearance]:not(#lu) :is(.form-head h2,#wizard-question,.meal-reminder-title h2){font-size:21px;font-weight:600;letter-spacing:-.01em}
+:root[data-appearance]:not(#lu) .inputs :is(input,textarea,select){border-color:transparent;border-radius:14px;background:var(--ui-card)}
+:root[data-appearance]:not(#lu) :is(.wizard-choice,.scale-grid,.type) button:not([aria-pressed=true]){border-color:transparent;background:var(--ui-card)}
+:root[data-appearance]:not(#lu) :is(.wizard-choice,.scale-grid) button{border-radius:14px;font-weight:600}
+:root[data-appearance]:not(#lu) .wizard-summary{border:0;border-radius:18px;padding:12px 16px;background:var(--ui-card)}
+:root[data-appearance]:not(#lu) .detail-list{display:block;overflow:hidden;border-radius:18px;background:var(--ui-card)}
+:root[data-appearance]:not(#lu) .detail-list div{padding:10px 16px;border:0;border-radius:0;background:none}
+:root[data-appearance]:not(#lu) .detail-list div+div{border-top:1px solid var(--ui-line)}
+:root[data-appearance]:not(#lu) .detail-list dt{font-size:13px}:root[data-appearance]:not(#lu) .detail-list dd{font-weight:400}
+:root[data-appearance]:not(#lu) dialog :is(.soft,.close){border:0;background:var(--ui-soft)}
+:root[data-appearance]:not(#lu) .meal-reminder-card{border:0;border-radius:18px;padding:12px 16px;background:var(--ui-card)}
+:root[data-appearance]:not(#lu) .table-wrap .time-cell{white-space:nowrap}
+:root[data-appearance]:not(#lu) .table-wrap[data-wide-journal=sleep] .time-cell{width:52px}
+html[data-desktop-browser][data-appearance]:not(#lu) .health-intro{margin-top:26px}
 </style></head>
 <body><div class="preview-canvas"><main class="frame">
 <section id="health"><div class="intro health-intro"><p class="eyebrow">Личное пространство</p><div class="health-title"><h1>Здоровье</h1><button class="primary icon-add" type="button" data-add aria-label="Добавить запись" title="Добавить запись"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h12m-6-6v12"/></svg></button></div><p class="lead">Бег, вес, сон и питание</p></div>

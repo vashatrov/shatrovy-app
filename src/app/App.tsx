@@ -89,7 +89,7 @@ function FamilyApp({ family, route, theme, layout }: {
           <Pilot key={family.me.userId + ':' + (goals ? 'goals' : target ?? '')} userId={family.me.userId} appearance={theme.appearance} mode="deeds" targetTask={target} goals={goals} />
       } else if (route.key === 'products') {
         page = <ProductsPage family={family} sub={route.sub} />
-      } else if (route.key === 'storage' && (!route.sub || route.sub === 'places' || route.sub === 'archive')) {
+      } else if (route.key === 'storage' && (!route.sub || route.sub === 'places' || route.sub === 'moves' || route.sub === 'archive')) {
         page = <StoragePage key={family.householdId + family.me.userId} family={family} sub={route.sub} />
       } else if (route.key === 'films' && (!route.sub || route.sub === 'watched' || route.sub === 'archive')) {
         page = <FilmsPage key={family.householdId + family.me.userId} family={family} sub={route.sub} />

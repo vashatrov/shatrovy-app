@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react'
-import { ChevronLeft, WifiOff } from 'lucide-react'
+import { WifiOff } from 'lucide-react'
 import { href } from '../../lib/router'
 import { useOnline } from '../../lib/realtime'
 import type { Family } from '../../app/useFamily'
@@ -34,17 +34,14 @@ export function ProductsPage({ family, sub }: { family: Family; sub?: string }) 
 
   return (
     <div className="sh-page sh-products">
-      <a className="sh-back" href={href('/sections')}><ChevronLeft aria-hidden="true" size={20} /> Разделы</a>
       <header className="sh-page-header">
+        <a className="sh-eyebrow" href={href('/sections')}>Семья</a>
         <h1 className="sh-page-title">Продукты</h1>
-        <p className="sh-muted">
-          {data.status === 'ready' ? (data.active.length ? `Купить: ${data.active.length}` : 'Всё куплено') : 'Список, каталог и история покупок'}
-        </p>
       </header>
       <Tabs
         label="Продукты" current={tab}
         items={[
-          { key: 'list', label: 'Список', path: '/s/products', badge: data.active.length || undefined },
+          { key: 'list', label: 'Список', path: '/s/products' },
           { key: 'catalog', label: 'Каталог', path: '/s/products/catalog' },
           { key: 'history', label: 'История', path: '/s/products/history' },
         ]}

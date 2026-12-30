@@ -83,6 +83,7 @@ def main():
             assert board.locator('html').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
             lane = scrollport.locator('.lane').first
             assert box(lane)['x'] >= 16
+            # Как в LU: колонки нейтральные, статус различает точка, подпись читается.
             colors = scrollport.evaluate("""el => {
                 const lanes = [...el.querySelectorAll('.lane[data-lane]')].filter(lane => /^[012]$/.test(lane.dataset.lane));
                 const ctx = el.ownerDocument.createElement('canvas').getContext('2d');
@@ -95,7 +96,7 @@ def main():
                 const result = lanes.map(lane=>{
                     const bg=getComputedStyle(lane).backgroundColor, fg=getComputedStyle(lane.querySelector('.lanehead')).color;
                     const [l,h]=[bg,fg].map(c=>luminance(rgb(c))).sort((a,b)=>a-b);
-                    return [bg,(h+.05)/(l+.05)];
+                    return [getComputedStyle(lane.querySelector('.lanehead .dot')).backgroundColor,(h+.05)/(l+.05)];
                 });
                 return result;
             }""")

@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react'
-import { Check, ChevronDown, Plus, Share } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, Download, Plus, Share } from 'lucide-react'
 import { toAppError } from '../../lib/errors'
 import { useToast } from '../../components/Toast'
 import { Sheet } from '../../components/Sheet'
@@ -65,8 +65,17 @@ export function ListTab({ data, actions, nameOf, categories }: {
           <h2 className="sh-card-title">Список покупок пуст</h2>
           <p className="sh-muted">Начните вводить название выше или добавьте продукт из каталога.</p>
         </div>
-      ) : (
-        groups.map((g) => (
+      ) : (<>
+        <div className="sh-block-head sh-shopping-head">
+          <h2 className="sh-block-label">{data.active.length ? `Купить · ${data.active.length}` : 'Всё куплено'}</h2>
+          {data.active.length > 0 && <span className="sh-row sh-gap-0">
+            <button type="button" className="sh-icon-btn" aria-label="Скачать список файлом" title="Скачать список файлом"
+              onClick={() => downloadShoppingList(shoppingListFile(groups))}><Download size={20} aria-hidden="true" /></button>
+            <button type="button" className="sh-icon-btn" aria-label="Поделиться списком" title="Поделиться списком"
+              onClick={() => void shareList()}><Share size={20} aria-hidden="true" /></button>
+          </span>}
+        </div>
+        {groups.map((g) => (
           <section key={g.category} className="sh-stack sh-gap-2" aria-label={g.category}>
             {groups.length > 1 || g.category !== 'Без категории' ? <h2 className="sh-group-title">{g.category}</h2> : null}
             <ul className="sh-list" role="list">
@@ -78,43 +87,32 @@ export function ListTab({ data, actions, nameOf, categories }: {
               ))}
             </ul>
           </section>
-        ))
-      )}
+        ))}
+      </>)}
       {purchased.length > 0 && (
         <section className="sh-stack sh-gap-2" aria-label="Куплено">
-          <div className="sh-purchased-header">
-            <h2 className="sh-group-title">Куплено · {purchased.length}</h2>
-            <button type="button" className="sh-btn sh-btn-quiet" disabled={clearPreview !== null || purchased.some((item) => actions.pending.has(item.id))}
-              onClick={() => void clearPurchased()}>Очистить что купили</button>
-          </div>
+          <div className="sh-block-head"><h2 className="sh-block-label">Куплено · {purchased.length}</h2></div>
           <ul className="sh-list" role="list">
             {purchased.map((item) => {
               const qty = formatQty(item.quantity, item.unit)
               return (
                 <li key={item.id} className={leaving.includes(item.id) ? 'sh-purchased-row sh-purchased-leaving' : 'sh-purchased-row'}>
                   <div className="sh-item">
-                    <span className="sh-purchased-check"><Check size={17} aria-hidden="true" /></span>
+                    <span className="sh-purchased-check"><Check size={15} strokeWidth={3} aria-hidden="true" /></span>
                     <div className="sh-purchased-title">
                       <span className="sh-item-name">{item.name_snapshot}</span>
                       {qty && <span className="sh-item-qty">{qty}</span>}
                     </div>
-                    <button type="button" className="sh-btn sh-btn-quiet" disabled={clearPreview !== null || actions.pending.has(item.id)}
+                    <button type="button" className="sh-text-btn" disabled={clearPreview !== null || actions.pending.has(item.id)}
                       aria-label={`Вернуть: ${item.name_snapshot}`} onClick={() => void actions.returnPurchased(item)}>Вернуть</button>
                   </div>
                 </li>
               )
             })}
           </ul>
+          <button type="button" className="sh-text-btn" disabled={clearPreview !== null || purchased.some((item) => actions.pending.has(item.id))}
+            onClick={() => void clearPurchased()}>Очистить купленное</button>
         </section>
-      )}
-      {data.active.length > 0 && (
-        <div className="sh-purchased-header">
-          <button type="button" className="sh-btn sh-btn-secondary" onClick={() => void shareList()}>
-            <Share size={18} aria-hidden="true" /> Поделиться списком
-          </button>
-          <button type="button" className="sh-btn sh-btn-quiet"
-            onClick={() => downloadShoppingList(shoppingListFile(groups))}>Скачать файл</button>
-        </div>
       )}
       </div>
       {editing && (
@@ -140,12 +138,10 @@ function ItemRow({ item, pending, onBuy, onOpen }: { item: ShoppingItem; pending
         <span className="sh-check-ring">{pending && <Check size={18} aria-hidden="true" />}</span>
       </button>
       <button className="sh-item-body" onClick={onOpen} aria-label={`Изменить ${item.name_snapshot}`}>
-        <span className="sh-item-line">
-          <span className="sh-item-name">{item.name_snapshot}</span>
-          {qty && <span className="sh-item-qty">{qty}</span>}
-        </span>
-        {item.note && <span className="sh-muted sh-small">{item.note}</span>}
+        <span className="sh-item-name">{item.name_snapshot}</span>
+        {(qty || item.note) && <span className="sh-item-qty">{[qty, item.note].filter(Boolean).join(' · ')}</span>}
       </button>
+      <ChevronRight className="sh-item-chevron" size={18} aria-hidden="true" />
     </li>
   )
 }
@@ -227,7 +223,7 @@ function QuickAdd({ data, actions, categories, onOpenExisting }: {
           autoComplete="off" autoCorrect="off" enterKeyHint="done" maxLength={120}
         />
         <button className="sh-btn sh-btn-primary sh-quick-add" type="submit" disabled={busy} aria-label="Добавить">
-          <Plus size={22} aria-hidden="true" />
+          <Plus size={20} strokeWidth={2.4} aria-hidden="true" />
         </button>
       </div>
 

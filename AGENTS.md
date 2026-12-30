@@ -10,12 +10,12 @@
 | --- | --- | --- |
 | Вход и сброс пароля | `src/features/auth/LoginPage.tsx` | `ResetRequest.tsx`, `NewPasswordPage.tsx`, `src/lib/recovery.ts`, `src/app/useFamily.ts`, `src/components/Feedback.tsx` |
 | Главная, «Семья» и меню | `src/features/home/HomePage.tsx` | `FamilyEntries.tsx` (входы в общие разделы), `FamilyCards.tsx` (покупки и фильм), `src/components/Menu.tsx` (меню по аватару и боковое), `src/components/Shell.tsx` (нижние вкладки), `src/lib/access.ts` (кому открыты личные разделы). `/` у владельца открывает «Мой день», у остальных семейную главную; `/sections` всегда семейный экран |
-| Дела · приватный пилот | `src/features/deeds/Pilot.tsx` | `deeds.html`, `merge.ts`, RLS `private_deeds_pilots`; не копирует старые задачи и Notion |
+| Дела · приватный пилот | `src/features/deeds/Pilot.tsx` | `deeds.html` (в нём же поиск по делам), `merge.ts`, RLS `private_deeds_pilots`; не копирует старые задачи и Notion |
 | Мой день, «Настроить день», статистика | `src/features/dashboard/DashboardPage.tsx` | `dashboard.html`, `src/features/home/HomePage.tsx`, RLS `private_dashboards`, `src/features/health/journal.ts`, `supabase/functions/dashboard-calendar` |
 | Здоровье | `src/features/health/HealthPage.tsx` | `health.html`, `src/features/health/journal.ts`, RLS `private_health_entries`; запись в личный журнал, дашборд читает его без Notion |
 | Продукты | `src/features/products/ProductsPage.tsx` | В том же каталоге `ListTab.tsx`, `CatalogTab.tsx`, `HistoryTab.tsx`, `useProducts.ts`, `useActions.tsx`, `model.ts` |
-| Фильмы, просмотренное, архив | `src/features/films/FilmsPage.tsx` | `src/features/films/api.ts`, общие `Sheet` и `Tabs`, [утверждённые правила](films-design.md) |
-| Хранение | `src/features/storage/StoragePage.tsx` | `src/features/storage/api.ts`, [спецификация](storage-design.md), [брендбук](design/brandbook.md) |
+| Фильмы, просмотренное, архив | `src/features/films/FilmsPage.tsx` | `src/features/films/api.ts`, общие `Sheet`, `Tabs` и `PillSelect`, [утверждённые правила](films-design.md) |
+| Хранение | `src/features/storage/StoragePage.tsx` | `src/features/storage/api.ts`; вкладки «Вещи», «Места», «Переносы» (`/s/storage/moves`), [спецификация](storage-design.md), [брендбук](design/brandbook.md) |
 | Остальные разделы | `src/features/section/SectionPage.tsx` | `src/features/section/NotFoundPage.tsx` |
 | Поиск | `src/features/search/SearchPage.tsx` | `src/lib/router.ts` |
 | Профиль и оформление | `src/features/profile/ProfilePage.tsx`, `AppearancePage.tsx` | `src/lib/theme.ts`, `src/app/useFamily.ts` |

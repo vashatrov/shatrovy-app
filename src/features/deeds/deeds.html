@@ -344,30 +344,6 @@ html[data-integrated=dashboard][data-theme=light] :is(body,.stage){background:tr
 .column-option input{width:18px;height:18px;flex-shrink:0;accent-color:#eaa353}
 .card-shell[data-kanban-target=true]{outline:2px solid #e0a76e;outline-offset:-2px}
 [data-theme=light] .card-shell[data-kanban-target=true]{outline-color:#915326}
-/* Muted tints mark work status, not the tag or current-day badge. */
-.deeds-theme .lane[data-lane="0"]{--lane-accent:#c8847d;--lane-label:#ecc0ba}
-.deeds-theme .lane[data-lane="1"]{--lane-accent:#c7a962;--lane-label:#ebd5a5}
-.deeds-theme .lane[data-lane="2"]{--lane-accent:#789cc6;--lane-label:#bfd3ec}
-.deeds-theme .lane[data-lane="3"]{--lane-accent:#7ca489;--lane-label:#c4dfca}
-.deeds-theme[data-theme=light] .lane[data-lane="0"]{--lane-accent:#ae5d54;--lane-label:#793a35}
-.deeds-theme[data-theme=light] .lane[data-lane="1"]{--lane-accent:#a17a28;--lane-label:#6a501a}
-.deeds-theme[data-theme=light] .lane[data-lane="2"]{--lane-accent:#547ea6;--lane-label:#345779}
-.deeds-theme[data-theme=light] .lane[data-lane="3"]{--lane-accent:#599068;--lane-label:#326241}
-.deeds-theme .board .lane:is([data-lane="0"],[data-lane="1"],[data-lane="2"],[data-lane="3"]){
- background:color-mix(in srgb,var(--white),var(--lane-accent) 9%);
- border-color:color-mix(in srgb,var(--edge),var(--lane-accent) 36%);
-}
-.deeds-theme .board .lane:is([data-lane="0"],[data-lane="1"],[data-lane="2"],[data-lane="3"]) .lanehead{color:var(--lane-label)}
-.deeds-theme .board .lane:is([data-lane="0"],[data-lane="1"],[data-lane="2"],[data-lane="3"]) .lanehead .dot{background:var(--lane-accent)}
-.deeds-theme .board .lane:is([data-lane="0"],[data-lane="1"],[data-lane="2"],[data-lane="3"]) .lanehead .n{
- background:color-mix(in srgb,var(--shade),var(--lane-accent) 18%);color:var(--lane-label);
-}
-.deeds-theme .board .lane:is([data-lane="0"],[data-lane="1"],[data-lane="2"],[data-lane="3"]) :is(.card-shell,.card-shell .card){
- background:color-mix(in srgb,var(--shade),var(--lane-accent) 12%);
-}
-.deeds-theme .board .lane:is([data-lane="0"],[data-lane="1"],[data-lane="2"],[data-lane="3"]) .card-shell .card:hover{
- background:color-mix(in srgb,var(--shade),var(--lane-accent) 19%);
-}
 .lane-archive .lanehead{color:var(--muted)}
 
 html[data-appearance] {
@@ -437,7 +413,6 @@ html[data-appearance][data-desktop-browser][data-integrated=dashboard] .dash-rin
 
 html[data-desktop-browser][data-integrated] #panel:has(.task-detail,.task-value-editor) {
   width: min(410px, calc(100% - 18px)); left: auto; right: 8px; margin: 0;
-  background: var(--white); border-radius: 20px;
 }
 /* ===== «Мой день» в облике LU ===== */
 html[data-integrated=dashboard] :is(body,.page){font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif}
@@ -500,14 +475,83 @@ html[data-integrated=dashboard] .lu-day .dash-finished>summary{display:flex;alig
 .lu-day .dash-attention-action{border-radius:0;background:var(--ui-warn);color:var(--ui-on)}
 .lu-day .dash-attention-notice{margin:8px 4px 0;font-size:15px}
 @media (max-width:350px){.dash-attention .lu-task{flex-wrap:wrap;padding-bottom:12px}.dash-attention .lu-task-text{flex-basis:100%;padding-bottom:0}}
+/* ===== «Дела» и «Цели» в облике LU ===== */
+html[data-integrated=deeds] :is(body,.page){font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif}
+html[data-integrated=deeds] .hero>div:first-child{display:flex;flex-direction:column;width:100%}
+html[data-integrated=deeds] .hero .summary{order:-1;margin:0;font-size:15px;line-height:20px;color:var(--ui-muted)}
+html[data-integrated=deeds] .hero h1{margin:0;font-size:34px;line-height:1.15;font-weight:600;letter-spacing:-.01em}
+html[data-appearance][data-integrated=deeds] #stage .hero .hero-add{width:44px;height:44px;min-height:44px;background:var(--ui-soft);color:var(--ui-text);border:0}
+html[data-integrated=deeds] .tools{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px 4px;margin:14px 0 12px}
+html[data-appearance][data-integrated=deeds] .tools .views{grid-column:1/-1;display:flex;gap:8px;width:auto;max-width:none;margin-inline:-17px;padding:4px 17px;overflow-x:auto;border-radius:0;background:none}
+html[data-appearance][data-integrated=deeds] .tools .views .chip{position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;width:auto;min-height:38px;height:38px;padding:0 15px;border:0;border-radius:19px;background:var(--ui-card);color:var(--ui-text);font-size:15px;font-weight:600;box-shadow:none}
+html[data-appearance][data-integrated=deeds] .tools .views .chip::after{content:"";position:absolute;inset:-3px 0}
+html[data-appearance][data-integrated=deeds] .tools .views .chip[aria-pressed=true]{background:var(--ui-accent);color:var(--ui-on)}
+html[data-integrated=deeds] .tools .view-more{width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--ui-text);--nav-knob:var(--ui-bg)}
+html[data-integrated=deeds] .tools .view-more[aria-expanded=true]{background:var(--ui-soft)}
+html[data-integrated=deeds] .tools #view-more{grid-column:3}
+.board-search{position:relative;min-width:0;grid-column:1}.board-search:has(~#column-eye[hidden]){grid-column:1/3}
+.board-search svg{position:absolute;left:14px;top:13px;width:19px;height:19px;color:var(--ui-muted);pointer-events:none}
+.board-search input{width:100%;height:44px;padding:0 12px 0 42px;border:0;border-radius:14px;background:var(--ui-field);color:var(--ui-text);font-size:16px;appearance:none}
+.board-search input::placeholder{color:var(--ui-muted);opacity:1}
+html[data-integrated=deeds] .tools .goal-controls{grid-column:1/3;display:flex;flex-wrap:nowrap;gap:0;margin:0;padding:2px;border-radius:22px;background:var(--ui-soft)}
+html[data-appearance][data-integrated=deeds] #controls .tool{flex:1;min-height:40px;padding:0 8px;border:0;border-radius:20px;background:none;color:var(--ui-text);font-size:15px;font-weight:600}
+html[data-appearance][data-integrated=deeds] #controls .tool.active{background:var(--ui-card)}
+html[data-theme=dark][data-integrated=deeds] #controls .tool.active{color:var(--ui-text);background:color-mix(in srgb,var(--ui-text) 24%,var(--ui-card))}
+html[data-appearance][data-integrated=deeds] .board .lane{padding:12px;border:0;border-radius:18px;background:var(--ui-soft)}
+html[data-appearance][data-integrated=deeds] .lane .lanehead{gap:8px;margin:0 2px 10px;font-size:17px;font-weight:600;color:var(--ui-text)}
+html[data-appearance][data-integrated=deeds] .lane .lanehead .n{padding:0;background:none;color:var(--ui-muted);font-size:15px;font-weight:400}
+html[data-integrated] .dot{background:var(--ui-ring)}html[data-integrated] .tone1{background:var(--ui-text)}
+html[data-integrated] .tone2{background:var(--ui-warn)}html[data-integrated] .tone3{background:var(--ui-ok)}html[data-integrated] .tone4{background:var(--ui-bad)!important}
+html[data-appearance][data-integrated=deeds] :is(.lanehead .lane-plus,.lane .laneadd){color:var(--ui-text)}
+html[data-appearance][data-integrated=deeds] .lane .laneadd{min-height:44px;font-size:15px;color:var(--ui-muted)}
+html[data-appearance][data-integrated=deeds] .board .lane .card-shell{border:0;border-radius:14px;background:var(--ui-card)}
+html[data-appearance][data-integrated=deeds] .board .lane .card-shell .card{background:none;border-radius:14px}
+html[data-integrated=deeds] .card-shell .title{font-size:16px;line-height:21px;font-weight:400}
+html[data-appearance][data-integrated=deeds] .pill{padding:3px 9px;border-radius:12px;background:var(--ui-field);color:var(--ui-muted);font-size:13px}
+html[data-appearance][data-integrated=deeds] .pill.late{color:var(--ui-bad)}
+html[data-integrated=deeds] .pill .property-icon{display:none}
+html[data-appearance][data-integrated=deeds] .card-shell .kanban-plan-icon{border:0;border-radius:50%;background:none;color:var(--ui-muted)}
+html[data-appearance][data-integrated=deeds] .card-shell .kanban-plan-icon.is-planned{background:var(--ui-soft);color:var(--ui-text)}
+/* Без шагов кнопка плана стоит в одной строке с метками. */
+.card-shell .cardbar:has(>span:empty){margin-top:-38px;pointer-events:none}.card-shell .cardbar:has(>span:empty) button{pointer-events:auto}
+.card-shell:has(.cardbar>span:empty) .card{min-height:76px;padding-bottom:12px}.card-shell:has(.cardbar>span:empty) .props{margin-right:38px}
+html[data-integrated=deeds] .goal-task .pill{background:var(--ui-card)}
+html[data-integrated=deeds] td .rowopen{font-weight:400}
+html[data-integrated] #panel .step-row{font-size:15px}html[data-integrated] #panel .task-detail-steps{padding:4px 12px 12px}
+html[data-integrated] #panel .task-detail-steps>legend{float:left;width:100%;padding:12px 4px 8px;font-size:15px;font-weight:600}html[data-integrated] #panel .task-detail-steps>legend+*{clear:both}
+html[data-integrated] #panel .task-value-list .task-value-text{font-weight:400}html[data-integrated] #panel .task-note-value .task-value-text{font-weight:400}
+html[data-integrated] #panel .task-note-value .task-value-row{padding:12px 16px}
+html[data-integrated] :is(#panel,.kanban-steps) .step-row input[type=checkbox]{appearance:none;display:grid;place-items:center;flex:none;width:22px;height:22px;margin:0;border:1.6px solid var(--ui-ring);border-radius:50%;background:none}
+html[data-integrated] :is(#panel,.kanban-steps) .step-row input[type=checkbox]:checked{background:var(--ui-ok);border-color:var(--ui-ok)}
+html[data-integrated] :is(#panel,.kanban-steps) .step-row input[type=checkbox]:checked::after{content:"✓";color:var(--ui-on);font-size:12px;font-weight:700}
+html[data-appearance][data-integrated=deeds] .view-popover{border:0;border-radius:18px}
+html[data-integrated=deeds] .view-popover .chip{color:var(--ui-text);font-size:15px;font-weight:500}
+html[data-appearance][data-integrated=deeds] .tools .nav-icon-button.nav-has-setting::after{background:var(--ui-ok)}
+html[data-appearance][data-integrated=deeds] .kanban-step-toggle{background:none;color:var(--ui-text);font-size:14px}
+html[data-appearance][data-integrated=deeds] :is(.tabwrap,.goal-card){border:0;border-radius:18px;background:var(--ui-card);box-shadow:none}
+html[data-integrated=deeds] .goal-card{padding:16px}html[data-integrated=deeds] .goal-card>.viewtitle{font-size:17px;font-weight:600}
+html[data-appearance][data-integrated=deeds] :is(.goal-task-card,.goal-task){border:0;border-radius:12px;background:var(--ui-field);color:var(--ui-text);font-weight:400}
+html[data-integrated=deeds] #content>.empty{margin:0;padding:18px 16px;border-radius:18px;background:var(--ui-card);color:var(--ui-muted);font-size:15px}
+html[data-integrated=deeds] :is(th,td){font-size:15px;border-color:var(--ui-line)}
+html[data-appearance][data-integrated=deeds] #stage table th{background:var(--ui-card);font-size:13px;font-weight:600;color:var(--ui-muted)}
+/* Карточка дела и окна */
+html[data-appearance][data-integrated] #panel{border:0;border-radius:26px;background:var(--ui-bg);color:var(--ui-text)}
+html[data-integrated] #panel .panelhead h2{font-size:21px;line-height:1.25;font-weight:600;letter-spacing:-.01em}
+html[data-appearance][data-integrated] #panel .task-value-list{display:block;overflow:hidden;border-radius:18px;background:var(--ui-card)}
+html[data-appearance][data-integrated] #panel .task-value-list .task-value-row{margin:0;min-height:50px;padding:8px 16px;border:0;border-radius:0;background:none}
+html[data-appearance][data-integrated] #panel .task-value-list .task-value-row+.task-value-row{border-top:1px solid var(--ui-line)}
+html[data-appearance][data-integrated] #panel :is(.task-note-value .task-value-row,.task-detail-steps){border:0;border-radius:18px;background:var(--ui-card)}
+html[data-appearance][data-integrated] #panel :is(input:not([type=checkbox],[type=radio]),select,textarea){border:0;border-radius:14px;background:var(--ui-card);color:var(--ui-text)}
+html[data-appearance][data-integrated] #panel .task-detail-steps input:not([type=checkbox]){background:var(--ui-field)}
+html[data-appearance][data-integrated] #panel :is(.tool,.task-option){border:0;border-radius:14px;background:var(--ui-soft);color:var(--ui-text)}
+html[data-appearance][data-integrated] #panel .task-option[aria-pressed=true]{background:var(--ui-accent);color:var(--ui-on)}
+html[data-integrated] #panel .primary{border-radius:14px}
 </style>
 <div id="stage" class="stage">
 <header class="top"><div class="topin"><span class="brand"><i>Ш</i> Шатровы <span class="trail">/ Личное</span></span><nav class="screens" aria-label="Экраны макета"><button class="chip" id="nav-deeds" aria-pressed="true">Дела</button><button class="chip" id="nav-dash" aria-pressed="false">Дашборд</button></nav><button class="device" id="device" aria-pressed="false">▯ Вид с телефона</button></div></header>
 <main class="page"><div class="hero"><div><div class="eyebrow">Личное пространство · макет</div><div class="hero-title-row"><h1>Дела</h1><button class="primary hero-add" type="button" data-act="new" aria-label="Новая задача">＋</button></div><p class="summary" id="summary"></p></div></div>
-<div class="tools"><nav class="views" id="views" aria-label="Представления"></nav><button type="button" class="chip nav-icon-button view-more" id="column-eye" data-act="columneye" aria-controls="column-options" aria-expanded="false" aria-label="Видимость колонок" title="Видимость колонок" hidden></button><button type="button" class="chip nav-icon-button view-more" id="view-more" data-act="viewmore" aria-controls="view-options" aria-expanded="false" aria-label="Настройки вида" title="Настройки вида">+</button><div class="view-popover" id="view-options" role="group" aria-label="Настройки вида" hidden></div><div class="view-popover" id="column-options" role="group" aria-label="Видимость колонок" hidden></div></div>
-<div class="goal-controls" id="controls" hidden></div>
-<div class="sectionline"><span id="caption"></span><span class="mobilehint" id="hint"></span></div>
-<div id="content"></div><footer class="foot">Приватный пилот. Без импорта из Notion.</footer></main></div>
+<div class="tools"><nav class="views" id="views" aria-label="Представления"></nav><div class="goal-controls" id="controls" hidden></div><label class="board-search" id="board-search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.6 3.6"/></svg><input type="search" id="board-query" placeholder="Поиск по делам" aria-label="Поиск по названию и заметкам" autocomplete="off"></label><button type="button" class="chip nav-icon-button view-more" id="column-eye" data-act="columneye" aria-controls="column-options" aria-expanded="false" aria-label="Видимость колонок" title="Видимость колонок" hidden></button><button type="button" class="chip nav-icon-button view-more" id="view-more" data-act="viewmore" aria-controls="view-options" aria-expanded="false" aria-label="Настройки вида" title="Настройки вида">+</button><div class="view-popover" id="view-options" role="group" aria-label="Настройки вида" hidden></div><div class="view-popover" id="column-options" role="group" aria-label="Видимость колонок" hidden></div></div>
+<div id="content"></div></main></div>
 <dialog id="panel" aria-labelledby="paneltitle"></dialog><div class="toast" id="toast" role="status" hidden></div>
 <script>
 let bridge,deedsNotify,editorViewport;
@@ -593,7 +637,9 @@ let view=0,phone=false, views=[
 const esc=v=>String(v??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
 const get=(t,k)=>k==='goal'?(goals.find(g=>g.id===t.goal)?.title||''):k==='progress'?(steps(t).length?doneCount(t)+'/'+steps(t).length:''):k==='status'?S[t.status]:k==='parent'?(tasks.find(p=>p.id===t.parent)?.title||''):k==='today'?(t.planned===todayDate()?'Да':''):fields[k]?.type==='boolean'?(t[k]?'Да':''):t[k]??'';
 const vs=()=>linkBoard??views[view];
-function list(){let v=vs(),a=tasks.filter(t=>!t.archived&&(!v.filter||v.filter===t.tag)&&(!v.today||(isActive(t)&&(t.planned===todayDate()||(t.due&&t.due<=relDate())))));if(v.sort)a.sort((x,y)=>{const a=get(x,v.sort),b=get(y,v.sort);if(a===''||b==='')return a===''?(b===''?0:1):-1;const n=v.sort==='priority'?['Низкий','Средний','Высокий'].indexOf(b)-['Низкий','Средний','Высокий'].indexOf(a):String(a).localeCompare(String(b),'ru',{numeric:true});return v.desc?-n:n});return a}
+let boardQuery='';
+function matchesQuery(t){return screen!=='deeds'||goalsMode||!boardQuery||(t.title+'\n'+(t.notes||'')).toLocaleLowerCase('ru').includes(boardQuery)}
+function list(){let v=vs(),a=tasks.filter(t=>!t.archived&&matchesQuery(t)&&(!v.filter||v.filter===t.tag)&&(!v.today||(isActive(t)&&(t.planned===todayDate()||(t.due&&t.due<=relDate())))));if(v.sort)a.sort((x,y)=>{const a=get(x,v.sort),b=get(y,v.sort);if(a===''||b==='')return a===''?(b===''?0:1):-1;const n=v.sort==='priority'?['Низкий','Средний','Высокий'].indexOf(b)-['Низкий','Средний','Высокий'].indexOf(a):String(a).localeCompare(String(b),'ru',{numeric:true});return v.desc?-n:n});return a}
 function laneKey(v,name,status){return status!=null?String(status):JSON.stringify([v.group||'',name])}
 function columnIsShown(v,key){
  return typeof v.laneVisibility?.[key]==='boolean'?v.laneVisibility[key]:(key!=='3'&&key!=='archive')||!!kanbanHistory;
@@ -602,7 +648,7 @@ function kanbanGroups(items,v,includeTarget){
  const target=includeTarget&&highlightedTask&&byId(highlightedTask);
  let cards=v.group==='status'||kanbanHistory?items:items.filter(t=>t.status!==3);
  if(target&&!target.archived&&!cards.some(t=>t.id===target.id))cards=[target,...cards];
- return [...groups(cards),['Архив',tasks.filter(t=>t.archived&&(!v.filter||v.filter===t.tag||t.id===target?.id)),'archive']];
+ return [...groups(cards),['Архив',tasks.filter(t=>t.archived&&matchesQuery(t)&&(!v.filter||v.filter===t.tag||t.id===target?.id)),'archive']];
 }
 function renderBoard(v=vs(),items=list(),boardX=$('.board')?.scrollLeft){
  const target=highlightedTask&&byId(highlightedTask);
@@ -648,7 +694,7 @@ function render(save=true){const boardX=$('.board')?.scrollLeft;document.documen
   renderColumnOptions(v);option.scrollTop=optionY;
   if(focused!==undefined)[...option.querySelectorAll('input')].find(input=>input.dataset.laneKey===focused)?.focus({preventScroll:true});
  }else setColumnOptions(false);
- $('#controls').hidden=true;$('#controls').replaceChildren();$('#view-more').innerHTML=navIcon('plus');
+ $('#controls').hidden=true;$('#controls').replaceChildren();$('#view-more').innerHTML=navIcon('fields');$('#board-search').hidden=screen==='dashboard'||goalsMode;
  $('#views').innerHTML=tabMarkup();$('#views').hidden=screen==='dashboard';
  $('#nav-dash').setAttribute('aria-pressed',String(screen==='dashboard'));
  $('#nav-deeds').setAttribute('aria-pressed',String(screen!=='dashboard'));
@@ -657,7 +703,7 @@ function render(save=true){const boardX=$('.board')?.scrollLeft;document.documen
  action.dataset.act=screen==='dashboard'?'picker':goalsMode?'addgoal':'new';
  const addLabel=goalsMode?'Новая цель':'Новая задача';action.innerHTML=navIcon('plus');action.title=addLabel;action.setAttribute('aria-label',addLabel);
  if(screen==='dashboard'){
-  $('#summary').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});$('#controls').innerHTML='';$('#caption').textContent='';$('#hint').textContent='';
+  $('#summary').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});$('#controls').innerHTML='';
   $('.tools').hidden=true;action.hidden=true;
   // Начатое дело и открытый выбор из канбана переживают обновление данных.
   const keep=['#dash-composer','#dash-picker-content'].map($).filter(el=>el&&!el.hidden),focused=keep.some(el=>el.contains(document.activeElement))?document.activeElement:null;
@@ -669,11 +715,11 @@ function render(save=true){const boardX=$('.board')?.scrollLeft;document.documen
  $('.tools').hidden=false;action.hidden=false;
  const config=goalsMode?'':[['filter',v.filter],['sort',v.sort],['group',v.group],['fields',false]].map(([k,on])=>navButton(k,k,null,null,!!on,true)).join('')+'<hr>';
  $('#view-options').innerHTML=config+viewMenuButton('addview','plus','Новое представление')+viewMenuButton('taborder','order','Порядок вкладок')+(goalsMode?'':viewMenuButton('history','group','Архив задач'));
- $('#caption').textContent='Задач: '+a.length+(v.today?' · Сегодня и просроченные':'');$('#hint').textContent=v.layout==='board'?'Листай колонки →':'Листай таблицу →';
+ 
  if(goalsMode){
- $('#summary').textContent='Фокус и прогресс по задачам';
+ $('#summary').textContent='Активных: '+goals.filter(g=>!g.closed).length;
  $('#controls').hidden=false;$('#controls').innerHTML='<button class="tool '+(goalBucket==='active'?'active':'')+'" data-act="goalactive">Активные · '+goals.filter(g=>!g.closed).length+'</button><button class="tool '+(goalBucket==='closed'?'active':'')+'" data-act="goalclosed">Завершённые · '+goals.filter(g=>g.closed).length+'</button>';
- $('#caption').textContent='';$('#hint').textContent='';$('#content').innerHTML=goalMarkup();return
+ $('#content').innerHTML=goalMarkup();return
  }
  if(v.layout==='board')renderBoard(v,a,boardX);
  else $('#content').innerHTML='<div class="tabwrap"><table><thead><tr><th>Название</th>'+v.visible.map(k=>'<th>'+esc(fields[k].name)+'</th>').join('')+'</tr></thead><tbody>'+groups(a).map(([name,arr])=>(v.group?'<tr class="group-row"><td colspan="'+(v.visible.length+1)+'">'+esc(name)+' · '+arr.length+'</td></tr>':'')+arr.map(t=>'<tr><td><button class="rowopen" data-act="task" data-id="'+t.id+'">'+(t.parent?'↳ ':'')+esc(t.title)+'</button>'+(t.parent?'<span class="parent">'+esc(get(t,'parent'))+'</span>':'')+'</td>'+v.visible.map(k=>'<td>'+(pill(t,k)||'<span aria-label="Пусто">·</span>')+'</td>').join('')+'</tr>').join('')).join('')+'</tbody></table>'+(a.length?'':'<div class="empty">Нет задач под этим фильтром.</div>')+'</div>';
@@ -844,8 +890,13 @@ function navButton(key,action,id,pressed,on=false,withText=false){
  const meta=navMeta(key);
  return '<button type="button" class="chip nav-icon-button '+(on?'nav-has-setting':'')+'" data-nav-edit="'+key+'" data-act="'+action+'" '+(id==null?'':'data-id="'+id+'" ')+'aria-label="'+esc(meta.name)+'" title="'+esc(meta.name)+'" '+(pressed==null?'':'aria-pressed="'+pressed+'"')+' >'+navIcon(meta.icon)+(withText?'<span>'+esc(meta.name)+'</span>':'')+'</button>';
 }
+// Вкладка вида подписана словом; значок остаётся, только если его выбрали вручную.
+function tabButton(key,action,id,pressed){
+ const meta=navMeta(key);
+ return '<button type="button" class="chip" data-nav-edit="'+key+'" data-act="'+action+'" '+(id==null?'':'data-id="'+id+'" ')+'aria-pressed="'+pressed+'">'+(navOptions[key]?.icon?navIcon(meta.icon):'')+esc(meta.name)+'</button>';
+}
 function tabMarkup(){const live=initialTabOrder();orderedTabs=orderedTabs.filter(k=>live.includes(k));live.forEach(k=>{if(!orderedTabs.includes(k))orderedTabs.push(k)});
- return orderedTabs.map(k=>k==='goals'?navButton(k,'goals',null,goalsMode):navButton(k,'view',+k.slice(1),!goalsMode&&view===+k.slice(1))).join('');
+ return orderedTabs.map(k=>k==='goals'?tabButton(k,'goals',null,goalsMode):tabButton(k,'view',+k.slice(1),!goalsMode&&view===+k.slice(1))).join('');
 }
 function viewMenuButton(action,icon,label){
  return '<button type="button" class="chip nav-icon-button" data-act="'+action+'">'+navIcon(icon)+'<span>'+label+'</span></button>';
@@ -870,6 +921,7 @@ document.addEventListener('keydown',e=>{
  if(!$('#column-options').hidden){e.preventDefault();setColumnOptions(false,true)}
  else if(!$('#view-options').hidden){e.preventDefault();setViewOptions(false,true)}
 });
+$('#board-query').addEventListener('input',e=>{boardQuery=e.target.value.trim().toLocaleLowerCase('ru');render(false)});
 $('#column-options').addEventListener('change',e=>{
  const key=e.target.dataset.laneKey;
  if(key===undefined)return;
@@ -1284,7 +1336,7 @@ function goalTaskMarkup(t){
  (note?'<button type="button" class="task-note-preview-button" data-act="task" data-id="'+t.id+'" aria-label="Открыть задачу: '+esc(t.title)+'">'+note+'</button>':'')+'</article>';
 }
 function goalMarkup(){
- const shown=goals.filter(g=>g.closed===(goalBucket==='closed'));if(!shown.length)return '<p class="empty">'+(goalBucket==='closed'?'Пока нет завершённых целей.':'Нет активных целей.')+'</p>';
+ const shown=goals.filter(g=>g.closed===(goalBucket==='closed'));if(!shown.length)return '<p class="empty">'+(goalBucket==='closed'?'Пока нет завершённых целей.':'Нет активных целей. Создай первую плюсом.')+'</p>';
  return '<div class="goal-grid">'+shown.map(g=>{const ts=tasks.filter(t=>!t.archived&&t.status!==canceledStatus&&t.goal===g.id);return '<section class="goal-card"><button class="rowopen viewtitle" data-act="opengoal" data-id="'+g.id+'">'+glyph('goal')+' '+esc(g.title)+'</button><p class="summary">'+ts.filter(t=>t.status===3).length+' из '+ts.length+' задач'+(g.closed?' · Завершена':' · Открыта')+'</p>'+ts.map(goalTaskMarkup).join('')+'<button class="laneadd" data-act="goalnewtask" data-id="'+g.id+'">＋ Задача к цели</button></section>'}).join('')+'</div>';
 }
 function fieldInput(k,t){const f=fields[k];if(k==='goal')return field(fields.goal.name,sel('goal',[[0,'Без цели'],...goals.map(g=>[g.id,g.title])],t.goal||0));

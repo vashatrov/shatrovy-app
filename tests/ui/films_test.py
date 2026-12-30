@@ -107,7 +107,7 @@ def check_mobile(browser, url, width):
     expect(backdrop).to_have_attribute("data-keyboard", "")
     assert backdrop.bounding_box()["y"] == 0
     assert backdrop.bounding_box()["height"] == page.viewport_size["height"]
-    assert backdrop.evaluate("element => getComputedStyle(element).backgroundColor") == "rgb(255, 255, 255)"
+    assert backdrop.evaluate("element => getComputedStyle(element).backgroundColor") == "rgb(243, 242, 239)"
     rect = dialog.bounding_box()
     assert abs(rect["y"] - 82) <= 1, rect
     # Leave space for the native iPhone accessory bar, not just the keyboard.
@@ -182,7 +182,7 @@ def check_mobile(browser, url, width):
     card.get_by_role("button", name="Матрица — фильм. Оценки: Володя 9 из 10, Алёна 8 из 10", exact=True).click()
     dialog.get_by_role("button", name="Действия: Матрица — фильм").click()
     dialog.get_by_role("button", name="В архив").click()
-    page.get_by_role("link", name="Архив 1").click()
+    page.get_by_role("link", name="Архив · 1").click()
     expect(page.get_by_role("heading", name="Архив")).to_be_visible()
     expect(card).to_be_visible()
     page.get_by_role("link", name="Назад", exact=True).click()
