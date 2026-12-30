@@ -171,7 +171,7 @@ export function Pilot({userId,appearance,mode,embedded,targetTask,goals}: {userI
   if(row===null)return mode==='deeds'?<NotFoundPage/>:null
   return <section className={embedded?undefined:"sh-dashboard-page"} aria-label="Приватный пилот задач">
     {!embedded&&(mode==='deeds'
-      ? <header className="sh-dashboard-header sh-deeds-header"><a className="sh-dashboard-back" href={href('/')}>← Разделы</a><a href={href('/')}>Мой день →</a></header>
+      ? <span className="sh-deeds-header" hidden />
       : <header className="sh-dashboard-header"><p className="sh-muted">Приватный пилот · тестовые задачи</p><a href={href('/s/deeds')}>Открыть доску →</a></header>)}
     {retry&&<p role="alert">Изменения ещё не сохранены. <button type="button" onClick={retry}>Повторить сохранение</button></p>}
     {!embedded&&<iframe ref={frame} className="sh-dashboard-frame" width="100%" height={height} sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" srcDoc={template} title={mode==='deeds'?'Дела':'Сделать сегодня · пилот'} onLoad={initialize}/>}

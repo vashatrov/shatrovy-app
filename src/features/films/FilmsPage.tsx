@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import {
-  Archive, ArrowUpRight, CalendarDays, Check, ChevronLeft, ChevronRight, Ellipsis, Film as FilmIcon,
-  Pencil, Plus, Search, Star, Trash2, Tv, Undo2,
+  Archive, ArrowDownUp, ArrowUpRight, CalendarDays, Check, ChevronLeft, ChevronRight, Ellipsis, Film as FilmIcon,
+  Pencil, Plus, Search, Star, Tv, Undo2,
 } from 'lucide-react'
 import { filmGroups, filmSortOptions, type FilmSort } from './filmGroups'
 import { RecommenderPicker } from './RecommenderPicker'
@@ -10,6 +10,7 @@ import type { Family } from '../../app/useFamily'
 import { InlineField } from '../../components/InlineField'
 import { EmptyState } from '../../components/Feedback'
 import { SwipeArchive } from '../../components/SwipeArchive'
+import { PillSelect } from '../../components/PillSelect'
 import { Sheet } from '../../components/Sheet'
 import { Tabs } from '../../components/Tabs'
 import { useToast } from '../../components/Toast'
@@ -284,35 +285,28 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
   return (
     <div className="sh-page sh-films">
       <header className="sh-page-header">
-        <a className={tab === 'archive' ? 'sh-back' : 'sh-film-eyebrow'} href={href(tab === 'archive' ? archiveReturn.current.path : '/sections')}
+        <a className={tab === 'archive' ? 'sh-back' : 'sh-eyebrow'} href={href(tab === 'archive' ? archiveReturn.current.path : '/sections')}
           onClick={() => { if (tab === 'archive') setSearch(archiveReturn.current.query) }}>
           {tab === 'archive' && <ChevronLeft aria-hidden="true" size={18} />}
-          {tab === 'archive' ? 'Назад' : family.householdName}
+          {tab === 'archive' ? 'Назад' : 'Семья'}
         </a>
-        <h1 className="sh-page-title">{tab === 'archive' ? 'Архив' : 'Фильмы'}</h1>
+        <div className="sh-title-row">
+          <h1 className="sh-page-title">{tab === 'archive' ? 'Архив' : 'Фильмы'}</h1>
+          {tab !== 'archive' && <button className="sh-icon-btn sh-round-add" aria-label="Добавить фильм" title="Добавить фильм"
+            disabled={!online || pending} onClick={() => openEditor()}><Plus size={23} aria-hidden="true" /></button>}
+        </div>
       </header>
       {tab !== 'archive' && <Tabs label="Фильмы" current={tab} items={tabs} />}
-      <div className="sh-film-toolbar">
-        <label className="sh-film-search">
-          <Search size={19} aria-hidden="true" />
-          <input className="sh-input" type="search" aria-label="Поиск по фильмам"
-            placeholder={tab === 'archive' ? 'Поиск в архиве' : 'Поиск по фильмам'} value={search} onChange={(event) => setSearch(event.target.value)} />
-        </label>
-        {tab !== 'archive' && <button className="sh-btn sh-btn-primary sh-film-add" aria-label="Добавить фильм" title="Добавить фильм"
-          disabled={!online || pending} onClick={() => openEditor()}>
-          <Plus size={23} aria-hidden="true" />
-        </button>}
-      </div>
-      <div className="sh-tabs sh-film-kind-tabs" role="group" aria-label="Тип записи">
-        {([['all', 'Все'], ['film', 'Фильмы'], ['series', 'Сериалы']] as const).map(([value, label]) => (
-          <button key={value} className="sh-tabs-item" aria-pressed={kind === value} onClick={() => setKind(value)}>{label}</button>
-        ))}
-      </div>
-      <label className="sh-film-sort">Сортировка
-        <select value={sort} onChange={event => setSort(event.target.value as FilmSort)}>
-          {filmSortOptions.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
-        </select>
+      <label className="sh-film-search">
+        <Search size={19} aria-hidden="true" />
+        <input className="sh-input" type="search" aria-label="Поиск по фильмам"
+          placeholder={tab === 'archive' ? 'Поиск в архиве' : 'Поиск по фильмам'} value={search} onChange={(event) => setSearch(event.target.value)} />
       </label>
+      <div className="sh-pills">
+        <PillSelect label="Тип записи" icon={FilmIcon} value={kind} onChange={setKind}
+          options={[['all', 'Все'], ['film', 'Фильмы'], ['series', 'Сериалы']]} />
+        <PillSelect label="Сортировка" icon={ArrowDownUp} value={sort} onChange={setSort} options={filmSortOptions} />
+      </div>
       {!online && <p className="sh-offline" role="status">Нет сети. Изменения можно сохранить после подключения.</p>}
       {loadError && (
         <div className="sh-card sh-state" role="status">
@@ -326,7 +320,7 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
           text={query ? 'Попробуйте изменить запрос.' : tab === 'watchlist' ? 'Добавьте фильм, который хотите посмотреть.' : ''} />
       )}
       {groups.map(({ title, rows }) => <section className="sh-film-group" key={title ?? 'default'}>
-        {title && <h2>{title}</h2>}
+        {title && <div className="sh-block-head"><h2 className="sh-block-label">{title}</h2></div>}
         <ul className="sh-film-list">
         {rows.map(film => {
           const series = film.payload.kind === 'series'
@@ -362,9 +356,9 @@ export function FilmsPage({ family, sub }: { family: Family; sub?: string }) {
         })}
         </ul>
       </section>)}
-      {tab !== 'archive' && <a className="sh-btn sh-btn-secondary sh-film-archive-link" href={href('/s/films/archive')}
+      {tab !== 'archive' && <a className="sh-pill sh-film-archive-link" href={href('/s/films/archive')}
         onClick={() => { archiveReturn.current = { path:tab === 'watched' ? '/s/films/watched' : '/s/films', query:search }; setSearch('') }}>
-        <Trash2 size={17} aria-hidden="true" /> Архив <span className="sh-badge">{data?.films.filter(film => film.archived_at).length ?? 0}</span>
+        <Archive size={17} aria-hidden="true" /> Архив · {data?.films.filter(film => film.archived_at).length ?? 0}
       </a>}
       {menuFilm && createPortal(
         <div className="sh-film-dialog">

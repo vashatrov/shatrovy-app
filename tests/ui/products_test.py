@@ -215,7 +215,7 @@ with sync_playwright() as p:
 
     # Купленное видно после перезагрузки. Очистка оставляет историю.
     pg.reload()
-    cleared_button = pg.get_by_role('button', name='Очистить что купили')
+    cleared_button = pg.get_by_role('button', name='Очистить купленное')
     cleared_button.wait_for(timeout=5000)
     check('купленное видно после перезагрузки', pg.get_by_role('button', name='Вернуть: Молоко').is_visible())
     cleared_button.click()
@@ -248,7 +248,7 @@ with sync_playwright() as p:
     box.fill('Огурцы'); box.press('Enter')
     pg.get_by_role('button', name='Изменить Огурцы').wait_for(timeout=5000)
     with pg.expect_download() as exported:
-        pg.get_by_role('button', name='Скачать файл').click()
+        pg.get_by_role('button', name='Скачать список файлом').click()
     exported_file = exported.value.path()
     with open(exported_file, encoding='utf-8') as file:
         exported_text = file.read()
@@ -278,7 +278,7 @@ with sync_playwright() as p:
     pg.get_by_text('В архиве', exact=True).click()
     check('архив виден отдельно', pg.get_by_role('button', name='Изменить Гречка в каталоге').count() == 1)
     pg.get_by_text('Активные', exact=True).click()
-    pg.get_by_role('button', name='Новый').click()
+    pg.get_by_role('button', name='Новый продукт').click()
     d2 = pg.get_by_role('dialog', name='Новый продукт'); d2.get_by_label('Название').fill('молоко')
     check('каталог: предупреждение о дубле', d2.get_by_text('В каталоге уже есть').count() == 1)
     d2.get_by_label('Название').fill('Сметана 20%'); d2.get_by_label('Категория').select_option('Молочное')
@@ -321,9 +321,9 @@ with sync_playwright() as p:
     check('поле добавления без внешней карточки', quick.evaluate(
         "form => getComputedStyle(form).backgroundColor === 'rgba(0, 0, 0, 0)'"))
     add = quick.get_by_role('button', name='Добавить', exact=True)
-    check('плюс круглый, 48×48', add.evaluate('''btn => {
+    check('плюс круглый, 44×44', add.evaluate('''btn => {
         const {width, height} = btn.getBoundingClientRect();
-        return width === 48 && height === 48 && getComputedStyle(btn).borderRadius === '50%';
+        return width === 44 && height === 44 && getComputedStyle(btn).borderRadius === '50%';
     }'''))
     pg.screenshot(path='p08-list-320.png')
     small = pg.evaluate("""[...document.querySelectorAll('#sh-root .sh-check, #sh-root .sh-add-btn, #sh-root .sh-quick-add')]

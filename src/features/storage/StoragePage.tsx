@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { ArrowLeft, ArrowLeftRight, Box, CalendarDays, ChevronRight, MapPin, Plus, Search, Settings, Trash2, UserRound } from 'lucide-react'
+import { Archive, ChevronLeft, Box, ChevronRight, LayoutGrid, MapPin, Plus, Search, Settings } from 'lucide-react'
 import type { Family } from '../../app/useFamily'
 import { EmptyState } from '../../components/Feedback'
 import { InlineField, type InlineOption } from '../../components/InlineField'
+import { PillSelect } from '../../components/PillSelect'
 import { RoundedChoice } from '../../components/RoundedChoice'
 import { SwipeArchive } from '../../components/SwipeArchive'
 import { Sheet } from '../../components/Sheet'
@@ -12,15 +13,10 @@ import { href } from '../../lib/router'
 import { useLiveReload, useOnline } from '../../lib/realtime'
 import { deleteStorage, loadStorage, saveStorage, type CatalogTable, type Item, type Place } from './api'
 
-const tabs = [
-  { key: 'items', label: 'Вещи', path: '/s/storage' },
-  { key: 'places', label: 'Места', path: '/s/storage/places' },
-]
 const views = [
-  { key: 'date', label: 'Дата', icon: CalendarDays },
-  { key: 'place', label: 'Место', icon: MapPin },
-  { key: 'owner', label: 'Чья вещь', icon: UserRound },
-  { key: 'moves', label: 'Переносы', icon: ArrowLeftRight },
+  ['date', 'По дате'],
+  ['place', 'По месту'],
+  ['owner', 'Чья вещь'],
 ] as const
 const tables = ['storage_items', 'storage_places', 'storage_place_types', 'storage_rooms']
 type Choice = { kind: 'item' | 'place'; id: string }
@@ -38,7 +34,7 @@ export function StoragePage({ family, sub }: { family: Family; sub?: string }) {
   const [data, setData] = useState<Awaited<ReturnType<typeof loadStorage>>>()
   const [error, setError] = useState(false)
   const [query, setQuery] = useState('')
-  const [view, setView] = useState<(typeof views)[number]['key']>('date')
+  const [view, setView] = useState<(typeof views)[number][0]>('date')
   const [chosen, setChosen] = useState<Choice | null>(null)
   const [editor, setEditor] = useState<Editor | null>(null)
   const [catalogMode, setCatalogMode] = useState('')
@@ -99,12 +95,18 @@ export function StoragePage({ family, sub }: { family: Family; sub?: string }) {
   const typeOptions = catalogOptions(data?.types)
   const roomOptions = [{ value:'', label:'Не указано' }, ...catalogOptions(data?.rooms)]
   const lookup = (options: InlineOption[], key: string | null) => options.find(option => option.value === key)?.label ?? ''
+  const moves = items.filter(item => !item.archived_at && item.destination_place_id).length
+  const tabs = [
+    { key: 'items', label: 'Вещи', path: '/s/storage' },
+    { key: 'places', label: 'Места', path: '/s/storage/places' },
+    { key: 'moves', label: moves ? `Переносы · ${moves}` : 'Переносы', path: '/s/storage/moves' },
+  ]
   const matchingItems = items.filter(item => Boolean(item.archived_at) === (tab === 'archive')
-    && (tab !== 'items' || view !== 'moves' || !!item.destination_place_id)
+    && (tab !== 'moves' || !!item.destination_place_id)
     && [item.title,item.contents,placeName(item.current_place_id),placeName(item.destination_place_id)].some(value => normalize(value).includes(normalize(query))))
   const matchingPlaces = (tab === 'archive' ? places.filter(place => place.archived_at) : activePlaces)
     .filter(place => [place.name, lookup(typeOptions,place.type_id), lookup(roomOptions,place.room_id)].some(value => normalize(value).includes(normalize(query))))
-  const activeView = tab === 'archive' ? 'place' : view
+  const activeView = tab === 'archive' ? 'place' : tab === 'moves' ? 'moves' : view
   matchingItems.sort((a,b) => {
     if (activeView === 'date') return b.placed_on.localeCompare(a.placed_on) || collate(a.title,b.title)
     const group = (item: Item) => activeView === 'owner' ? ownerName(item.owner_user_id)
@@ -188,45 +190,47 @@ export function StoragePage({ family, sub }: { family: Family; sub?: string }) {
   }
 
   return <div className="sh-page sh-storage">
-    <a className="sh-back" href={href(tab === 'archive' ? previous.current.path : '/sections')}
-      onClick={() => { if (tab === 'archive') setQuery(previous.current.query) }}><ArrowLeft size={18} aria-hidden="true" />{tab === 'archive' ? 'Назад' : 'Разделы'}</a>
-    <header className="sh-page-header"><h1 className="sh-page-title">{tab === 'archive' ? 'Архив' : 'Хранение'}</h1></header>
+    <header className="sh-page-header">
+      {tab === 'archive'
+        ? <a className="sh-back" href={href(previous.current.path)} onClick={() => setQuery(previous.current.query)}><ChevronLeft size={18} aria-hidden="true" />Назад</a>
+        : <a className="sh-eyebrow" href={href('/sections')}>Семья</a>}
+      <div className="sh-title-row">
+        <h1 className="sh-page-title">{tab === 'archive' ? 'Архив' : 'Хранение'}</h1>
+        {tab !== 'archive' && <button className="sh-icon-btn sh-round-add" aria-label={tab === 'places' ? 'Добавить место' : 'Добавить вещь'} disabled={pending || !data}
+          onClick={() => { setPlaceDraft(undefined); setEditor(tab === 'places' ? 'place' : 'item') }}><Plus size={23} aria-hidden="true" /></button>}
+      </div>
+    </header>
     {tab !== 'archive' && <Tabs label="Хранение" items={tabs} current={tab} />}
-    <div className="sh-film-toolbar">
-      <label className="sh-film-search"><Search size={19} aria-hidden="true" />
-        <input className="sh-input" type="search" aria-label="Поиск" placeholder={tab === 'archive' ? 'Поиск в архиве' : tab === 'places' ? 'Поиск по местам' : 'Поиск по вещам'} value={query} onChange={event => setQuery(event.target.value)} />
-      </label>
-      {tab !== 'archive' && <button className="sh-btn sh-btn-primary sh-film-add" aria-label={tab === 'places' ? 'Добавить место' : 'Добавить вещь'} disabled={pending || !data} onClick={() => { setPlaceDraft(undefined); setEditor(tab === 'places' ? 'place' : 'item') }}><Plus size={23} aria-hidden="true" /></button>}
-    </div>
-    {tab === 'items' && <><p className="sh-muted">Вид</p><div className="sh-tabs sh-storage-views" role="group" aria-label="Вид">
-      {views.map(({ key,label,icon:Icon }) => <button type="button" className="sh-tabs-item" key={key} aria-pressed={view === key} onClick={() => setView(key)}><Icon size={16} aria-hidden="true" />{label}</button>)}
-    </div></>}
+    <label className="sh-film-search"><Search size={19} aria-hidden="true" />
+      <input className="sh-input" type="search" aria-label="Поиск" placeholder={tab === 'archive' ? 'Поиск в архиве' : tab === 'places' ? 'Поиск по местам' : 'Вещь, содержимое или место'} value={query} onChange={event => setQuery(event.target.value)} />
+    </label>
+    {tab === 'items' && <div className="sh-pills"><PillSelect label="Вид" icon={LayoutGrid} value={view} options={views} onChange={setView} /></div>}
     {!online && <p className="sh-offline" role="status">Нет сети. Изменения можно сохранить после подключения.</p>}
     {error && <div className="sh-card sh-state"><p>Не удалось загрузить «Хранение».</p><button className="sh-btn sh-btn-secondary" onClick={() => void reload()}>Повторить</button></div>}
     {!data && !error && <div className="sh-spinner sh-spinner-inline" role="status" aria-label="Загрузка" />}
     {data && (tab === 'places' ? !matchingPlaces.length : !matchingItems.length && (tab !== 'archive' || !matchingPlaces.length)) &&
-      <EmptyState title={query ? 'Ничего не найдено' : tab === 'archive' ? 'Архив пуст' : view === 'moves' && tab === 'items' ? 'Нет запланированных переносов' : 'Здесь пока пусто'} text="" />}
+      <EmptyState title={query ? 'Ничего не найдено' : tab === 'archive' ? 'Архив пуст' : tab === 'moves' ? 'Нет запланированных переносов' : 'Здесь пока пусто'} text="" />}
     <div className="sh-storage-layout">
-    {tab !== 'items' && matchingPlaces.length > 0 && <section className="sh-storage-group">
-      {tab === 'archive' && <h2 className="sh-card-title">Места</h2>}
+    {(tab === 'places' || tab === 'archive') && matchingPlaces.length > 0 && <section className="sh-storage-group">
+      {tab === 'archive' && <div className="sh-block-head"><h2 className="sh-block-label">Места</h2></div>}
       <div className="sh-card">{matchingPlaces.map(place => <button type="button" className="sh-storage-row" key={place.id} onClick={() => open({kind:'place',id:place.id})}>
         <span><strong>{place.name}</strong><small>{[lookup(typeOptions,place.type_id),lookup(roomOptions,place.room_id)].filter(Boolean).join(' · ')}</small></span>
         <span className="sh-storage-count"><Box size={16} aria-hidden="true" /><span aria-label={'Вещей: ' + countAt(place.id).length}>{countAt(place.id).length}</span><ChevronRight size={16} aria-hidden="true" /></span>
       </button>)}</div>
     </section>}
-    {tab !== 'places' && [...groups].map(([label,group]) => <section key={label} className="sh-storage-group"><h2 className="sh-card-title">{label}</h2><div className="sh-card">
+    {tab !== 'places' && [...groups].map(([label,group]) => <section key={label} className="sh-storage-group"><div className="sh-block-head"><h2 className="sh-block-label">{label}</h2></div><div className="sh-card">
       {group.map(item => <SwipeArchive key={item.id} disabled={Boolean(item.archived_at) || pending} onArchive={() => void archiveItem(item)}><button type="button" className="sh-storage-row" onClick={() => open({kind:'item',id:item.id})}>
         <span><strong>{item.title}</strong>
           {activeView !== 'place' && item.current_place_id && <small><MapPin size={15} aria-hidden="true" />{placeName(item.current_place_id)}</small>}
           {item.contents && <small><Box size={15} aria-hidden="true" />{item.contents}</small>}
-          {activeView !== 'moves' && item.destination_place_id && <small>Надо перенести → {placeName(item.destination_place_id)}</small>}
+          {activeView !== 'moves' && item.destination_place_id && <small className="sh-storage-move">Надо перенести → {placeName(item.destination_place_id)}</small>}
         </span><ChevronRight size={16} aria-hidden="true" />
       </button></SwipeArchive>)}
     </div></section>)}
     </div>
-    {tab !== 'archive' && <a className="sh-btn sh-btn-secondary sh-film-archive-link" href={href('/s/storage/archive')}
-      onClick={() => { previous.current = { path:tab === 'places' ? '/s/storage/places' : '/s/storage', query }; setQuery('') }}>
-      <Trash2 size={17} aria-hidden="true" /> Архив <span className="sh-badge">{items.filter(item => item.archived_at).length + places.filter(place => place.archived_at).length}</span>
+    {tab !== 'archive' && <a className="sh-pill sh-film-archive-link" href={href('/s/storage/archive')}
+      onClick={() => { previous.current = { path:tab === 'items' ? '/s/storage' : '/s/storage/' + tab, query }; setQuery('') }}>
+      <Archive size={17} aria-hidden="true" /> Архив · {items.filter(item => item.archived_at).length + places.filter(place => place.archived_at).length}
     </a>}
     {selection && !editor && <Sheet title={confirm ? 'Удалить навсегда?' : selectedItem?.title ?? selectedPlace?.name ?? ''} onClose={() => setChosen(null)} focusPanel>
       {confirm ? <>
@@ -261,7 +265,7 @@ export function StoragePage({ family, sub }: { family: Family; sub?: string }) {
         ] as const).map(([field,label,value,options]) => <Definition key={field} label={label}>{selectedPlace.archived_at ? (options ? lookup(options,value) : value) || 'Не указано'
           : <InlineField label={label} value={value} options={options} pending={pending} required={field === 'name'} multiline={field === 'note'} maxLength={field === 'note' ? 2000 : 120}
             onSave={next => patchPlace(selectedPlace,field,field === 'room_id' ? next || null : next)} />}</Definition>)}</dl>
-          <h3>Вещи в этом месте</h3>
+          <h3 className="sh-block-label">Вещи в этом месте</h3>
           {countAt(selectedPlace.id).length === 0 && <p>Здесь пока нет вещей.</p>}
           {countAt(selectedPlace.id).map(item => <button type="button" className="sh-storage-row" key={item.id} onClick={() => open({kind:'item',id:item.id})}>{item.title}<ChevronRight size={16} aria-hidden="true" /></button>)}
           {!selectedPlace.archived_at && <div className="sh-inline-actions">

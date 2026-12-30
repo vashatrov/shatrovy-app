@@ -87,7 +87,7 @@ def main():
                 board = page.frame_locator('iframe[title="Дела"]')
                 expect(board.locator('html')).to_have_attribute('data-appearance', variant)
                 expect(board.locator('body')).to_have_css('background-color', bg)
-                colors = board.locator('.lane .lanehead').evaluate_all("(elements) => [...new Set(elements.map(el=>getComputedStyle(el).color))]")
+                colors = board.locator('.lane .lanehead .dot').evaluate_all("(elements) => [...new Set(elements.map(el=>getComputedStyle(el).backgroundColor))]")
                 assert len(colors) >= 3, colors
                 page.goto(url + '#/s/health/weight')
                 health = page.frame_locator('iframe[title="Здоровье"]')
